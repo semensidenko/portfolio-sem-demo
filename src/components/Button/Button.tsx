@@ -30,7 +30,7 @@ export interface ButtonProps
 }
 
 const base =
-  "group inline-flex items-center gap-4 rounded-control text-label font-bold uppercase focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent";
+  "group inline-flex items-center gap-4 rounded-control whitespace-nowrap text-label font-bold uppercase focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent";
 
 // Кружок, як у старому макеті: md — 56px; lg — 70px (size-cta), на вузькому телефоні 56px.
 const circleSizes: Record<ButtonSize, string> = {

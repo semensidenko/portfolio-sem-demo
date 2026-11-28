@@ -75,6 +75,24 @@
   --text-heading--letter-spacing: -0.03em;
   --text-heading--font-weight: 700;
 
+  /* Заголовок розділу великими літерами («Лендінг або сайт → під вашу задачу»): 36px; від 1100px 75px макета, див. :root нижче */
+  --text-section: 2.25rem;
+  --text-section--line-height: 0.95;
+  --text-section--letter-spacing: -0.03em;
+  --text-section--font-weight: 700;
+
+  /* Назва в картці пакета («Лендінг»): 32px; від 1100px 53px макета, див. :root нижче */
+  --text-card: 2rem;
+  --text-card--line-height: 0.95;
+  --text-card--letter-spacing: -0.03em;
+  --text-card--font-weight: 700;
+
+  /* Найбільший заголовок блоку («Розкажіть про проєкт?» у «Контактах»): 44px; від 1100px 132px макета, див. :root нижче */
+  --text-poster: 2.75rem;
+  --text-poster--line-height: 0.9;
+  --text-poster--letter-spacing: -0.05em;
+  --text-poster--font-weight: 700;
+
   /* Велике слово «design.»: 36% ширини екрана (від 1100px — 723px макета, див. :root нижче) */
   --text-display: 36vw;
   --text-display--line-height: 0.9;
@@ -100,6 +118,7 @@
   /* ---------- Розміри ---------- */
   --spacing-header: 5.4375rem; /* h-header: висота шапки на комп'ютері (87px макета) */
   --spacing-cta: 4.375rem; /* size-cta: кружок кнопки зі стрілкою (70px макета) */
+  --spacing-section: 6rem; /* py-section: відступ над і під блоком головної (96px; від 1100px 96px макета) */
 
   /* ---------- Ширина сторінки ---------- */
   --container-page: 1920px; /* max-w-page */
@@ -154,6 +173,9 @@
   :root {
     font-size: calc(min(100vw, 1920px) / 120);
     --text-display: 45.2rem; /* 723px на 1920 */
+    --text-section: 4.6875rem; /* 75px на 1920 */
+    --text-card: 3.3125rem; /* 53px на 1920 */
+    --text-poster: 8.25rem; /* 132px на 1920: найдовший рядок вміщується в колонку кейсів */
   }
 }
 
@@ -187,12 +209,25 @@
     minmax(0, 316fr) minmax(0, 56fr) minmax(0, 818fr);
 }
 
+/*
+ * Відступ у шапці від колонки тексту першого екрана до колонки кейсів:
+ * частка колонок 5–6 (316 + 56) від колонок 5–7 (316 + 56 + 818) сітки grid-cols-hero.
+ */
+@utility nav-offset {
+  flex-basis: calc(372 / 1190 * 100%);
+}
+
 /* Ховає смугу прокрутки, прокрутка лишається (карусель кейсів). */
 @utility scrollbar-none {
   scrollbar-width: none;
 }
 
 @layer base {
+  /* Дозволяє плавно анімувати ширину до `auto` (поява кнопки запиту в шапці). */
+  :root {
+    interpolate-size: allow-keywords;
+  }
+
   body {
     background-color: var(--color-canvas);
     color: var(--color-ink);

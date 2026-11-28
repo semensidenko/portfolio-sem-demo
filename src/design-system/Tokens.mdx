@@ -28,7 +28,7 @@ import { fontVariables } from "../app/fonts";
 
 <Typeset
   fontFamily="var(--font-inter)"
-  fontSizes={["var(--text-caption)", "var(--text-compact)", "var(--text-small)", "var(--text-meta)", "var(--text-body)", "var(--text-label)", "var(--text-lead)", "var(--text-heading)"]}
+  fontSizes={["var(--text-caption)", "var(--text-compact)", "var(--text-small)", "var(--text-meta)", "var(--text-body)", "var(--text-label)", "var(--text-lead)", "var(--text-heading)", "var(--text-card)", "var(--text-section)", "var(--text-poster)"]}
   sampleText="Сайти, яким довіряють з першого екрана"
 />
 
@@ -45,6 +45,9 @@ import { fontVariables } from "../app/fonts";
   <div><p className="text-caption text-ink-muted">text-compact · роль і посилання на вузькому телефоні (15px)</p><p className="text-compact">UI/UX-дизайнер, 2+ років досвіду</p></div>
   <div><p className="text-caption text-ink-muted">text-lead · вступний текст; ім'я на вузькому телефоні (жирним)</p><p className="text-lead">Оберіть свою сферу, щоб побачити схожий проєкт</p></div>
   <div><p className="text-caption text-ink-muted">text-heading · заголовки блоків</p><p className="text-heading">Дизайн сайтів для бізнесу</p></div>
+  <div><p className="text-caption text-ink-muted">text-card · назва в картці пакета (32px; на комп'ютері 53px макета)</p><p className="text-card">Лендінг</p></div>
+  <div><p className="text-caption text-ink-muted">text-section + uppercase · заголовок розділу (36px; на комп'ютері 75px макета)</p><p className="text-section uppercase">Лендінг або сайт → під вашу задачу</p></div>
+  <div><p className="text-caption text-ink-muted">text-poster · найбільший заголовок блоку («Контакти»; 44px, на комп'ютері 132px макета)</p><p className="text-poster">Розкажіть про проєкт?</p></div>
   <div><p className="text-caption text-ink-muted">text-display + font-display · велике слово</p><p className="font-display text-display">design.</p></div>
 </div>
 
@@ -111,6 +114,7 @@ import { fontVariables } from "../app/fonts";
 <div className="sb-unstyled flex flex-wrap items-end gap-6 font-sans text-caption">
   <div className="flex flex-col gap-2"><div className="size-cta rounded-control bg-accent" /><p>size-cta · кружок кнопки зі стрілкою (70px макета)</p></div>
   <div className="flex flex-col gap-2"><div className="h-header w-16 bg-line" /><p>h-header · висота шапки на комп'ютері (87px макета)</p></div>
+  <div className="flex flex-col gap-2"><div className="h-section w-16 bg-line" /><p>py-section · відступ над і під блоком головної (96px макета)</p></div>
 </div>
 
 ## Ширина сторінки

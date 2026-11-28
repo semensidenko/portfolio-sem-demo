@@ -11,6 +11,13 @@ export interface LangSwitchProps {
   defaultValue?: Lang;
   /** Викликається, коли людина обирає іншу мову. */
   onChange?: (lang: Lang) => void;
+  /** Назва групи кнопок для скрінрідера. */
+  label?: string;
+  /**
+   * Адреси сторінки кожною мовою. Якщо задано, вибір мови переходить на цю адресу
+   * (на сайті: `/` і `/en`). Без них перемикач лише повідомляє про вибір через `onChange`.
+   */
+  hrefs?: Partial<Record<Lang, string>>;
   className?: string;
 }
 
@@ -24,7 +31,7 @@ const options: { lang: Lang; short: string; name: string }[] = [
  * з пружинкою й розтягується в русі, як крапля.
  * Дві кнопки з `aria-pressed`, тож скрінрідер чує, яка мова зараз увімкнена.
  */
-export function LangSwitch({ value, defaultValue = "uk", onChange, className }: LangSwitchProps) {
+export function LangSwitch({ value, defaultValue = "uk", onChange, label = "Мова сайту", hrefs, className }: LangSwitchProps) {
   const [inner, setInner] = useState<Lang>(defaultValue);
   const current = value ?? inner;
   // Анімація вмикається після першого кадру, щоб при завантаженні бульбашка не їхала.
@@ -42,12 +49,15 @@ export function LangSwitch({ value, defaultValue = "uk", onChange, className }: 
     if (value === undefined) setInner(lang);
     setMoves((m) => m + 1);
     onChange?.(lang);
+    const href = hrefs?.[lang];
+    // Інша мова — інша сторінка (свій lang, заголовок, тексти), тому переходимо повністю.
+    if (href) window.location.assign(href);
   }
 
   return (
     <div
       role="group"
-      aria-label="Мова сайту"
+      aria-label={label}
       className={["relative inline-grid grid-cols-2 rounded-control inset-ring inset-ring-ink", className]
         .filter(Boolean)
         .join(" ")}

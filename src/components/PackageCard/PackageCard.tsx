@@ -1,0 +1,128 @@
+import Image from "next/image";
+import type { StaticImageData } from "next/image";
+import { ArrowIcon } from "../icons/ArrowIcon";
+import { DotField } from "./DotField";
+
+export type PackageCardTone = "light" | "dark";
+
+export interface PackageCardProps {
+  /** Номер картки: «01». */
+  number: string;
+  /** Категорія під номером: «Одна сторінка». */
+  category: string;
+  /** Назва формату: «Лендінг». Перенос рядка — символ `\n`. */
+  title: string;
+  /** Для кого цей формат, одне речення. */
+  description: string;
+  /** Факти внизу картки, через «/»: «1 сторінка», «1–2 тижні», «Figma». */
+  facts: string[];
+  /** Куди веде картка: зараз форма запиту (`#contact`). */
+  href: string;
+  /** `light` — пакет (рамка `line`); `dark` — акцентна картка «Не знаю, що обрати» (заливка `accent`). */
+  tone?: PackageCardTone;
+  /**
+   * Картинка-тло картки (імпорт з `src/assets`), декоративна. Для темної картки: текст лишається
+   * світлим поверх темної картинки. При наведенні картинка повільно наближається.
+   */
+  image?: StaticImageData;
+  /**
+   * Анімоване тло з дрібного пилу (для темної картки): пил сам повільно пливе, а курсор
+   * здуває його, як вітер; пилинки поволі повертаються на місця.
+   */
+  dots?: boolean;
+}
+
+// Світла картка при наведенні чи фокусі заливається чорним знизу й стає як темна: кольори тексту,
+// лінії й кружка змінюються разом із заливкою.
+const tones: Record<
+  PackageCardTone,
+  { card: string; muted: string; footer: string; separator: string; circle: string; fill: boolean }
+> = {
+  light: {
+    card: "border-line bg-canvas text-ink hover:border-ink hover:text-canvas focus-visible:border-ink focus-visible:text-canvas",
+    muted: "text-ink-muted group-hover:text-line group-focus-visible:text-line",
+    footer: "border-line group-hover:border-ink-muted group-focus-visible:border-ink-muted",
+    separator: "text-line group-hover:text-ink-muted group-focus-visible:text-ink-muted",
+    circle: "bg-accent text-canvas group-hover:bg-canvas group-hover:text-ink group-focus-visible:bg-canvas group-focus-visible:text-ink",
+    fill: true,
+  },
+  dark: {
+    card: "border-accent bg-accent text-canvas",
+    muted: "text-line",
+    footer: "border-ink-muted",
+    separator: "text-ink-muted",
+    circle: "bg-canvas text-ink",
+    fill: false,
+  },
+};
+
+/** Плавна зміна кольору разом із заливкою картки. */
+const fade = "transition-colors duration-500 ease-soft motion-reduce:transition-none";
+
+/**
+ * Картка пакета в блоці «Пакети»: номер і категорія, кружок зі стрілкою, велика назва,
+ * для кого, факти через «/». Уся картка — одне посилання на форму запиту.
+ * На комп'ютері (від `desk`) має пропорцію `aspect-cover`, вужче — висоту за вмістом.
+ */
+export function PackageCard({ number, category, title, description, facts, href, tone = "light", image, dots = false }: PackageCardProps) {
+  const t = tones[tone];
+
+  return (
+    <a
+      href={href}
+      className={`group relative isolate flex flex-col justify-between gap-8 overflow-hidden rounded-card border p-6 transition-colors duration-500 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent desk:aspect-cover desk:p-8 ${t.card}`}
+    >
+      {image && (
+        <Image
+          src={image}
+          alt=""
+          fill
+          sizes="(min-width: 1100px) 33vw, 100vw"
+          className="-z-10 object-cover transition-transform duration-600 motion-reduce:transition-none group-hover:scale-107 group-focus-visible:scale-107"
+        />
+      )}
+
+      {dots && <DotField />}
+
+      {t.fill && (
+        <span
+          aria-hidden="true"
+          className="absolute inset-0 -z-10 translate-y-full bg-accent transition-transform duration-500 ease-soft motion-reduce:transition-none group-hover:translate-y-0 group-focus-visible:translate-y-0"
+        />
+      )}
+
+      <div className="flex items-start justify-between gap-4">
+        <p className="flex flex-col gap-2">
+          <span className="text-label uppercase">{number} /</span>
+          <span className={`text-caption uppercase ${fade} ${t.muted}`}>{category}</span>
+        </p>
+        <span
+          aria-hidden="true"
+          className={`flex size-14 shrink-0 items-center justify-center rounded-control transition duration-500 ease-spring motion-reduce:transition-none group-hover:scale-108 ${t.circle}`}
+        >
+          <ArrowIcon className="size-6 -rotate-45 transition-transform duration-500 motion-reduce:transition-none group-hover:rotate-0 group-focus-visible:rotate-0" />
+        </span>
+      </div>
+
+      <div className="flex flex-col gap-3">
+        <h3 className="text-card whitespace-pre-line">{title}</h3>
+        <p className={`text-body ${fade} ${t.muted}`}>{description}</p>
+        <p className={`mt-3 flex items-center justify-between gap-4 border-t pt-3 text-caption uppercase ${fade} ${t.footer}`}>
+          <span>
+            {facts.map((fact, i) => (
+              <span key={fact}>
+                {i > 0 && (
+                  <span aria-hidden="true" className={`px-2 ${fade} ${t.separator}`}>
+                    /
+                  </span>
+                )}
+                {fact}
+              </span>
+            ))}
+          </span>
+          <ArrowIcon className="size-4 shrink-0" />
+        </p>
+      </div>
+    </a>
+  );
+}

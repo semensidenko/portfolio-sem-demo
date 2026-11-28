@@ -1,0 +1,107 @@
+import type { Dictionary } from "./uk";
+
+/**
+ * Англійські тексти сайту. Переклад з `uk.ts`, перед публікацією його перевіряє Семен.
+ * Структура та сама, що в українській версії: TypeScript не дасть пропустити рядок.
+ */
+export const en: Dictionary = {
+  meta: {
+    title: "Semen Sidenko — UI/UX Designer",
+    description:
+      "I design landing pages and websites that make a business look trustworthy from the very first screen.",
+  },
+  header: {
+    logo: "sidenko_design.s",
+    cta: "Start a project",
+    nav: [
+      { label: "Work", href: "#works" },
+      { label: "Packages", href: "#packages" },
+      { label: "Process", href: "#process" },
+      { label: "About", href: "#about" },
+      { label: "Contact", href: "#contact" },
+    ],
+    navLabels: { nav: "Main navigation", open: "Open menu", close: "Close menu" },
+    langLabel: "Site language",
+  },
+  hero: {
+    name: "Semen Sidenko",
+    roleStrong: "UI/UX designer, 2+",
+    roleRest: "years of experience",
+    worksLabel: "View projects",
+    title: "Website design for business",
+    body: "I design landing pages and websites for businesses where the look builds client trust:\nyour brand wins people over from the very first screen.",
+    cta: "Start a project",
+    carousel: {
+      label: "Case studies",
+      roleDescription: "carousel",
+      showCase: "Show case study",
+      pause: "Pause case rotation",
+      resume: "Resume case rotation",
+    },
+  },
+  cases: {
+    fwd: { format: "Multi-page website", alt: "FWD — website for a creative studio" },
+    aethraOne: { format: "Multi-page website", alt: "AETHRA ONE — website for an electric car" },
+    nordicFrame: { format: "Landing page", alt: "Nordic Frame — website for an architecture brand" },
+  },
+  packages: {
+    label: "02 / Packages",
+    title: "Landing page or website\n→ built for your goals",
+    body: "Development-ready design: desktop and mobile versions, 2 rounds of revisions and a Figma file.",
+    cta: "Start a project",
+    note: "Pricing comes after a short call, in a custom proposal. Timelines depend on whether your copy, logo and photos are ready.",
+    items: [
+      {
+        number: "01",
+        category: "One page",
+        title: "Landing page",
+        description: "For a single product, a launch or an ad campaign",
+        facts: ["1 page", "1–2 weeks", "Figma"],
+        href: "#contact",
+      },
+      {
+        number: "02",
+        category: "Multiple pages",
+        title: "Website",
+        description: "For a company with several services, business lines or a catalog",
+        facts: ["up to 8 pages", "3–5 weeks", "Figma"],
+        href: "#contact",
+      },
+      {
+        number: "03",
+        category: "Not sure what you need",
+        title: "Tell me about\nyour project",
+        description: "I'll recommend a format and an estimated timeline",
+        facts: ["Reply", "Advice", "Proposal"],
+        href: "#contact",
+        tone: "dark" as const,
+      },
+    ],
+  },
+  contact: {
+    label: "05 / Contact",
+    title: "Tell me about\nyour project?",
+    intro: "Write **a few words** about your task, and I'll **get back to you**",
+    steps: ["Call", "Research", "Structure", "Design", "Revisions", "Handoff"],
+    fields: {
+      name: "Your name",
+      email: "Email",
+      message: "Message",
+    },
+    messageHint: "Up to 1000 characters",
+    submit: "Send",
+    sending: "Sending…",
+    note: "No commitment. How I handle your data is described in the privacy policy",
+    summaryTitle: "The form wasn't sent: please fix the fields below",
+    errorPrefix: "Error:",
+    errors: {
+      nameEmpty: "Enter your name",
+      emailEmpty: "Enter your email",
+      emailFormat: "Enter an email like name@example.com",
+      messageEmpty: "Write a few words about your task",
+      messageTooLong: "Shorten your message to 1000 characters",
+    },
+    success: "Thank you! Your request has been sent, and I'll reply to your email",
+    trap: "Do not fill in this field",
+  },
+};

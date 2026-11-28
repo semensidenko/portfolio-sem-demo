@@ -12,7 +12,27 @@ export interface CaseCarouselProps {
   label?: string;
   /** Автозміна кейсів, мс. 0 — вимкнено. */
   autoplayMs?: number;
+  /** Підписи кнопок і ролі для скрінрідера потрібною мовою. */
+  labels?: CaseCarouselLabels;
 }
+
+export interface CaseCarouselLabels {
+  /** Як скрінрідер називає тип елемента: «карусель». */
+  roleDescription: string;
+  /** Початок підпису крапки, до нього додається номер: «Показати кейс». */
+  showCase: string;
+  /** Підпис кнопки паузи, коли автозміна йде. */
+  pause: string;
+  /** Підпис кнопки паузи, коли автозміна зупинена. */
+  resume: string;
+}
+
+export const defaultCarouselLabels: CaseCarouselLabels = {
+  roleDescription: "карусель",
+  showCase: "Показати кейс",
+  pause: "Зупинити автозміну кейсів",
+  resume: "Увімкнути автозміну кейсів",
+};
 
 const SWIPE_PX = 50;
 const DURATION_MS = 600; // як у старому макеті
@@ -38,7 +58,7 @@ function glide(t: number) {
  * Автозміна кожні `autoplayMs`: пауза при наведенні, фокусі, прихованій вкладці або кнопкою паузи;
  * вимкнено, якщо в системі вимкнено анімації. Гортається свайпом, мишею, трекпадом і крапками.
  */
-export function CaseCarousel({ cases, label = "Кейси", autoplayMs = 5000 }: CaseCarouselProps) {
+export function CaseCarousel({ cases, label = "Кейси", autoplayMs = 5000, labels = defaultCarouselLabels }: CaseCarouselProps) {
   const count = cases.length;
   const items = [...cases, ...cases.slice(0, Math.min(CLONES, count))];
 
@@ -178,7 +198,7 @@ export function CaseCarousel({ cases, label = "Кейси", autoplayMs = 5000 }:
   return (
     <div
       role="region"
-      aria-roledescription="карусель"
+      aria-roledescription={labels.roleDescription}
       aria-label={label}
       className="relative"
       onPointerEnter={() => setHovered(true)}
@@ -222,7 +242,7 @@ export function CaseCarousel({ cases, label = "Кейси", autoplayMs = 5000 }:
             <button
               key={i}
               type="button"
-              aria-label={`Показати кейс ${i + 1}`}
+              aria-label={`${labels.showCase} ${i + 1}`}
               aria-current={i === current ? "true" : undefined}
               onClick={() => manual(() => animateTo(i))}
               className="cursor-pointer rounded-control px-1 py-2 focus-visible:outline-2 focus-visible:outline-accent"
@@ -237,7 +257,7 @@ export function CaseCarousel({ cases, label = "Кейси", autoplayMs = 5000 }:
           {autoplayOn && (
             <button
               type="button"
-              aria-label={userPaused ? "Увімкнути автозміну кейсів" : "Зупинити автозміну кейсів"}
+              aria-label={userPaused ? labels.resume : labels.pause}
               aria-pressed={userPaused}
               onClick={() => setUserPaused((v) => !v)}
               className="ml-1 cursor-pointer rounded-control px-1 py-2 text-canvas opacity-50 hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-accent"

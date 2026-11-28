@@ -1,0 +1,218 @@
+"use client";
+
+import { useActionState, useEffect, useRef, useState } from "react";
+import type { FormEvent, MouseEvent } from "react";
+import {
+  TRAP_FIELD,
+  contactFields,
+  emptyContactValues,
+  hasErrors,
+  initialContactState,
+  trimContactValues,
+  validateContact,
+} from "@/content/contact";
+import type {
+  ContactErrors,
+  ContactField,
+  ContactState,
+  ContactValues,
+} from "@/content/contact";
+import { uk } from "@/i18n/dictionaries/uk";
+import { Button } from "../Button/Button";
+import { FormField } from "../FormField/FormField";
+
+/** Тексти форми — розділ `contact` словника мови. */
+export type ContactTexts = typeof uk.contact;
+
+/** Серверна функція форми (на сайті — `submitContact`, в історії Storybook — імітація). */
+export type ContactAction = (
+  prev: ContactState,
+  formData: FormData,
+) => Promise<ContactState>;
+
+export interface ContactFormProps {
+  texts?: ContactTexts;
+  action: ContactAction;
+}
+
+/** id полів: на них ведуть посилання зі зведення помилок. */
+const fieldIds: Record<ContactField, string> = {
+  name: "contact-name",
+  email: "contact-email",
+  message: "contact-message",
+};
+
+/**
+ * Форма заявки. Помилки не показуються, поки людина друкує; після натискання кнопки
+ * над формою з'являється зведення помилок (на нього переходить фокус), а біля полів —
+ * ті самі тексти. Ті самі перевірки повторює сервер. Після успіху форма зникає,
+ * а в області `role="status"` з'являється повідомлення.
+ */
+export function ContactForm({ texts = uk.contact, action }: ContactFormProps) {
+  const [state, formAction, pending] = useActionState(
+    action,
+    initialContactState,
+  );
+  // Поля керовані: React після виклику action скидає некеровані поля, а введене стирати не можна.
+  const [values, setValues] = useState<ContactValues>(emptyContactValues);
+  // Помилки з перевірки в браузері. null — браузер не знайшов помилок, показуємо відповідь сервера.
+  const [clientErrors, setClientErrors] = useState<ContactErrors | null>(null);
+  // Лічильник «показати зведення»: після кожної невдалої спроби фокус переходить на зведення.
+  const [focusSummary, setFocusSummary] = useState(0);
+  const summaryRef = useRef<HTMLDivElement>(null);
+
+  const errors: ContactErrors =
+    clientErrors ?? (state.status === "error" ? state.errors : {});
+  const succeeded = state.status === "success";
+
+  // Відповідь сервера з помилками теж переводить фокус на зведення.
+  useEffect(() => {
+    if (state.attempt > 0) summaryRef.current?.focus();
+  }, [state.attempt]);
+
+  useEffect(() => {
+    if (focusSummary > 0) summaryRef.current?.focus();
+  }, [focusSummary]);
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    // Повторне натискання під час надсилання нічого не надсилає.
+    if (pending) {
+      event.preventDefault();
+      return;
+    }
+    const found = validateContact(trimContactValues(values));
+    if (hasErrors(found)) {
+      event.preventDefault();
+      setClientErrors(found);
+      setFocusSummary((n) => n + 1);
+      return;
+    }
+    setClientErrors(null);
+  }
+
+  function update(field: ContactField, value: string) {
+    setValues((v) => ({ ...v, [field]: value }));
+  }
+
+  // Посилання зі зведення переводить фокус прямо в поле, а не лише прокручує до нього.
+  function goToField(
+    event: MouseEvent<HTMLAnchorElement>,
+    field: ContactField,
+  ) {
+    const target = document.getElementById(fieldIds[field]);
+    if (!target) return;
+    event.preventDefault();
+    target.focus();
+    target.scrollIntoView({ block: "center" });
+  }
+
+  const listed = contactFields.filter((field) => errors[field]);
+
+  return (
+    <div className="flex flex-col gap-6">
+      {/* Область для повідомлень є на сторінці завжди; текст з'являється після надсилання. */}
+      <div role="status" className="text-lead text-ink">
+        {succeeded ? texts.success : null}
+      </div>
+
+      {!succeeded && (
+        <form
+          action={formAction}
+          onSubmit={handleSubmit}
+          noValidate
+          className="flex flex-col gap-6"
+        >
+          {listed.length > 0 && (
+            <div
+              ref={summaryRef}
+              tabIndex={-1}
+              aria-labelledby="contact-summary-title"
+              className="flex flex-col gap-3 rounded-tag border border-danger p-6 focus:outline-2 focus:outline-offset-2 focus:outline-danger"
+            >
+              <h3
+                id="contact-summary-title"
+                className="text-body font-bold text-ink"
+              >
+                {texts.summaryTitle}
+              </h3>
+              <ul className="flex flex-col gap-2">
+                {listed.map((field) => (
+                  <li key={field}>
+                    <a
+                      href={`#${fieldIds[field]}`}
+                      onClick={(event) => goToField(event, field)}
+                      className="text-body text-danger underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-danger"
+                    >
+                      {texts.errors[errors[field]!]}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {/* Ім'я й пошта: на комп'ютері в один ряд, як у референсі. */}
+          <div className="grid items-start gap-6 desk:grid-cols-2">
+            <FormField
+              id={fieldIds.name}
+              name="name"
+              label={texts.fields.name}
+              autoComplete="name"
+              value={values.name}
+              onChange={(e) => update("name", e.target.value)}
+              error={Boolean(errors.name)}
+              errorMessage={errors.name && texts.errors[errors.name]}
+              errorPrefix={texts.errorPrefix}
+            />
+            <FormField
+              id={fieldIds.email}
+              name="email"
+              type="email"
+              label={texts.fields.email}
+              autoComplete="email"
+              value={values.email}
+              onChange={(e) => update("email", e.target.value)}
+              error={Boolean(errors.email)}
+              errorMessage={errors.email && texts.errors[errors.email]}
+              errorPrefix={texts.errorPrefix}
+            />
+          </div>
+          <FormField
+            id={fieldIds.message}
+            name="message"
+            multiline
+            rows={5}
+            label={texts.fields.message}
+            hint={texts.messageHint}
+            value={values.message}
+            onChange={(e) => update("message", e.target.value)}
+            error={Boolean(errors.message)}
+            errorMessage={errors.message && texts.errors[errors.message]}
+            errorPrefix={texts.errorPrefix}
+          />
+
+          {/* Пастка для ботів: не видно на екрані, немає в порядку Tab, приховано від скрінрідерів. */}
+          <div aria-hidden="true" className="sr-only">
+            <label htmlFor="contact-trap">{texts.trap}</label>
+            <input
+              id="contact-trap"
+              name={TRAP_FIELD}
+              type="text"
+              tabIndex={-1}
+              autoComplete="off"
+              defaultValue=""
+            />
+          </div>
+
+          {/* Кнопка праворуч, рядок про зобов'язання ліворуч (на телефоні — під кнопкою). */}
+          <div className="flex flex-col items-start gap-4 desk:flex-row-reverse desk:items-center desk:justify-between">
+            <Button type="submit" disabled={pending}>
+              {pending ? texts.sending : texts.submit}
+            </Button>
+            <p className="text-body text-ink-muted">{texts.note}</p>
+          </div>
+        </form>
+      )}
+    </div>
+  );
+}

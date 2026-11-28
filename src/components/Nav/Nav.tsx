@@ -16,6 +16,17 @@ export const defaultNavItems: NavItem[] = [
   { label: "Контакти", href: "#contact" },
 ];
 
+export interface NavLabels {
+  /** Назва меню для скрінрідера. */
+  nav: string;
+  /** Підпис бургера, коли меню закрите. */
+  open: string;
+  /** Підпис бургера, коли меню відкрите. */
+  close: string;
+}
+
+export const defaultNavLabels: NavLabels = { nav: "Основна навігація", open: "Відкрити меню", close: "Закрити меню" };
+
 export interface NavProps {
   /** Пункти меню. За замовчуванням п'ять розділів головної. */
   items?: NavItem[];
@@ -25,6 +36,8 @@ export interface NavProps {
   defaultOpen?: boolean;
   /** Що показати внизу відкритого мобільного меню (наприклад, кнопку запиту). */
   mobileFooter?: ReactNode;
+  /** Підписи для скрінрідера потрібною мовою. */
+  labels?: NavLabels;
   /** Додаткові класи для `<nav>` (наприклад, вертикальне вирівнювання в шапці). */
   className?: string;
 }
@@ -52,7 +65,7 @@ const focusRing =
  * Компонент повертає кнопку-бургер і `<nav>` поруч, без обгортки: їх розставляє
  * батьківський flex-контейнер з `flex-wrap` (див. Header).
  */
-export function Nav({ items = defaultNavItems, activeHref, defaultOpen = false, mobileFooter, className }: NavProps) {
+export function Nav({ items = defaultNavItems, activeHref, defaultOpen = false, mobileFooter, labels = defaultNavLabels, className }: NavProps) {
   const [open, setOpen] = useState(defaultOpen);
   const navId = useId();
   const toggleRef = useRef<HTMLButtonElement>(null);
@@ -84,7 +97,7 @@ export function Nav({ items = defaultNavItems, activeHref, defaultOpen = false, 
         type="button"
         aria-expanded={open}
         aria-controls={navId}
-        aria-label={open ? "Закрити меню" : "Відкрити меню"}
+        aria-label={open ? labels.close : labels.open}
         onClick={() => setOpen((v) => !v)}
         className={`order-2 cursor-pointer rounded-control border border-ink bg-canvas p-3 text-ink desk:hidden ${focusRing}`}
       >
@@ -93,7 +106,7 @@ export function Nav({ items = defaultNavItems, activeHref, defaultOpen = false, 
 
       <nav
         id={navId}
-        aria-label="Основна навігація"
+        aria-label={labels.nav}
         className={`${open ? "order-3 basis-full" : "hidden"} desk:order-none desk:block desk:basis-auto ${className ?? ""}`}
       >
         <ul className="flex flex-col desk:flex-row desk:gap-14">
@@ -105,7 +118,7 @@ export function Nav({ items = defaultNavItems, activeHref, defaultOpen = false, 
                   href={item.href}
                   aria-current={active ? "location" : undefined}
                   onClick={() => setOpen(false)}
-                  className={`group block py-4 text-lead uppercase text-ink desk:py-0 desk:text-label ${focusRing}`}
+                  className={`group block py-4 text-lead whitespace-nowrap uppercase text-ink desk:py-0 desk:text-label ${focusRing}`}
                 >
                   {/* Лінія під пунктом — лише при наведенні чи фокусі, як у TextLink */}
                   <span className="relative inline-block">

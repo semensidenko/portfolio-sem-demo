@@ -3,7 +3,8 @@ import type { StaticImageData } from "next/image";
 import portraitImage from "@/assets/portrait.png";
 import { heroCases } from "@/content/cases";
 import { Button } from "../Button/Button";
-import { CaseCarousel } from "../CaseCarousel/CaseCarousel";
+import { CaseCarousel, defaultCarouselLabels } from "../CaseCarousel/CaseCarousel";
+import type { CaseCarouselLabels } from "../CaseCarousel/CaseCarousel";
 import type { CaseCardProps } from "../CaseCard/CaseCard";
 import { TextLink } from "../TextLink/TextLink";
 import { DisplayWord } from "./DisplayWord";
@@ -34,6 +35,10 @@ export interface HeroProps {
   portrait?: StaticImageData;
   /** Кейси в каруселі. */
   cases?: CaseCardProps[];
+  /** Назва каруселі для скрінрідера. */
+  carouselLabel?: string;
+  /** Підписи кнопок каруселі для скрінрідера. */
+  carouselLabels?: CaseCarouselLabels;
 }
 
 /** Затримка появи блоку (змінна --delay для `animate-rise`), як у старому макеті. */
@@ -58,6 +63,8 @@ export function Hero({
   word = "design.",
   portrait = portraitImage,
   cases = heroCases,
+  carouselLabel = "Кейси",
+  carouselLabels = defaultCarouselLabels,
 }: HeroProps) {
   return (
     <section id="top" className="relative overflow-hidden pb-2 desk:aspect-hero desk:pb-0">
@@ -105,6 +112,8 @@ export function Hero({
             className="col-span-2 motion-safe:animate-rise desk:col-span-1 desk:col-start-7 desk:row-start-1"
           >
             <CaseCarousel
+              label={carouselLabel}
+              labels={carouselLabels}
               cases={cases.map((c, i) => ({ ...c, priority: i < 2, sizes: "(min-width: 1100px) 21vw, 100vw" }))}
             />
           </div>

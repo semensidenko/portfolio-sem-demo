@@ -1,8 +1,8 @@
 import { Button } from "../Button/Button";
 import { LangSwitch } from "../LangSwitch/LangSwitch";
 import type { Lang } from "../LangSwitch/LangSwitch";
-import { Nav, defaultNavItems } from "../Nav/Nav";
-import type { NavItem } from "../Nav/Nav";
+import { Nav, defaultNavItems, defaultNavLabels } from "../Nav/Nav";
+import type { NavItem, NavLabels } from "../Nav/Nav";
 import { HeaderCta } from "./HeaderCta";
 
 export interface HeaderProps {
@@ -16,6 +16,12 @@ export interface HeaderProps {
   defaultLang?: Lang;
   /** Викликається при зміні мови. */
   onLangChange?: (lang: Lang) => void;
+  /** Адреси сторінки кожною мовою: вибір у перемикачі переходить на них. */
+  langHrefs?: Partial<Record<Lang, string>>;
+  /** Назва перемикача мови для скрінрідера. */
+  langLabel?: string;
+  /** Підписи меню й бургера для скрінрідера. */
+  navLabels?: NavLabels;
   /** Текст кнопки запиту. */
   ctaLabel?: string;
   /** Куди веде кнопка запиту. */
@@ -42,6 +48,9 @@ export function Header({
   activeHref,
   defaultLang = "uk",
   onLangChange,
+  langHrefs,
+  langLabel = "Мова сайту",
+  navLabels = defaultNavLabels,
   ctaLabel = "Розповісти про проєкт",
   ctaHref = "#contact",
   ctaRevealAfterId,
@@ -50,26 +59,40 @@ export function Header({
   return (
     <header className="sticky top-0 z-10 bg-canvas motion-safe:animate-rise">
       <div className="mx-auto flex max-w-page flex-wrap items-center gap-3 px-4 pt-4 pb-5 desk:grid desk:h-header desk:grid-cols-hero desk:items-start desk:gap-x-0 desk:px-7.5 desk:pb-0">
+        {/* Висота як у кружка кнопки (56px макета): текст логотипа стоїть на одній лінії з меню й кнопкою. */}
         <a
           href="#top"
-          className="mr-auto text-label font-bold text-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent desk:col-span-5 desk:col-start-1 desk:row-start-1 desk:mt-2 desk:mr-0 desk:justify-self-start"
+          className="mr-auto text-label font-bold text-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent desk:col-span-5 desk:col-start-1 desk:row-start-1 desk:mr-0 desk:flex desk:h-14 desk:items-center desk:justify-self-start"
         >
           {logo}
         </a>
 
         {/* До desk обгортка «прозора» (contents), і її діти стоять у рядку шапки напряму. */}
-        <div className="contents desk:col-start-7 desk:row-start-1 desk:flex desk:items-start desk:gap-8">
+        {/*
+          Від desk група займає колонки від тексту першого екрана до кейсів. Порожній відступ на початку
+          ставить меню над кейсами; коли з'являється кнопка запиту, він стискається, і меню плавно
+          зсувається ліворуч, не змінюючи проміжків між пунктами.
+        */}
+        <div className="contents desk:col-span-3 desk:col-start-5 desk:row-start-1 desk:flex desk:items-center desk:gap-8">
+          <span aria-hidden="true" className="hidden desk:block desk:min-w-0 desk:shrink desk:nav-offset desk:-mr-8" />
           <Nav
             items={items}
             activeHref={activeHref}
             defaultOpen={defaultMenuOpen}
+            labels={navLabels}
             mobileFooter={<Button href={ctaHref}>{ctaLabel}</Button>}
-            className="desk:mt-4"
+            className="desk:shrink-0"
           />
 
-          <LangSwitch defaultValue={defaultLang} onChange={onLangChange} className="order-1 desk:order-none desk:ml-auto" />
-
-          <HeaderCta label={ctaLabel} href={ctaHref} revealAfterId={ctaRevealAfterId} />
+          <HeaderCta
+            label={ctaLabel}
+            href={ctaHref}
+            revealAfterId={ctaRevealAfterId}
+            className="shrink-0"
+            langSwitch={
+              <LangSwitch defaultValue={defaultLang} onChange={onLangChange} hrefs={langHrefs} label={langLabel} className="order-1 shrink-0 desk:order-none" />
+            }
+          />
         </div>
       </div>
     </header>
