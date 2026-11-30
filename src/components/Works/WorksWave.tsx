@@ -34,6 +34,46 @@ export function WorksWave({ items }: { items: WorkItem[] }) {
     const captions = [...root.querySelectorAll<HTMLElement>("[data-wave='caption']")];
     let frame = 0;
 
+    // Кейси з анімацією: кадри вантажимо один раз, малюємо на полотні той, що відповідає прокрутці.
+    const sequences = items.flatMap((item, index) => {
+      const canvas = root.querySelector<HTMLCanvasElement>(`[data-wave='sequence'][data-index='${index}']`);
+      if (!item.sequence || !canvas) return [];
+      const { path, count } = item.sequence;
+      const frames = Array.from({ length: count }, (_, i) => {
+        const img = new window.Image();
+        img.decoding = "async";
+        img.src = `${path}${String(i).padStart(2, "0")}.webp`;
+        img.onload = () => request();
+        return img;
+      });
+      return [{ index, canvas, frames, last: -1 }];
+    });
+
+    /**
+     * Малює кадр повністю, «як object-contain», по центру: широке відео не обрізається по боках,
+     * а смуги згори й знизу — колір тла блоку (`accent`), тож на чорному їх не видно.
+     */
+    const draw = (seq: (typeof sequences)[number], n: number) => {
+      // Якщо потрібний кадр ще вантажиться — найближчий попередній готовий.
+      let i = n;
+      while (i > 0 && !seq.frames[i].complete) i--;
+      const img = seq.frames[i];
+      if (!img.complete || !img.naturalWidth) return;
+      const { canvas } = seq;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = Math.round(canvas.clientWidth * dpr), h = Math.round(canvas.clientHeight * dpr);
+      if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; seq.last = -1; }
+      if (seq.last === i) return;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+      const scale = Math.min(w / img.naturalWidth, h / img.naturalHeight);
+      const dw = img.naturalWidth * scale, dh = img.naturalHeight * scale;
+      ctx.fillStyle = getComputedStyle(canvas).getPropertyValue("--color-accent").trim();
+      ctx.fillRect(0, 0, w, h);
+      ctx.drawImage(img, (w - dw) / 2, (h - dh) / 2, dw, dh);
+      seq.last = i;
+    };
+
     const place = (els: HTMLElement[], pos: number, dir: 1 | -1) => {
       els.forEach((el, i) => {
         const column = el.parentElement;
@@ -60,6 +100,13 @@ export function WorksWave({ items }: { items: WorkItem[] }) {
       const active = Math.round(pos) % items.length;
       pictures.forEach((p, i) => p.toggleAttribute("data-active", i === active));
       captions.forEach((c, i) => c.toggleAttribute("data-active", i === active));
+      // Анімація кейса йде, поки його назва проходить центр: від «щойно став активним» до «зараз зміниться».
+      sequences.forEach((seq) => {
+        const n = items.length;
+        const row = Math.round((pos - seq.index) / n) * n + seq.index; // найближчий рядок цього кейса
+        const t = Math.min(1, Math.max(0, pos - (row - 0.5)));
+        draw(seq, Math.round(t * (seq.frames.length - 1)));
+      });
     };
     const request = () => {
       if (!frame) frame = requestAnimationFrame(update);
@@ -73,7 +120,7 @@ export function WorksWave({ items }: { items: WorkItem[] }) {
       window.removeEventListener("scroll", request);
       window.removeEventListener("resize", request);
     };
-  }, [items.length, rows.length]);
+  }, [items, rows.length]);
 
   return (
     <div
@@ -103,13 +150,17 @@ export function WorksWave({ items }: { items: WorkItem[] }) {
           {/* Картинка кейса, чия назва зараз у центрі. */}
           {/* Менша за колонку: 3/4 ширини на телефоні, 2/3 середньої колонки на комп'ютері — назви лишаються головними. */}
           <div className="relative order-first aspect-cover w-3/4 shrink-0 self-center overflow-hidden desk:order-none desk:w-2/3 desk:justify-self-center">
-            {items.map((item) => (
+            {items.map((item, index) => (
               <div
                 key={item.title}
                 data-wave="picture"
                 className="absolute inset-0 opacity-0 transition-opacity duration-500 data-active:opacity-100"
               >
                 <Image src={item.image} alt="" fill sizes="(min-width: 1100px) 33vw, 100vw" className="object-cover" />
+                {/* Кейс з анімацією: полотно поверх обкладинки; поки кадри вантажаться, видно обкладинку. */}
+                {item.sequence && (
+                  <canvas data-wave="sequence" data-index={index} className="absolute inset-0 size-full" />
+                )}
               </div>
             ))}
           </div>

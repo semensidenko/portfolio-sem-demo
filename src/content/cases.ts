@@ -8,7 +8,8 @@ import type { Dictionary } from "@/i18n/dictionaries/uk";
 
 /** Кейси: назва й картинка тут, формат, сфера й опис картинки — у словнику мови. */
 const cases = {
-  fwd: { title: "FWD", image: fwd },
+  // Анімація першого екрана кейса — 60 кадрів WebP 640×348 (~740 КБ), гортаються прокруткою в «Роботах».
+  fwd: { title: "FWD", image: fwd, sequence: { path: "/works/fwd/", count: 60 } },
   aethraOne: { title: "AETHRA ONE", image: aethraOne },
   nordicFrame: { title: "Nordic Frame", image: nordicFrame },
 } as const;
@@ -40,6 +41,8 @@ export interface WorkItem {
   description: string;
   image: StaticImageData;
   alt: string;
+  /** Кадри анімації кейса в `public` (`<path>00.webp`…): у «Роботах» їх гортає прокрутка замість картинки. */
+  sequence?: { path: string; count: number };
 }
 
 /** Кейси блоку «Роботи» в порядку плану сайту: нерухомість, авто, креативна студія. */
