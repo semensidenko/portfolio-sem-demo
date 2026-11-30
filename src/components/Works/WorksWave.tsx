@@ -1,0 +1,129 @@
+"use client";
+
+import Image from "next/image";
+import { useEffect, useRef } from "react";
+import type { WorkItem } from "@/content/cases";
+
+/** Скільки разів повторюємо список у колонках: колонки довші, хвиля не обривається на краях. */
+const ROUNDS = 3;
+/** Відстань між рядками — частка висоти колонки. */
+const ROW_GAP = 0.22;
+/** Наскільки рядок, далекий від центру, відходить убік, px. */
+const SWAY = 60;
+/** Прокрутка на один рядок, частка висоти екрана: менше — хвиля швидша. */
+const SCROLL_PER_ROW = 0.35;
+
+/**
+ * Анімація «хвиля назв» для блоку «Роботи» (декоративна, `aria-hidden`; список кейсів для
+ * скрінрідерів і для вимкнених анімацій — у Works). Сцена прилипає до екрана; під час прокрутки
+ * ліворуч назви кейсів пливуть угору, праворуч формати й сфери — назустріч, униз. Що далі рядок
+ * від центру, то сильніше він відходить убік і блідне. У центрі — картинка того кейса, чия назва
+ * зараз посередині. На телефоні картинка вгорі, під нею назви; формати сховані.
+ */
+export function WorksWave({ items }: { items: WorkItem[] }) {
+  const rootRef = useRef<HTMLDivElement>(null);
+  const rows = Array.from({ length: items.length * ROUNDS }, (_, i) => items[i % items.length]);
+
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+    const left = [...root.querySelectorAll<HTMLElement>("[data-wave='left']")];
+    const right = [...root.querySelectorAll<HTMLElement>("[data-wave='right']")];
+    const pictures = [...root.querySelectorAll<HTMLElement>("[data-wave='picture']")];
+    let frame = 0;
+
+    const place = (els: HTMLElement[], pos: number, dir: 1 | -1) => {
+      els.forEach((el, i) => {
+        const column = el.parentElement;
+        if (!column) return;
+        const d = i - pos;
+        // Центр — середина своєї колонки; праві рядки рухаються назустріч лівим.
+        const y = column.clientHeight / 2 + d * column.clientHeight * ROW_GAP * dir - el.offsetHeight / 2;
+        // Хвиля: рядки відходять до картинки, а не за край екрана; на вузькій колонці — менше.
+        const sway = Math.min(SWAY, column.clientWidth * 0.05);
+        const x = Math.sin(Math.min(Math.abs(d), 2.5) * 0.9) * sway * dir;
+        el.style.transform = `translate(${x}px, ${y}px)`;
+        el.style.opacity = String(Math.max(0.08, 1 - Math.abs(d) * 0.45));
+      });
+    };
+
+    const update = () => {
+      frame = 0;
+      const box = root.getBoundingClientRect();
+      const travel = box.height - window.innerHeight;
+      const progress = travel > 0 ? Math.min(1, Math.max(0, -box.top / travel)) : 0;
+      const pos = progress * (rows.length - 1); // який рядок зараз у центрі
+      place(left, pos, 1);
+      place(right, pos, -1);
+      const active = Math.round(pos) % items.length;
+      pictures.forEach((p, i) => p.toggleAttribute("data-active", i === active));
+    };
+    const request = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+
+    update();
+    window.addEventListener("scroll", request, { passive: true });
+    window.addEventListener("resize", request);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", request);
+      window.removeEventListener("resize", request);
+    };
+  }, [items.length, rows.length]);
+
+  return (
+    <div
+      ref={rootRef}
+      aria-hidden="true"
+      className="relative motion-reduce:hidden"
+      // Довжина прокрутки залежить від кількості рядків: на кожен — частка екрана, плюс сам екран.
+      style={{ height: `${((rows.length - 1) * SCROLL_PER_ROW + 1) * 100}vh` }}
+    >
+      <div className="sticky top-0 h-screen overflow-hidden">
+        <div className="mx-auto flex h-full max-w-page flex-col gap-6 px-4 pt-header desk:grid desk:grid-cols-3 desk:items-center desk:gap-8 desk:px-7.5 desk:pt-0">
+          {/* На телефоні шапка разом з відступом над нею вища за `h-header` (~148px): ще одна висота шапки, щоб вона не закривала верх картинки. */}
+          <div className="order-first h-header shrink-0 desk:hidden" />
+          {/* Назви: на телефоні під картинкою, на комп'ютері ліворуч. */}
+          <div className="relative min-h-0 flex-1 overflow-hidden desk:h-full">
+            {rows.map((item, i) => (
+              <p
+                key={i}
+                data-wave="left"
+                className="absolute inset-x-0 top-0 text-center text-card whitespace-nowrap text-ink uppercase will-change-transform desk:text-left"
+              >
+                {item.title}
+              </p>
+            ))}
+          </div>
+
+          {/* Картинка кейса, чия назва зараз у центрі. */}
+          <div className="relative order-first aspect-cover w-full overflow-hidden desk:order-none">
+            {items.map((item) => (
+              <div
+                key={item.title}
+                data-wave="picture"
+                className="absolute inset-0 opacity-0 transition-opacity duration-500 data-active:opacity-100"
+              >
+                <Image src={item.image} alt="" fill sizes="(min-width: 1100px) 33vw, 100vw" className="object-cover" />
+              </div>
+            ))}
+          </div>
+
+          {/* Формат і сфера: лише на комп'ютері, праворуч. */}
+          <div className="relative hidden h-full overflow-hidden desk:block">
+            {rows.map((item, i) => (
+              <p
+                key={i}
+                data-wave="right"
+                className="absolute inset-x-0 top-0 text-right text-body whitespace-nowrap text-ink-muted will-change-transform"
+              >
+                {item.format} · {item.sphere}
+              </p>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

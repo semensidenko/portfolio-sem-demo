@@ -3,7 +3,8 @@ import { Contact } from "@/components/Contact/Contact";
 import { Header } from "@/components/Header/Header";
 import { Hero } from "@/components/Hero/Hero";
 import { Packages } from "@/components/Packages/Packages";
-import { getHeroCases } from "@/content/cases";
+import { Works } from "@/components/Works/Works";
+import { getHeroCases, getWorks } from "@/content/cases";
 import { hasLocale, homePath, locales } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { submitContact } from "./contact-action";
@@ -42,6 +43,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
           carouselLabel={t.hero.carousel.label}
           carouselLabels={t.hero.carousel}
         />
+        <Works label={t.works.label} title={t.works.title} body={t.works.body} items={getWorks(t)} />
         <Packages
           label={t.packages.label}
           title={t.packages.title}

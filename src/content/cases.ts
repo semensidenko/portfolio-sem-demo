@@ -1,3 +1,4 @@
+import type { StaticImageData } from "next/image";
 import type { CaseCardProps } from "@/components/CaseCard/CaseCard";
 import aethraOne from "@/assets/cases/aethra-one.webp";
 import fwd from "@/assets/cases/fwd.webp";
@@ -5,16 +6,45 @@ import nordicFrame from "@/assets/cases/nordic-frame.webp";
 import { uk } from "@/i18n/dictionaries/uk";
 import type { Dictionary } from "@/i18n/dictionaries/uk";
 
-/** Кейси першого екрана: назва й картинка тут, формат і опис картинки — у словнику мови. */
-const cases = [
-  { key: "fwd", title: "FWD", image: fwd },
-  { key: "aethraOne", title: "AETHRA ONE", image: aethraOne },
-  { key: "nordicFrame", title: "Nordic Frame", image: nordicFrame },
-] as const;
+/** Кейси: назва й картинка тут, формат, сфера й опис картинки — у словнику мови. */
+const cases = {
+  fwd: { title: "FWD", image: fwd },
+  aethraOne: { title: "AETHRA ONE", image: aethraOne },
+  nordicFrame: { title: "Nordic Frame", image: nordicFrame },
+} as const;
 
-/** Кейси для каруселі потрібною мовою. Посилання поки ведуть на розділ «Роботи». */
+type CaseKey = keyof typeof cases;
+
+/** Кейси першого екрана (порядок каруселі). Посилання ведуть на розділ «Роботи». */
+const heroOrder: CaseKey[] = ["fwd", "aethraOne", "nordicFrame"];
+
+/** Кейси для каруселі потрібною мовою. */
 export const getHeroCases = (dict: Dictionary): CaseCardProps[] =>
-  cases.map(({ key, title, image }) => ({ title, image, href: "#works", ...dict.cases[key] }));
+  heroOrder.map((key) => ({
+    title: cases[key].title,
+    image: cases[key].image,
+    href: "#works",
+    format: dict.cases[key].format,
+    alt: dict.cases[key].alt,
+  }));
 
 /** Українські кейси: значення за замовчуванням для Hero й історій Storybook. */
 export const heroCases = getHeroCases(uk);
+
+/** Кейс у блоці «Роботи». */
+export interface WorkItem {
+  title: string;
+  format: string;
+  sphere: string;
+  image: StaticImageData;
+  alt: string;
+}
+
+/** Кейси блоку «Роботи» в порядку плану сайту: нерухомість, авто, креативна студія. */
+const worksOrder: CaseKey[] = ["nordicFrame", "aethraOne", "fwd"];
+
+export const getWorks = (dict: Dictionary): WorkItem[] =>
+  worksOrder.map((key) => ({ ...cases[key], ...dict.cases[key] }));
+
+/** Українські кейси «Робіт»: значення за замовчуванням для Storybook. */
+export const works = getWorks(uk);

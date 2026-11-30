@@ -39,9 +39,14 @@ export const uk = {
     },
   },
   cases: {
-    fwd: { format: "Багатосторінковий сайт", alt: "FWD — сайт креативної студії" },
-    aethraOne: { format: "Багатосторінковий сайт", alt: "AETHRA ONE — сайт електромобіля" },
-    nordicFrame: { format: "Лендінг", alt: "Nordic Frame — сайт архітектурного бренду" },
+    fwd: { format: "Багатосторінковий сайт", sphere: "Креативна студія", alt: "FWD — сайт креативної студії" },
+    aethraOne: { format: "Багатосторінковий сайт", sphere: "Авто й технології", alt: "AETHRA ONE — сайт електромобіля" },
+    nordicFrame: { format: "Лендінг", sphere: "Архітектура й нерухомість", alt: "Nordic Frame — сайт архітектурного бренду" },
+  },
+  works: {
+    label: "01 / Роботи",
+    title: "Роботи",
+    body: "Три проєкти для різних сфер: нерухомість, авто, креативна студія.",
   },
   packages: {
     label: "02 / Пакети",
