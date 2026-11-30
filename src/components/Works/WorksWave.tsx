@@ -98,7 +98,8 @@ export function WorksWave({ items }: { items: WorkItem[] }) {
           </div>
 
           {/* Картинка кейса, чия назва зараз у центрі. */}
-          <div className="relative order-first aspect-cover w-full overflow-hidden desk:order-none">
+          {/* Менша за колонку: 3/4 ширини на телефоні, 2/3 середньої колонки на комп'ютері — назви лишаються головними. */}
+          <div className="relative order-first aspect-cover w-3/4 shrink-0 self-center overflow-hidden desk:order-none desk:w-2/3 desk:justify-self-center">
             {items.map((item) => (
               <div
                 key={item.title}
