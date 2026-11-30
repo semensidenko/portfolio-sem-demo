@@ -36,6 +36,8 @@ export interface WorkItem {
   title: string;
   format: string;
   sphere: string;
+  /** Що це за проєкт і що в ньому зроблено (з плану сайту). */
+  description: string;
   image: StaticImageData;
   alt: string;
 }

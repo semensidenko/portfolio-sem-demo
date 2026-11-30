@@ -50,9 +50,10 @@ export function Works({
                 <Image src={item.image} alt={item.alt} fill sizes="(min-width: 1100px) 33vw, 100vw" className="object-cover" />
               </div>
               <h3 className="text-heading text-canvas">{item.title}</h3>
-              <p className="text-body text-line">
+              <p className="text-caption text-line uppercase">
                 {item.format} · {item.sphere}
               </p>
+              <p className="text-body text-canvas">{item.description}</p>
             </li>
           ))}
         </ul>

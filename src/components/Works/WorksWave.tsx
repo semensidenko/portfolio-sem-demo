@@ -29,7 +29,9 @@ export function WorksWave({ items }: { items: WorkItem[] }) {
     if (!root) return;
     const left = [...root.querySelectorAll<HTMLElement>("[data-wave='left']")];
     const right = [...root.querySelectorAll<HTMLElement>("[data-wave='right']")];
+    // Картинки й підписи під ними (підпис — лише на телефоні) перемикаються разом.
     const pictures = [...root.querySelectorAll<HTMLElement>("[data-wave='picture']")];
+    const captions = [...root.querySelectorAll<HTMLElement>("[data-wave='caption']")];
     let frame = 0;
 
     const place = (els: HTMLElement[], pos: number, dir: 1 | -1) => {
@@ -57,6 +59,7 @@ export function WorksWave({ items }: { items: WorkItem[] }) {
       place(right, pos, -1);
       const active = Math.round(pos) % items.length;
       pictures.forEach((p, i) => p.toggleAttribute("data-active", i === active));
+      captions.forEach((c, i) => c.toggleAttribute("data-active", i === active));
     };
     const request = () => {
       if (!frame) frame = requestAnimationFrame(update);
@@ -84,13 +87,13 @@ export function WorksWave({ items }: { items: WorkItem[] }) {
         <div className="mx-auto flex h-full max-w-page flex-col gap-6 px-4 pt-header desk:grid desk:grid-cols-3 desk:items-center desk:gap-8 desk:px-7.5 desk:pt-0">
           {/* На телефоні шапка разом з відступом над нею вища за `h-header` (~148px): ще одна висота шапки, щоб вона не закривала верх картинки. */}
           <div className="order-first h-header shrink-0 desk:hidden" />
-          {/* Назви: на телефоні під картинкою, на комп'ютері ліворуч. */}
-          <div className="relative min-h-0 flex-1 overflow-hidden desk:h-full">
+          {/* Назви: на телефоні під картинкою, на комп'ютері ліворуч. Рядки сховані (`opacity-0`), доки скрипт не розставить їх. */}
+          <div className="relative min-h-0 flex-1 overflow-y-clip desk:h-full">
             {rows.map((item, i) => (
               <p
                 key={i}
                 data-wave="left"
-                className="absolute inset-x-0 top-0 text-center text-card whitespace-nowrap text-canvas uppercase will-change-transform desk:text-left"
+                className="absolute inset-x-0 top-0 text-center opacity-0 text-card whitespace-nowrap text-canvas uppercase will-change-transform desk:text-left"
               >
                 {item.title}
               </p>
@@ -111,16 +114,33 @@ export function WorksWave({ items }: { items: WorkItem[] }) {
             ))}
           </div>
 
-          {/* Формат і сфера: лише на комп'ютері, праворуч. */}
-          <div className="relative hidden h-full overflow-hidden desk:block">
-            {rows.map((item, i) => (
+          {/* Телефон: опис поточного кейса під картинкою. Усі підписи в одній клітинці сітки — висота за найдовшим, нічого не стрибає. */}
+          <div className="order-first grid shrink-0 desk:hidden">
+            {items.map((item) => (
               <p
+                key={item.title}
+                data-wave="caption"
+                className="col-start-1 row-start-1 text-center text-body text-canvas opacity-0 transition-opacity duration-500 data-active:opacity-100"
+              >
+                {item.description}
+              </p>
+            ))}
+          </div>
+
+          {/* Розповідь про кейс: формат і сфера дрібно, під ними опис. Лише на комп'ютері, праворуч.
+              Колонки обрізані лише згори й знизу (`overflow-y-clip`): рядки хвилі можуть відходити вбік. */}
+          <div className="relative hidden h-full overflow-y-clip desk:block">
+            {rows.map((item, i) => (
+              <div
                 key={i}
                 data-wave="right"
-                className="absolute inset-x-0 top-0 text-right text-body whitespace-nowrap text-line will-change-transform"
+                className="absolute inset-x-0 top-0 flex flex-col gap-2 opacity-0 will-change-transform"
               >
-                {item.format} · {item.sphere}
-              </p>
+                <p className="text-caption text-line uppercase">
+                  {item.format} · {item.sphere}
+                </p>
+                <p className="text-lead text-canvas">{item.description}</p>
+              </div>
             ))}
           </div>
         </div>

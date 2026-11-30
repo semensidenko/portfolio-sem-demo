@@ -40,9 +40,9 @@ export const en: Dictionary = {
     },
   },
   cases: {
-    fwd: { format: "Multi-page website", sphere: "Creative studio", alt: "FWD — website for a creative studio" },
-    aethraOne: { format: "Multi-page website", sphere: "Automotive & technology", alt: "AETHRA ONE — website for an electric car" },
-    nordicFrame: { format: "Landing page", sphere: "Architecture & real estate", alt: "Nordic Frame — website for an architecture brand" },
+    fwd: { format: "Multi-page website", sphere: "Creative studio", description: "Website for a creative studio: identity and UI/UX in one system.", alt: "FWD — website for a creative studio" },
+    aethraOne: { format: "Multi-page website", sphere: "Automotive & technology", description: "Website for an electric car: a black-and-white visual system and a path from first impression to the configurator.", alt: "AETHRA ONE — website for an electric car" },
+    nordicFrame: { format: "Landing page", sphere: "Architecture & real estate", description: "Website for a Scandinavian architecture brand: minimalism, natural materials, a clear grid.", alt: "Nordic Frame — website for an architecture brand" },
   },
   works: {
     label: "01 / Work",
