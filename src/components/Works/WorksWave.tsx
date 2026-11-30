@@ -90,7 +90,7 @@ export function WorksWave({ items }: { items: WorkItem[] }) {
               <p
                 key={i}
                 data-wave="left"
-                className="absolute inset-x-0 top-0 text-center text-card whitespace-nowrap text-ink uppercase will-change-transform desk:text-left"
+                className="absolute inset-x-0 top-0 text-center text-card whitespace-nowrap text-canvas uppercase will-change-transform desk:text-left"
               >
                 {item.title}
               </p>
@@ -117,7 +117,7 @@ export function WorksWave({ items }: { items: WorkItem[] }) {
               <p
                 key={i}
                 data-wave="right"
-                className="absolute inset-x-0 top-0 text-right text-body whitespace-nowrap text-ink-muted will-change-transform"
+                className="absolute inset-x-0 top-0 text-right text-body whitespace-nowrap text-line will-change-transform"
               >
                 {item.format} · {item.sphere}
               </p>

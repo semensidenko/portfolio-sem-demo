@@ -26,7 +26,7 @@ const description = `
 
 **Доступність.** Хвиля декоративна (\`aria-hidden\`); скрінрідер читає список кейсів із назвами, форматами й описами картинок (\`alt\`).
 
-**Токени:** кольори \`ink\`, \`ink-muted\`; текст \`text-label\`, \`text-section\`, \`text-card\` (назви в хвилі), \`text-heading\`, \`text-body\`; пропорція \`aspect-cover\`; відступи \`pt-section\`, \`pt-header\`, 3, 4, 6, 8; ширина \`max-w-page\`.
+**Токени:** чорне тло \`bg-accent\`, текст \`canvas\`, другорядний текст \`line\` (\`ink-muted\` на чорному не читається); текст \`text-label\`, \`text-section\`, \`text-card\` (назви в хвилі), \`text-heading\`, \`text-body\`; пропорція \`aspect-cover\`; відступи \`pt-section\`, \`pt-header\`, 3, 4, 6, 8; ширина \`max-w-page\`.
 
 **Коли використовувати.** Один раз на головній, після першого екрана.
 

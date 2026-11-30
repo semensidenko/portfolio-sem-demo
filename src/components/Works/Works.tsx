@@ -15,7 +15,8 @@ export interface WorksProps {
 }
 
 /**
- * Блок «Роботи» на головній (`#works`): підпис, заголовок і текст, як у «Пакетах», а під ними
+ * Блок «Роботи» на головній (`#works`), чорний (`bg-accent`, текст `canvas`, другорядний — `line`:
+ * `ink-muted` на чорному не читається): підпис, заголовок і текст, як у «Пакетах», а під ними
  * анімація «хвиля назв» (WorksWave): сцена прилипає, назви й формати пливуть назустріч, у центрі
  * картинка поточного кейса. Список кейсів під анімацією — справжній: його читають скрінрідери,
  * а з вимкненими анімаціями він показується замість хвилі (картки в ряд від `desk`).
@@ -27,18 +28,18 @@ export function Works({
   items = defaultWorks,
 }: WorksProps) {
   return (
-    <section id="works" aria-labelledby="works-title" className="scroll-mt-header pt-section">
+    <section id="works" aria-labelledby="works-title" className="scroll-mt-header bg-accent pt-section text-canvas">
       {/* Бічні поля як у першого екрана: 16px, від 1100px 30px старого макета. */}
       <div className="mx-auto max-w-page px-4 desk:px-7.5">
         {/* Сітка першого екрана: текст праворуч на лінії каруселі кейсів. */}
         <div className="grid gap-6 desk:grid-cols-hero desk:items-end desk:gap-x-0">
           <div className="flex flex-col gap-4 desk:col-span-5 desk:col-start-1">
-            <p className="text-label text-ink-muted uppercase">{label}</p>
-            <h2 id="works-title" className="text-section text-ink uppercase">
+            <p className="text-label text-line uppercase">{label}</p>
+            <h2 id="works-title" className="text-section text-canvas uppercase">
               {title}
             </h2>
           </div>
-          <p className="text-body text-ink-muted desk:col-start-7">{body}</p>
+          <p className="text-body text-line desk:col-start-7">{body}</p>
         </div>
 
         {/* Список кейсів: для скрінрідерів завжди, на екрані — лише з вимкненими анімаціями. */}
@@ -48,8 +49,8 @@ export function Works({
               <div className="relative aspect-cover overflow-hidden">
                 <Image src={item.image} alt={item.alt} fill sizes="(min-width: 1100px) 33vw, 100vw" className="object-cover" />
               </div>
-              <h3 className="text-heading text-ink">{item.title}</h3>
-              <p className="text-body text-ink-muted">
+              <h3 className="text-heading text-canvas">{item.title}</h3>
+              <p className="text-body text-line">
                 {item.format} · {item.sphere}
               </p>
             </li>
