@@ -15,9 +15,12 @@ export type ContactValues = Record<ContactField, string>;
 
 export type ContactErrors = Partial<Record<ContactField, ContactErrorCode>>;
 
-/** Відповідь серверної функції. `attempt` росте з кожною відповіддю з помилками. */
+/**
+ * Відповідь серверної функції. `attempt` росте з кожною відповіддю з помилками.
+ * `failed` — поля правильні, але лист не надіслався (немає ключа, збій Resend).
+ */
 export interface ContactState {
-  status: "idle" | "error" | "success";
+  status: "idle" | "error" | "failed" | "success";
   values: ContactValues;
   errors: ContactErrors;
   attempt: number;

@@ -93,6 +93,12 @@
   --text-poster--letter-spacing: -0.05em;
   --text-poster--font-weight: 700;
 
+  /* Знак логотипа «sd.» (шрифт font-display): 28px; від 1100px 40px макета, див. :root нижче */
+  --text-logo: 1.75rem;
+  --text-logo--line-height: 0.85;
+  --text-logo--letter-spacing: -0.04em;
+  --text-logo--font-weight: 600;
+
   /* Велике слово «design.»: 36% ширини екрана (від 1100px — 723px макета, див. :root нижче) */
   --text-display: 36vw;
   --text-display--line-height: 0.9;
@@ -175,6 +181,7 @@
     --text-display: 45.2rem; /* 723px на 1920 */
     --text-section: 4.6875rem; /* 75px на 1920 */
     --text-card: 3.3125rem; /* 53px на 1920 */
+    --text-logo: 2.5rem; /* 40px на 1920 */
     --text-poster: 8.25rem; /* 132px на 1920: найдовший рядок вміщується в колонку кейсів */
   }
 }

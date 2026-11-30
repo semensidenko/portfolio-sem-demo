@@ -12,7 +12,7 @@ const description = `
 | \`langHrefs\` | адреси сторінки кожною мовою, перемикач переходить на них | — |
 | \`langLabel\` | назва перемикача мови для скрінрідера | «Мова сайту» |
 | \`navLabels\` | підписи меню й бургера для скрінрідера (див. Nav) | українські |
-| \`logo\` | текст логотипа | «sidenko_design.s» |
+| \`logo\` | ім'я в логотипі для скрінрідера; видимий знак — «sd.» з підписом (компонент Logo) | «Семен Сіденко» |
 | \`items\` | пункти меню | п'ять розділів головної |
 | \`activeHref\` | адреса активного пункту | — |
 | \`defaultLang\` | \`uk\`, \`en\` | \`uk\` |
@@ -72,7 +72,7 @@ const meta = {
     ctaRevealAfterId: { control: false },
   },
   args: {
-    logo: "sidenko_design.s",
+    logo: "Семен Сіденко",
     activeHref: "#works",
     defaultLang: "uk",
     ctaLabel: "Розповісти про проєкт",

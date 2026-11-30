@@ -32,7 +32,7 @@ export interface PackageCardProps {
   dots?: boolean;
 }
 
-// Світла картка при наведенні чи фокусі заливається чорним знизу й стає як темна: кольори тексту,
+// Світла картка при наведенні чи фокусі заливається чорним з кружка-стрілки й стає як темна: кольори тексту,
 // лінії й кружка змінюються разом із заливкою.
 const tones: Record<
   PackageCardTone,
@@ -84,28 +84,30 @@ export function PackageCard({ number, category, title, description, facts, href,
 
       {dots && <DotField />}
 
-      {t.fill && (
-        <span
-          aria-hidden="true"
-          className="absolute inset-0 -z-10 translate-y-full bg-accent transition-transform duration-500 ease-soft motion-reduce:transition-none group-hover:translate-y-0 group-focus-visible:translate-y-0"
-        />
-      )}
-
       <div className="flex items-start justify-between gap-4">
         <p className="flex flex-col gap-2">
           <span className="text-label uppercase">{number} /</span>
           <span className={`text-caption uppercase ${fade} ${t.muted}`}>{category}</span>
         </p>
-        <span
-          aria-hidden="true"
-          className={`flex size-14 shrink-0 items-center justify-center rounded-control transition duration-500 ease-spring motion-reduce:transition-none group-hover:scale-108 ${t.circle}`}
-        >
-          <ArrowIcon className="size-6 -rotate-45 transition-transform duration-500 motion-reduce:transition-none group-hover:rotate-0 group-focus-visible:rotate-0" />
+        <span aria-hidden="true" className="relative shrink-0">
+          {/*
+            Заливка світлої картки: чорний кружок під кнопкою-стрілкою розростається (у 30 разів)
+            і заливає всю картку, як чорнило з кнопки. Картка обрізає його краєм (overflow-hidden).
+          */}
+          {t.fill && (
+            <span className="absolute inset-0 -z-10 rounded-control bg-accent transition-transform duration-700 ease-soft motion-reduce:transition-none group-hover:scale-3000 group-focus-visible:scale-3000" />
+          )}
+          <span
+            className={`flex size-14 items-center justify-center rounded-control transition duration-500 ease-spring motion-reduce:transition-none group-hover:scale-108 ${t.circle}`}
+          >
+            <ArrowIcon className="size-6 -rotate-45 transition-transform duration-500 motion-reduce:transition-none group-hover:rotate-0 group-focus-visible:rotate-0" />
+          </span>
         </span>
       </div>
 
+      {/* Під назвою більший відступ (12 + 24px макета, ~27px на ширині 1440), ніж між описом і фактами. */}
       <div className="flex flex-col gap-3">
-        <h3 className="text-card whitespace-pre-line">{title}</h3>
+        <h3 className="mb-6 text-card whitespace-pre-line">{title}</h3>
         <p className={`text-body ${fade} ${t.muted}`}>{description}</p>
         <p className={`mt-3 flex items-center justify-between gap-4 border-t pt-3 text-caption uppercase ${fade} ${t.footer}`}>
           <span>

@@ -3,10 +3,11 @@ import { LangSwitch } from "../LangSwitch/LangSwitch";
 import type { Lang } from "../LangSwitch/LangSwitch";
 import { Nav, defaultNavItems, defaultNavLabels } from "../Nav/Nav";
 import type { NavItem, NavLabels } from "../Nav/Nav";
+import { Logo } from "../Logo/Logo";
 import { HeaderCta } from "./HeaderCta";
 
 export interface HeaderProps {
-  /** Текст логотипа. */
+  /** Ім'я в логотипі для скрінрідера (видимий знак — «sd.»). */
   logo?: string;
   /** Пункти меню. */
   items?: NavItem[];
@@ -43,7 +44,7 @@ export interface HeaderProps {
  * При завантаженні з'являється знизу (`animate-rise`), якщо анімації не вимкнено.
  */
 export function Header({
-  logo = "sidenko_design.s",
+  logo = "Семен Сіденко",
   items = defaultNavItems,
   activeHref,
   defaultLang = "uk",
@@ -62,9 +63,9 @@ export function Header({
         {/* Висота як у кружка кнопки (56px макета): текст логотипа стоїть на одній лінії з меню й кнопкою. */}
         <a
           href="#top"
-          className="mr-auto text-label font-bold text-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent desk:col-span-5 desk:col-start-1 desk:row-start-1 desk:mr-0 desk:flex desk:h-14 desk:items-center desk:justify-self-start"
+          className="mr-auto text-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent desk:col-span-5 desk:col-start-1 desk:row-start-1 desk:mr-0 desk:flex desk:h-14 desk:items-center desk:justify-self-start"
         >
-          {logo}
+          <Logo name={logo} />
         </a>
 
         {/* До desk обгортка «прозора» (contents), і її діти стоять у рядку шапки напряму. */}

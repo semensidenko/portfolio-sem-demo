@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "node --use-system-ca node_modules/next/dist/bin/next dev",
     "build": "npm run build-storybook && next build",
     "start": "next start",
     "lint": "eslint",
@@ -13,7 +13,8 @@
   "dependencies": {
     "next": "16.4.6",
     "react": "19.3.0",
-    "react-dom": "19.3.0"
+    "react-dom": "19.3.0",
+    "resend": "^6.41.0"
   },
   "devDependencies": {
     "@storybook/addon-a11y": "^10.6.8",

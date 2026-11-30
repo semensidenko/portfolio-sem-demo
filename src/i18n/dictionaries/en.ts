@@ -11,7 +11,7 @@ export const en: Dictionary = {
       "I design landing pages and websites that make a business look trustworthy from the very first screen.",
   },
   header: {
-    logo: "sidenko_design.s",
+    logo: "Semen Sidenko",
     cta: "Start a project",
     nav: [
       { label: "Work", href: "#works" },
@@ -82,7 +82,6 @@ export const en: Dictionary = {
     label: "05 / Contact",
     title: "Tell me about\nyour project?",
     intro: "Write **a few words** about your task, and I'll **get back to you**",
-    steps: ["Call", "Research", "Structure", "Design", "Revisions", "Handoff"],
     fields: {
       name: "Your name",
       email: "Email",
@@ -102,6 +101,7 @@ export const en: Dictionary = {
       messageTooLong: "Shorten your message to 1000 characters",
     },
     success: "Thank you! Your request has been sent, and I'll reply to your email",
+    sendFailed: "Your request wasn't sent. Please try again or email me at semensidenko1998@gmail.com.",
     trap: "Do not fill in this field",
   },
 };

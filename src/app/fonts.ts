@@ -8,7 +8,7 @@ export const inter = Inter({
 });
 
 /**
- * Шрифт великого слова «design.».
+ * Шрифт великого слова «design.» і знака логотипа «sd.».
  * Кирилиці в Urbanist немає, тому лише для латинських слів.
  */
 export const urbanist = Urbanist({

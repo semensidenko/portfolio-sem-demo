@@ -46,7 +46,8 @@ const fieldIds: Record<ContactField, string> = {
  * Форма заявки. Помилки не показуються, поки людина друкує; після натискання кнопки
  * над формою з'являється зведення помилок (на нього переходить фокус), а біля полів —
  * ті самі тексти. Ті самі перевірки повторює сервер. Після успіху форма зникає,
- * а в області `role="status"` з'являється повідомлення.
+ * а в області `role="status"` з'являється повідомлення. Якщо лист не надіслався,
+ * у тій самій області над формою — повідомлення про збій, введене лишається.
  */
 export function ContactForm({ texts = uk.contact, action }: ContactFormProps) {
   const [state, formAction, pending] = useActionState(
@@ -64,6 +65,9 @@ export function ContactForm({ texts = uk.contact, action }: ContactFormProps) {
   const errors: ContactErrors =
     clientErrors ?? (state.status === "error" ? state.errors : {});
   const succeeded = state.status === "success";
+  // Лист не пішов: форма лишається з усім введеним, над нею — повідомлення про збій.
+  // Ховаємо його, поки йде нова спроба або браузер знайшов помилки в полях.
+  const failed = state.status === "failed" && !pending && clientErrors === null;
 
   // Відповідь сервера з помилками теж переводить фокус на зведення.
   useEffect(() => {
@@ -113,6 +117,11 @@ export function ContactForm({ texts = uk.contact, action }: ContactFormProps) {
       {/* Область для повідомлень є на сторінці завжди; текст з'являється після надсилання. */}
       <div role="status" className="text-lead text-ink">
         {succeeded ? texts.success : null}
+        {failed ? (
+          <p className="rounded-tag border border-danger p-6 text-body text-danger">
+            {texts.sendFailed}
+          </p>
+        ) : null}
       </div>
 
       {!succeeded && (

@@ -1,6 +1,7 @@
 import { Fragment } from "react";
 import { uk } from "@/i18n/dictionaries/uk";
 import { ContactForm } from "./ContactForm";
+import { MatterField } from "./MatterField";
 import type { ContactAction, ContactTexts } from "./ContactForm";
 
 export interface ContactProps {
@@ -26,16 +27,18 @@ function Emphasis({ text }: { text: string }) {
 /**
  * Блок «Контакти» на головній (якір `#contact`): світле тло `surface`. Праворуч, на лінії
  * каруселі кейсів, — підпис, великий заголовок, фраза з виділеними словами й форма заявки.
- * Ліворуч шість кроків роботи на всю висоту блоку: перша пара вгорі, остання на рівні кнопки.
- * Від `desk` (1100px) — сітка першого екрана, вужче — усе одне під одним, кроки внизу.
+ * Ліворуч чорна «матерія» з пилу (MatterField): курсор розносить пил по всьому блоку, і він
+ * стікається назад. Від `desk` (1100px) — сітка першого екрана; вужче — усе одне під одним, без матерії.
  */
 export function Contact({ texts = uk.contact, action }: ContactProps) {
   return (
     <section
       id="contact"
       aria-labelledby="contact-title"
-      className="scroll-mt-header bg-surface py-section text-ink"
+      className="relative isolate scroll-mt-header overflow-hidden bg-surface py-section text-ink"
     >
+      {/* Полотно на весь блок: пил може розлетітися під заголовок і форму. */}
+      <MatterField className="hidden desk:block" />
       {/* Бічні поля як у першого екрана: 16px, від 1100px 30px старого макета. */}
       <div className="mx-auto grid max-w-page gap-8 px-4 desk:grid-cols-hero desk:gap-x-0 desk:px-7.5">
         {/* Усе праворуч стоїть на одній лінії — лінії каруселі кейсів першого екрана. */}
@@ -53,18 +56,8 @@ export function Contact({ texts = uk.contact, action }: ContactProps) {
           <ContactForm texts={texts} action={action} />
         </div>
 
-        {/* Кроки роботи — орієнтири по кутах блоку: перша пара на рівні підпису, остання — на рівні кнопки. */}
-        <ol className="grid grid-cols-2 gap-x-4 gap-y-3 desk:col-span-3 desk:col-start-1 desk:row-start-1 desk:grid-rows-3 desk:gap-y-0">
-          {texts.steps.map((step, i) => (
-            <li
-              key={step}
-              className={`text-caption text-ink-muted uppercase ${i >= 4 ? "desk:self-end" : i >= 2 ? "desk:self-center" : ""}`}
-            >
-              <span className="mr-2 font-bold text-ink">{String(i + 1).padStart(2, "0")}</span>
-              {step}
-            </li>
-          ))}
-        </ol>
+        {/* Місце матерії: її центр і розмір рахуються від цього блоку (колонки 1–5). */}
+        <div data-matter-anchor aria-hidden="true" className="hidden desk:col-span-5 desk:col-start-1 desk:row-start-1 desk:block" />
       </div>
     </section>
   );
