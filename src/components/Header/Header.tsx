@@ -57,8 +57,9 @@ export function Header({
   ctaRevealAfterId,
   defaultMenuOpen = false,
 }: HeaderProps) {
+  // Шапка — найвище: z-20 над сторінкою (main z-10), що лежить над підвалом (z-0).
   return (
-    <header className="sticky top-0 z-10 bg-canvas motion-safe:animate-rise">
+    <header className="sticky top-0 z-20 bg-canvas motion-safe:animate-rise">
       <div className="mx-auto flex max-w-page flex-wrap items-center gap-3 px-4 pt-4 pb-5 desk:grid desk:h-header desk:grid-cols-hero desk:items-start desk:gap-x-0 desk:px-7.5 desk:pb-0">
         {/* Висота як у кружка кнопки (56px макета): текст логотипа стоїть на одній лінії з меню й кнопкою. */}
         <a

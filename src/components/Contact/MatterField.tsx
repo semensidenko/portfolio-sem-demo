@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 
 /** Кількість пилинок: досить, щоб пил читався як суцільна маса, і не забагато для слабких комп'ютерів. */
-const COUNT = 8000;
+const COUNT = 5000;
 /** Розмір матерії: частка меншої сторони місця під неї (`data-matter-anchor`). */
 const SIZE = 0.4;
 /** Радіус «вітру» навколо курсора, px. */
@@ -24,7 +24,7 @@ const TRAIL_FADE = 0.24;
 /** Рівнів прозорості: пилинки малюються пачками, по одній заливці на рівень, — так швидше. */
 const LEVELS = 8;
 /** Найбільша щільність пікселів полотна: різкіше вже не видно, а малювати важче. */
-const MAX_DPR = 1.5;
+const MAX_DPR = 1.25;
 
 /** Форма матерії: крапля, що дихає, — радіус залежить від кута й часу. */
 const shape = (a: number, t: number) =>
@@ -60,7 +60,8 @@ export function MatterField({ className }: { className?: string }) {
     const life = new Float32Array(COUNT);
     const max = new Float32Array(COUNT);
     const size = new Float32Array(COUNT);
-    for (let i = 0; i < COUNT; i++) size[i] = 0.6 + Math.random() * 0.9;
+    // Пилинок менше, тож кожна трохи більша: маса виглядає такою ж щільною.
+    for (let i = 0; i < COUNT; i++) size[i] = 0.8 + Math.random() * 1;
     // Пачки для малювання: індекси пилинок за рівнем прозорості.
     const buckets = Array.from({ length: LEVELS }, () => new Uint16Array(COUNT));
     const counts = new Uint16Array(LEVELS);

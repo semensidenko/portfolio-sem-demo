@@ -47,17 +47,21 @@ export function TypedPhrase({ text, className }: { text: string; className?: str
   }, [text]);
 
   return (
-    <p ref={ref} className={["relative", className].filter(Boolean).join(" ")}>
+    <p ref={ref} className={className}>
       <span className="sr-only">{text}</span>
-      {/* Невидима повна фраза тримає висоту; надрукована частина лежить поверх неї. */}
-      <span aria-hidden="true" className="invisible motion-reduce:visible">
-        {text}
-      </span>
-      <span aria-hidden="true" className="absolute inset-0 motion-reduce:hidden">
-        {text.slice(0, shown)}
+      {/* Надрукована частина й ненадрукована (невидима) стоять в одному потоці, як готова фраза:
+          рядки переносяться точно так само, тож текст нікуди не наїжджає й блок не стрибає.
+          Курсор — нульової ширини (сам прямокутник зсунутий абсолютно), тож теж не зсуває слова. */}
+      <span aria-hidden="true">
+        <span className="motion-reduce:hidden">{text.slice(0, shown)}</span>
         {(typing || shown < text.length) && (
-          <span className="ml-2 inline-block h-4/5 w-2 bg-ink align-baseline motion-safe:animate-caret" />
+          <span className="relative inline-block w-0 align-baseline motion-reduce:hidden">
+            {/* Висота — від розміру шрифту фрази (0,75 висоти літер), тому в em, а не токеном. */}
+            <span className="absolute bottom-0 left-2 w-2 bg-ink motion-safe:animate-caret" style={{ height: "0.75em" }} />
+          </span>
         )}
+        <span className="invisible motion-reduce:hidden">{text.slice(shown)}</span>
+        <span className="hidden motion-reduce:inline">{text}</span>
       </span>
     </p>
   );

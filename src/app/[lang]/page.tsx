@@ -31,7 +31,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
         ctaRevealAfterId="hero-cta"
       />
       {/* Сторінка лежить поверх підвалу (білим тлом), а підвал — під нею: наприкінці вона від'їжджає, як завіса. */}
-      <main className="relative z-0 bg-canvas">
+      <main className="relative z-10 bg-canvas">
         <Hero
           ctaId="hero-cta"
           name={t.hero.name}
