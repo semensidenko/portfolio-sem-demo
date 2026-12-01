@@ -16,7 +16,13 @@ const cases = {
 
 type CaseKey = keyof typeof cases;
 
-/** Кейси першого екрана (порядок каруселі). Посилання ведуть на розділ «Роботи». */
+/**
+ * Куди ведуть посилання «на роботи» (меню, «Дивитися роботи», картки каруселі).
+ * Тимчасово — на «Пакети»: блок «Роботи» відкладено. Повернемо «Роботи» — тут стане `#works`.
+ */
+export const WORKS_HREF = "#packages";
+
+/** Кейси першого екрана (порядок каруселі). */
 const heroOrder: CaseKey[] = ["fwd", "aethraOne", "nordicFrame"];
 
 /** Кейси для каруселі потрібною мовою. */
@@ -24,7 +30,7 @@ export const getHeroCases = (dict: Dictionary): CaseCardProps[] =>
   heroOrder.map((key) => ({
     title: cases[key].title,
     image: cases[key].image,
-    href: "#works",
+    href: WORKS_HREF,
     format: dict.cases[key].format,
     alt: dict.cases[key].alt,
   }));

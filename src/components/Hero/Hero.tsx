@@ -19,6 +19,8 @@ export interface HeroProps {
   roleRest?: string;
   /** Текст посилання на роботи. */
   worksLabel?: string;
+  /** Куди веде посилання на роботи (на сайті — `WORKS_HREF` з `src/content/cases.ts`). */
+  worksHref?: string;
   /** Головний заголовок сторінки (h1). */
   title?: string;
   /** Текст під заголовком. Перенос рядка — символ `\n`. */
@@ -55,6 +57,7 @@ export function Hero({
   roleStrong = "UI/UX-дизайнер, 2+",
   roleRest = "років досвіду",
   worksLabel = "Дивитися роботи",
+  worksHref = "#works",
   title = "Дизайн сайтів для бізнесу",
   body = "Проєктую дизайн лендінгів та сайтів для бізнесу, де вигляд визначає довіру клієнтів:\nТак ваш бренд переконує вже з першого екрана.",
   ctaLabel = "Розповісти про проєкт",
@@ -87,7 +90,7 @@ export function Hero({
                 <strong className="font-bold">{roleStrong}</strong> {roleRest}
               </p>
             </div>
-            <TextLink href="#works" size="adaptive">
+            <TextLink href={worksHref} size="adaptive">
               {worksLabel}
             </TextLink>
           </div>

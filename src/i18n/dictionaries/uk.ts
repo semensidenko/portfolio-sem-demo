@@ -13,7 +13,7 @@ export const uk = {
     logo: "Семен Сіденко",
     cta: "Розповісти про проєкт",
     nav: [
-      { label: "Роботи", href: "#works" },
+      { label: "Роботи", href: "#packages" }, // тимчасово: «Роботи» відкладено, див. WORKS_HREF
       { label: "Пакети", href: "#packages" },
       { label: "Процес", href: "#process" },
       { label: "Про мене", href: "#about" },

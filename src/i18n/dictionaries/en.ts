@@ -14,7 +14,7 @@ export const en: Dictionary = {
     logo: "Semen Sidenko",
     cta: "Start a project",
     nav: [
-      { label: "Work", href: "#works" },
+      { label: "Work", href: "#packages" }, // тимчасово: «Роботи» відкладено, див. WORKS_HREF
       { label: "Packages", href: "#packages" },
       { label: "Process", href: "#process" },
       { label: "About", href: "#about" },
