@@ -130,6 +130,7 @@ export const en: Dictionary = {
     messageHint: "Up to 1000 characters",
     submit: "Send",
     sending: "Sending…",
+    replyTime: "I'll reply within a day.",
     note: "No commitment. How I handle your data is described in the privacy policy",
     summaryTitle: "The form wasn't sent: please fix the fields below",
     errorPrefix: "Error:",

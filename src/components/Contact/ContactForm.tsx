@@ -61,6 +61,9 @@ export function ContactForm({ texts = uk.contact, action }: ContactFormProps) {
   // Лічильник «показати зведення»: після кожної невдалої спроби фокус переходить на зведення.
   const [focusSummary, setFocusSummary] = useState(0);
   const summaryRef = useRef<HTMLDivElement>(null);
+  // Заявка вже пішла, відповіді ще немає. На відміну від `pending`, ref змінюється одразу,
+  // без перемальовування, тож швидкий подвійний клік не встигне надіслати заявку двічі.
+  const sendingRef = useRef(false);
 
   const errors: ContactErrors =
     clientErrors ?? (state.status === "error" ? state.errors : {});
@@ -78,9 +81,14 @@ export function ContactForm({ texts = uk.contact, action }: ContactFormProps) {
     if (focusSummary > 0) summaryRef.current?.focus();
   }, [focusSummary]);
 
+  // Сервер відповів (успіх, помилки чи збій) — можна надсилати знову.
+  useEffect(() => {
+    sendingRef.current = false;
+  }, [state]);
+
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     // Повторне натискання під час надсилання нічого не надсилає.
-    if (pending) {
+    if (pending || sendingRef.current) {
       event.preventDefault();
       return;
     }
@@ -92,6 +100,7 @@ export function ContactForm({ texts = uk.contact, action }: ContactFormProps) {
       return;
     }
     setClientErrors(null);
+    sendingRef.current = true;
   }
 
   function update(field: ContactField, value: string) {
@@ -218,7 +227,11 @@ export function ContactForm({ texts = uk.contact, action }: ContactFormProps) {
             <Button type="submit" disabled={pending}>
               {pending ? texts.sending : texts.submit}
             </Button>
-            <p className="text-body text-ink-muted">{texts.note}</p>
+            {/* Коли чекати відповіді — першим рядком, темнішим; під ним — рядок про зобов'язання й дані. */}
+            <div className="flex flex-col gap-2">
+              <p className="text-body text-ink">{texts.replyTime}</p>
+              <p className="text-body text-ink-muted">{texts.note}</p>
+            </div>
           </div>
         </form>
       )}
