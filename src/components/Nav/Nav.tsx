@@ -113,7 +113,8 @@ export function Nav({ items = defaultNavItems, activeHref, defaultOpen = false, 
           {items.map((item) => {
             const active = item.href === activeHref;
             return (
-              <li key={item.href} className="border-t border-line desk:border-0">
+              {/* Ключ — назва: два пункти можуть тимчасово вести на один якір (див. WORKS_HREF). */}
+              <li key={item.label} className="border-t border-line desk:border-0">
                 <a
                   href={item.href}
                   aria-current={active ? "location" : undefined}
