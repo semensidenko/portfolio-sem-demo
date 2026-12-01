@@ -112,8 +112,8 @@ export function Nav({ items = defaultNavItems, activeHref, defaultOpen = false, 
         <ul className="flex flex-col desk:flex-row desk:gap-14">
           {items.map((item) => {
             const active = item.href === activeHref;
+            // Ключ — назва: два пункти можуть тимчасово вести на один якір (див. WORKS_HREF).
             return (
-              {/* Ключ — назва: два пункти можуть тимчасово вести на один якір (див. WORKS_HREF). */}
               <li key={item.label} className="border-t border-line desk:border-0">
                 <a
                   href={item.href}
