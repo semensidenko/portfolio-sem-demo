@@ -3,8 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 
 /**
- * Фраза, що друкується по літері з блимаючим курсором, коли з'являється на екрані, — як слово
- * «design.» на першому екрані. Повний текст для скрінрідерів — завжди (`sr-only`); надрукована
+ * Фраза, що друкується по літері з блимаючим курсором, коли доходить приблизно до середини екрана, —
+ * як слово «design.» на першому екрані. Пішла з екрана — стирається, тож при поверненні друкується знову. Повний текст для скрінрідерів — завжди (`sr-only`); надрукована
  * частина й курсор — декоративні. Місце під фразу зарезервоване (невидима копія), тож нічого не
  * стрибає. З вимкненими анімаціями фраза видна одразу, без курсора.
  */
@@ -21,8 +21,13 @@ export function TypedPhrase({ text, className }: { text: string; className?: str
     let timer = 0;
     const io = new IntersectionObserver(
       ([entry]) => {
-        if (!entry.isIntersecting) return;
-        io.disconnect();
+        window.clearTimeout(timer);
+        if (!entry.isIntersecting) {
+          // Фраза пішла з екрана — стираємо: повернешся до блоку, і вона надрукується знову.
+          setTyping(false);
+          setShown(0);
+          return;
+        }
         setTyping(true);
         let i = 0;
         const step = () => {
@@ -30,14 +35,16 @@ export function TypedPhrase({ text, className }: { text: string; className?: str
           setShown(i);
           if (i < text.length) {
             // Після пробілу — трохи довша пауза, решта літер з легким розкидом, як живий друк.
-            timer = window.setTimeout(step, text[i - 1] === " " ? 70 : 32 + Math.random() * 40);
+            timer = window.setTimeout(step, text[i - 1] === " " ? 55 : 22 + Math.random() * 28);
           } else {
             setTyping(false);
           }
         };
-        step();
+        // Невелика пауза, щоб око встигло знайти курсор, — і друк.
+        timer = window.setTimeout(step, 250);
       },
-      { threshold: 0.4 },
+      // Друк починається, коли фраза доходить приблизно до середини екрана, а не щойно з'явилась знизу.
+      { rootMargin: "0px 0px -45% 0px" },
     );
     io.observe(el);
     return () => {
