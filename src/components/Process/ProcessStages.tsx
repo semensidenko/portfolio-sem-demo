@@ -1,0 +1,439 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+import { scrollToStep } from "./scrollToStep";
+
+/** Пилинок у фігурі. */
+const COUNT = 8000;
+/** Рівнів яскравості: пилинки малюються пачками, по одній заливці на рівень. */
+const LEVELS = 12;
+/** Найбільша щільність пікселів полотна. */
+const MAX_DPR = 1.25;
+/** Радіус «вітру» курсора, px. */
+const WIND_RADIUS = 140;
+/** Відстань камери (у розмірах фігури): менше — сильніша перспектива. */
+const CAMERA = 3.2;
+
+const TAU = Math.PI * 2;
+const rnd = Math.random;
+
+/** Точка поверхні: позиція й нормаль. */
+type Point = [number, number, number, number, number, number];
+/** Поверхня: площа (щоб пил ліг рівномірно) і генератор точок. */
+type Surface = [number, () => Point];
+/** Рух частини фігури в часі: кут навколо осі Y і зсув. */
+type Motion = (t: number) => [number, number, number, number];
+
+const unit = (): [number, number, number] => {
+  const z = rnd() * 2 - 1;
+  const a = rnd() * TAU;
+  const s = Math.sqrt(1 - z * z);
+  return [Math.cos(a) * s, z, Math.sin(a) * s];
+};
+
+const sphere = (cx: number, cy: number, cz: number, r: number): Surface => [
+  4 * Math.PI * r * r,
+  () => {
+    const u = unit();
+    return [cx + u[0] * r, cy + u[1] * r, cz + u[2] * r, ...u];
+  },
+];
+
+/** Таблетка: циліндр із півкулями, вертикальна. */
+const pill = (cx: number, cy: number, cz: number, r: number, h: number): Surface => [
+  2 * Math.PI * r * h + 4 * Math.PI * r * r,
+  () => {
+    if (rnd() < h / (h + 2 * r)) {
+      const a = rnd() * TAU;
+      return [cx + Math.cos(a) * r, cy + (rnd() - 0.5) * h, cz + Math.sin(a) * r, Math.cos(a), 0, Math.sin(a)];
+    }
+    const u = unit();
+    const off = u[1] < 0 ? -h / 2 : h / 2;
+    return [cx + u[0] * r, cy + off + u[1] * r, cz + u[2] * r, ...u];
+  },
+];
+
+/** Пластина із заокругленими ребрами (rr) — м'яка, як на референсі. */
+const slab = (cx: number, cy: number, cz: number, w: number, h: number, d: number, rr: number): Surface => [
+  2 * (w * h + h * d + w * d),
+  () => {
+    const u = unit();
+    const ex = w / 2 - rr, ey = h / 2 - rr, ez = d / 2 - rr;
+    const ax = Math.abs(u[0]), ay = Math.abs(u[1]), az = Math.abs(u[2]);
+    const m = Math.max(ax, ay, az);
+    const px = ax === m ? Math.sign(u[0]) * ex : (rnd() * 2 - 1) * ex;
+    const py = ay === m ? Math.sign(u[1]) * ey : (rnd() * 2 - 1) * ey;
+    const pz = az === m ? Math.sign(u[2]) * ez : (rnd() * 2 - 1) * ez;
+    const face: [number, number, number] =
+      ax === m ? [Math.sign(u[0]), 0, 0] : ay === m ? [0, Math.sign(u[1]), 0] : [0, 0, Math.sign(u[2])];
+    // Частина точок — на заокругленні ребер.
+    const n = rnd() < 0.25 ? u : face;
+    return [cx + px + n[0] * rr, cy + py + n[1] * rr, cz + pz + n[2] * rr, ...n];
+  },
+];
+
+/** Тор: «xy» — дивиться на глядача, «xz» — лежить (орбіта). weight — власна вага для тонких кілець. */
+const torus = (cx: number, cy: number, cz: number, R: number, r: number, plane: "xy" | "xz", weight?: number): Surface => [
+  weight ?? 4 * Math.PI * Math.PI * R * r,
+  () => {
+    const a = rnd() * TAU, b = rnd() * TAU, c = Math.cos(b);
+    const u = Math.cos(a) * (R + r * c), v = Math.sin(a) * (R + r * c), q = r * Math.sin(b);
+    const nu = Math.cos(a) * c, nv = Math.sin(a) * c, nq = Math.sin(b);
+    return plane === "xy" ? [cx + u, cy + v, cz + q, nu, nv, nq] : [cx + u, cy + q, cz + v, nu, nq, nv];
+  },
+];
+
+const still: Motion = () => [0, 0, 0, 0];
+const bob = (amp: number, speed: number, phase: number): Motion => (t) => [0, 0, Math.sin(t * speed + phase) * amp, 0];
+const orbit = (speed: number, phase: number): Motion => (t) => [t * speed + phase, 0, Math.sin(t * speed * 2 + phase) * 0.03, 0];
+const spin = (speed: number): Motion => (t) => [t * speed, 0, 0, 0];
+
+/** Свій образ для кожного кроку: частини (поверхня + номер руху) і рухи частин. */
+const SHAPES: { motions: Motion[]; parts: [Surface, number][] }[] = [
+  {
+    // 1 Розмова — двоє «людей»-таблеток, між ними хвилі-кола розмови.
+    motions: [bob(0.035, 1.1, 0), bob(0.035, 1.1, 1.6), still],
+    parts: [
+      [sphere(-0.45, -0.62, 0, 0.2), 0],
+      [pill(-0.45, 0.25, 0, 0.21, 0.62), 0],
+      [sphere(0.45, -0.42, 0.05, 0.17), 1],
+      [pill(0.45, 0.33, 0.05, 0.19, 0.46), 1],
+      [torus(0, -0.2, 0.35, 0.55, 0.006, "xy", 0.25), 2],
+      [torus(0, -0.2, 0.35, 0.85, 0.006, "xy", 0.32), 2],
+      [torus(0, -0.2, 0.35, 1.15, 0.006, "xy", 0.4), 2],
+    ],
+  },
+  {
+    // 2 Аналіз — ядро й супутники на своїх орбітах: ринок навколо клієнта.
+    motions: [spin(0.15), orbit(0.55, 0), orbit(0.38, 2), orbit(0.27, 4), still],
+    parts: [
+      [sphere(0, 0, 0, 0.36), 0],
+      [sphere(0.62, 0, 0, 0.11), 1],
+      [sphere(0.9, 0, 0, 0.15), 2],
+      [sphere(1.15, 0, 0, 0.09), 3],
+      [torus(0, 0, 0, 0.62, 0.005, "xz", 0.3), 4],
+      [torus(0, 0, 0, 0.9, 0.005, "xz", 0.4), 4],
+      [torus(0, 0, 0, 1.15, 0.005, "xz", 0.5), 4],
+    ],
+  },
+  {
+    // 3 Структура — три м'які пластини-шари, що дихають, розходячись і сходячись.
+    motions: [bob(0.07, 0.9, 0), bob(0.035, 0.9, 0.3), bob(0.07, 0.9, Math.PI)],
+    parts: [
+      [slab(-0.1, -0.52, -0.1, 1.25, 0.14, 0.85, 0.06), 0],
+      [slab(0, 0, 0, 1.25, 0.14, 0.85, 0.06), 1],
+      [slab(0.1, 0.52, 0.1, 1.25, 0.14, 0.85, 0.06), 2],
+    ],
+  },
+  {
+    // 4 Дизайн — екран і телефон, що пливе перед ним; між ними — кнопка-куля.
+    motions: [still, bob(0.05, 1, 0), bob(0.04, 1.4, 1)],
+    parts: [
+      [slab(-0.25, -0.1, 0, 1.4, 0.95, 0.1, 0.05), 0],
+      [slab(0.68, 0.3, 0.4, 0.42, 0.86, 0.09, 0.07), 1],
+      [sphere(-0.05, 0.6, 0.45, 0.09), 2],
+    ],
+  },
+  {
+    // 5 Передача — товсте кільце обертається довкола кулі: усе зібрано й передано.
+    motions: [spin(0.6), bob(0.03, 1.2, 0)],
+    parts: [
+      [torus(0, 0, 0, 0.6, 0.15, "xy"), 0],
+      [sphere(0, 0, 0, 0.27), 1],
+    ],
+  },
+];
+
+const norm = (v: number[]) => {
+  const m = Math.hypot(...v);
+  return v.map((x) => x / m);
+};
+/** Світло зверху зліва, трохи від глядача; напрям блиску — між світлом і камерою (−z). */
+const LIGHT = norm([-0.55, -0.75, -0.7]);
+const SHINE = norm([LIGHT[0], LIGHT[1], LIGHT[2] - 1]);
+const smooth = (t: number) => t * t * (3 - 2 * t);
+
+/**
+ * Декоративний шар блоку «Процес» (`aria-hidden`, лише від `desk`): ліворуч під заголовком —
+ * великі номери кроків «барабаном» (поточний яскравий, сусіди менші й тьмяні) і для кожного
+ * кроку своя легка об'ємна фігура з пилу: двоє «людей» і кола розмови, ядро з супутниками на
+ * орбітах, три пластини-шари, екран і телефон, кільце довкола кулі. Частини рухаються самі,
+ * світло дає блиск і світлий контур, курсор розносить пил, і він повертається. Етап — з
+ * `data-stage` доріжки (`[data-process-track]`), яку пише ProcessMatter; між етапами пил
+ * пересипається з фігури у фігуру. Клік по номеру веде до кроку. Полотно — на весь блок
+ * (батькові потрібні `relative` і `isolate`). Анімується, лише поки блок на екрані; з вимкненими
+ * анімаціями прихований.
+ *
+ * Стан пилинок — у typed-масивах: за кадр нічого не створюється, тож збирач сміття не дає ривків.
+ */
+export function ProcessStages({ className }: { className?: string }) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    const ctx = canvas?.getContext("2d");
+    const section = canvas?.closest("section");
+    if (!canvas || !ctx || !section) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const color = getComputedStyle(canvas).getPropertyValue("--color-canvas").trim();
+    const font = getComputedStyle(canvas).fontFamily;
+    const track = section.closest<HTMLElement>("[data-process-track]");
+    const heading = section.querySelector("h2");
+    const steps = () => [...section.querySelectorAll("li")];
+
+    // Точки всіх форм: позиція й нормаль (по 6 чисел) і номер руху частини.
+    const points = SHAPES.map(() => new Float32Array(COUNT * 6));
+    const motionOf = SHAPES.map(() => new Uint8Array(COUNT));
+    SHAPES.forEach((shape, s) => {
+      const total = shape.parts.reduce((sum, [surface]) => sum + surface[0], 0);
+      for (let i = 0; i < COUNT; i++) {
+        let r = rnd() * total;
+        let pick = shape.parts[0];
+        for (const part of shape.parts) {
+          if ((r -= part[0][0]) <= 0) {
+            pick = part;
+            break;
+          }
+        }
+        points[s].set(pick[0][1](), i * 6);
+        motionOf[s][i] = pick[1];
+      }
+    });
+    // Поточні рухи частин: cos і sin кута, зсув x, y, z.
+    const motionNow = SHAPES.map((shape) => shape.motions.map(() => new Float32Array(5)));
+
+    const px = new Float32Array(COUNT).fill(-1e4);
+    const py = new Float32Array(COUNT);
+    const vx = new Float32Array(COUNT);
+    const vy = new Float32Array(COUNT);
+    // Кожна пилинка переходить у свій момент — фігура перетікає, а не перемикається.
+    const delay = new Float32Array(COUNT).map(() => rnd() * 0.35);
+    const grain = new Float32Array(COUNT).map(() => 0.85 + rnd() * 0.3);
+    const size = new Float32Array(COUNT);
+    const buckets = Array.from({ length: LEVELS }, () => new Uint16Array(COUNT));
+    const counts = new Uint16Array(LEVELS);
+    const from = new Float32Array(6);
+    const to = new Float32Array(6);
+
+    /** Точка i форми s з урахуванням руху її частини. */
+    const place = (s: number, i: number, out: Float32Array) => {
+      const o = i * 6, p = points[s], m = motionNow[s][motionOf[s][i]];
+      const c = m[0], sn = m[1];
+      out[0] = p[o] * c + p[o + 2] * sn + m[2];
+      out[1] = p[o + 1] + m[3];
+      out[2] = -p[o] * sn + p[o + 2] * c + m[4];
+      out[3] = p[o + 3] * c + p[o + 5] * sn;
+      out[4] = p[o + 4];
+      out[5] = -p[o + 3] * sn + p[o + 5] * c;
+    };
+
+    let width = 0, height = 0;
+    const resize = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
+      width = canvas.clientWidth;
+      height = canvas.clientHeight;
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+
+    // Номери на полотні — для кліку: де кожен стоїть зараз.
+    const numbers: { index: number; x: number; y: number; w: number; h: number }[] = [];
+    const hitNumber = (e: PointerEvent | MouseEvent) => {
+      const r = canvas.getBoundingClientRect();
+      const x = e.clientX - r.left, y = e.clientY - r.top;
+      return numbers.find((n) => x >= n.x && x <= n.x + n.w && y >= n.y && y <= n.y + n.h);
+    };
+
+    // Курсор: вітер для пилу й легкий нахил фігури.
+    const pointer = { x: -1e4, y: -1e4, vx: 0, vy: 0, tiltX: 0, tiltY: 0 };
+    const onMove = (e: PointerEvent) => {
+      const r = canvas.getBoundingClientRect();
+      const x = e.clientX - r.left, y = e.clientY - r.top;
+      pointer.vx += x - pointer.x;
+      pointer.vy += y - pointer.y;
+      pointer.x = x;
+      pointer.y = y;
+      pointer.tiltX = (x / width - 0.3) * 0.8;
+      pointer.tiltY = (y / height - 0.5) * 0.5;
+      // Над номером — курсор-рука, як над посиланням.
+      section.style.cursor = hitNumber(e) ? "pointer" : "";
+    };
+    const onLeave = () => {
+      pointer.x = pointer.y = -1e4;
+      pointer.tiltX = pointer.tiltY = 0;
+      section.style.cursor = "";
+    };
+    const onClick = (e: MouseEvent) => {
+      const hit = hitNumber(e);
+      if (hit) scrollToStep(canvas, hit.index);
+    };
+
+    let time = 0, last = performance.now(), frame = 0, visible = false, rotY = 0, rotX = 0;
+
+    const tick = (now: number) => {
+      const k = Math.min(now - last, 50) / (1000 / 60); // 1 = один кадр при 60 к/с
+      last = now;
+      time += k / 60;
+
+      // Сцена — ліва колонка під текстом, посередині видимої частини блоку.
+      const box = section.getBoundingClientRect();
+      const text = (heading?.nextElementSibling ?? heading)?.getBoundingClientRect();
+      const list = steps();
+      const column = (list[0]?.getBoundingClientRect().left ?? box.left + width / 2) - box.left;
+      const numberX = (heading?.getBoundingClientRect().left ?? box.left) - box.left;
+      const top = (text ? text.bottom - box.top : height * 0.25) + 40;
+      const scale = Math.min(column * 0.26, (height - top) * 0.32, 210);
+      const visibleMid = (Math.max(0, -box.top) + Math.min(height, window.innerHeight - box.top)) / 2 + (height - top) * 0.08;
+      const cx = column * 0.6;
+      const cy = Math.max(top + scale * 1.15, Math.min(height - scale * 1.15, visibleMid));
+
+      // Повільне похитування й нахил за курсором — видно, що фігура об'ємна.
+      rotY += (Math.sin(time * 0.35) * 0.5 + pointer.tiltX - rotY) * 0.04 * k;
+      rotX += (-0.3 + pointer.tiltY - rotX) * 0.04 * k;
+      const cY = Math.cos(rotY), sY = Math.sin(rotY), cX = Math.cos(rotX), sX = Math.sin(rotX);
+
+      const stage = Math.min(SHAPES.length - 1, Math.max(0, parseFloat(track?.dataset.stage ?? "0") || 0));
+      const a = Math.floor(stage), b = Math.min(SHAPES.length - 1, a + 1), f = stage - a;
+      for (const s of a === b ? [a] : [a, b]) {
+        SHAPES[s].motions.forEach((motion, j) => {
+          const [angle, dx, dy, dz] = motion(time);
+          const m = motionNow[s][j];
+          m[0] = Math.cos(angle);
+          m[1] = Math.sin(angle);
+          m[2] = dx;
+          m[3] = dy;
+          m[4] = dz;
+        });
+      }
+
+      counts.fill(0);
+      const wind2 = WIND_RADIUS * WIND_RADIUS;
+      for (let i = 0; i < COUNT; i++) {
+        const m = smooth(Math.max(0, Math.min(1, (f - delay[i]) / 0.65)));
+        place(a, i, from);
+        if (m > 0) place(b, i, to);
+        else to.set(from);
+        // Під час переходу пилинки злітають трохи вгору й убік — пил «пересипається».
+        const lift = Math.sin(m * Math.PI) * 0.18;
+        const x = from[0] + (to[0] - from[0]) * m + Math.sin(i * 3.7) * lift;
+        const y = from[1] + (to[1] - from[1]) * m - lift * 0.6;
+        const z = from[2] + (to[2] - from[2]) * m + Math.cos(i * 5.1) * lift;
+        const nx = from[3] + (to[3] - from[3]) * m, ny = from[4] + (to[4] - from[4]) * m, nz = from[5] + (to[5] - from[5]) * m;
+
+        // Поворот навколо Y, потім X; перспектива.
+        const x1 = x * cY + z * sY;
+        let z1 = -x * sY + z * cY;
+        const y1 = y * cX - z1 * sX;
+        z1 = y * sX + z1 * cX;
+        const n1 = nx * cY + nz * sY;
+        let n3 = -nx * sY + nz * cY;
+        const n2 = ny * cX - n3 * sX;
+        n3 = ny * sX + n3 * cX;
+        const persp = CAMERA / (CAMERA + z1);
+        const X = cx + x1 * scale * persp, Y = cy + y1 * scale * persp;
+
+        if (px[i] < -1e3) {
+          px[i] = X;
+          py[i] = Y;
+        }
+        let ax = (X - px[i]) * 0.08, ay = (Y - py[i]) * 0.08;
+        const mx = px[i] - pointer.x, my = py[i] - pointer.y, m2 = mx * mx + my * my;
+        if (m2 < wind2) {
+          const md = Math.sqrt(m2) || 1, q = (1 - md / WIND_RADIUS) ** 2;
+          ax += (pointer.vx * 0.5 + (mx / md) * 7) * q;
+          ay += (pointer.vy * 0.5 + (my / md) * 7) * q;
+        }
+        vx[i] = (vx[i] + ax * k) * 0.82;
+        vy[i] = (vy[i] + ay * k) * 0.82;
+        px[i] += vx[i] * k;
+        py[i] += vy[i] * k;
+
+        // Світло: розсіяне, блиск, світлий контур по краю; задній бік ледь видно, дальнє тьмяніше.
+        const nl = Math.hypot(n1, n2, n3) || 1, ux = n1 / nl, uy = n2 / nl, uz = n3 / nl;
+        const diffuse = Math.max(0, ux * LIGHT[0] + uy * LIGHT[1] + uz * LIGHT[2]);
+        const shine = Math.pow(Math.max(0, ux * SHINE[0] + uy * SHINE[1] + uz * SHINE[2]), 22);
+        const rim = Math.pow(1 - Math.abs(uz), 3);
+        const front = uz < 0.15 ? 1 : 0.14;
+        const depth = Math.max(0.45, Math.min(1, 1.15 - z1 * 0.5));
+        const alpha = Math.min(1, (0.06 + 0.62 * diffuse + 0.9 * shine + 0.38 * rim) * front * depth * grain[i]);
+        const level = Math.min(LEVELS - 1, Math.floor(alpha * LEVELS));
+        size[i] = (0.9 + persp * 0.55) * (shine > 0.4 ? 1.35 : 1);
+        if (level > 0) buckets[level][counts[level]++] = i;
+      }
+
+      ctx.clearRect(0, 0, width, height);
+      ctx.fillStyle = color;
+      for (let level = 1; level < LEVELS; level++) {
+        const n = counts[level];
+        if (!n) continue;
+        const bucket = buckets[level];
+        ctx.globalAlpha = (level + 0.5) / LEVELS;
+        ctx.beginPath();
+        for (let j = 0; j < n; j++) {
+          const i = bucket[j];
+          ctx.rect(px[i], py[i], size[i], size[i]);
+        }
+        ctx.fill();
+      }
+
+      // Номери «барабаном»: поточний великий і яскравий, сусіди менші, тьмяніші й трохи праворуч.
+      const fontSize = scale * 0.95, gap = fontSize * 1.05;
+      ctx.textBaseline = "middle";
+      numbers.length = 0;
+      for (let n = 0; n < list.length; n++) {
+        const d = n - stage, ad = Math.abs(d);
+        if (ad > 2.2) continue;
+        const sc = 1 - Math.min(1, ad) * 0.45;
+        const label = String(n + 1).padStart(2, "0");
+        const nx = numberX + Math.min(ad, 1) * fontSize * 0.15;
+        const ny = cy + d * gap * (0.75 + 0.25 * sc);
+        ctx.globalAlpha = Math.max(0, 1 - ad * 0.85) * 0.92 + 0.08 * Math.max(0, 1 - ad / 2.2);
+        ctx.font = `700 ${Math.round(fontSize * sc)}px ${font}`;
+        ctx.fillText(label, nx, ny);
+        numbers.push({ index: n, x: nx, y: ny - fontSize * sc * 0.5, w: ctx.measureText(label).width, h: fontSize * sc });
+      }
+      ctx.globalAlpha = 1;
+
+      // Вітер швидко стихає, коли миша зупиняється.
+      pointer.vx *= 0.5;
+      pointer.vy *= 0.5;
+      frame = visible ? requestAnimationFrame(tick) : 0;
+    };
+
+    resize();
+    const ro = new ResizeObserver(resize);
+    ro.observe(canvas);
+    // Анімуємо, лише поки блок на екрані (і поки полотно не сховане на вузькому екрані).
+    const io = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting && canvas.clientWidth > 0;
+      if (visible && !frame) {
+        last = performance.now();
+        frame = requestAnimationFrame(tick);
+      }
+    });
+    io.observe(canvas);
+    section.addEventListener("pointermove", onMove);
+    section.addEventListener("pointerleave", onLeave);
+    section.addEventListener("click", onClick);
+
+    return () => {
+      cancelAnimationFrame(frame);
+      ro.disconnect();
+      io.disconnect();
+      section.removeEventListener("pointermove", onMove);
+      section.removeEventListener("pointerleave", onLeave);
+      section.removeEventListener("click", onClick);
+      section.style.cursor = "";
+    };
+  }, []);
+
+  return (
+    <canvas
+      ref={canvasRef}
+      aria-hidden="true"
+      className={["pointer-events-none absolute inset-0 -z-10 size-full", className].filter(Boolean).join(" ")}
+    />
+  );
+}

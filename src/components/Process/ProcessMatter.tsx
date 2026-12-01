@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { scrollToStep } from "./scrollToStep";
 
 /** Пилинок у згустку. */
 const COUNT = 420;
@@ -67,9 +68,28 @@ export function ProcessMatter({ steps }: { steps: string[] }) {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
 
-    /** Точка прокрутки: центр екрана в координатах списку кроків. */
+    const track = root.closest<HTMLElement>("[data-process-track]");
+    const section = root.closest("section");
+
+    /**
+     * Точка прокрутки в координатах списку кроків. Блок закріплений (доріжка вища за блок) —
+     * прогрес прокрутки доріжки веде згусток від центру першого кроку до центру останнього.
+     * Не закріплений (вузький екран) — центр екрана.
+     */
     const measure = () => {
       const box = root.getBoundingClientRect();
+      const run = track && section ? track.offsetHeight - section.offsetHeight : 0;
+      if (track && section && run > 1) {
+        const pinTop = parseFloat(getComputedStyle(section).top) || 0;
+        const p = Math.min(1, Math.max(0, (pinTop - track.getBoundingClientRect().top) / run));
+        const centres = items.map((li) => li.offsetTop + li.offsetHeight / 2);
+        const at = p * (centres.length - 1);
+        const i = Math.min(centres.length - 2, Math.floor(at));
+        target = centres[i] + (centres[i + 1] - centres[i]) * (at - i);
+        // Прогрес кроків (0…4) — для декоративних шарів блоку, що йдуть за кроками.
+        track.dataset.stage = at.toFixed(3);
+        return;
+      }
       target = Math.min(root.offsetHeight, Math.max(0, window.innerHeight / 2 - box.top));
     };
 
@@ -150,7 +170,7 @@ export function ProcessMatter({ steps }: { steps: string[] }) {
   }, []);
 
   return (
-    <div ref={rootRef} className="relative pl-8">
+    <div ref={rootRef} className="relative pl-8 desk:h-full">
       {/* Лінія, її пройдена частина й полотно зі згустком — декоративні. */}
       <span aria-hidden="true" className="absolute inset-y-0 left-2 w-px bg-ink-muted" />
       <span ref={fillRef} aria-hidden="true" className="absolute top-0 left-2 h-0 w-px bg-canvas motion-reduce:hidden" />
@@ -161,14 +181,32 @@ export function ProcessMatter({ steps }: { steps: string[] }) {
         // Полотно — смуга шириною BAND з центром на лінії (left-2 = 8px) і запасом згори.
         style={{ left: 8 - BAND / 2, top: -BAND / 2, width: BAND }}
       />
-      <ol>
+      {/* Від desk кроки ділять висоту блоку (екран під шапкою) порівну — блок уміщається в екран. */}
+      <ol className="desk:flex desk:h-full desk:flex-col">
         {steps.map((step, i) => (
           <li
             key={step}
-            className="grid grid-cols-6 gap-4 py-6 opacity-25 transition-opacity duration-500 motion-reduce:opacity-100 motion-reduce:transition-none data-done:opacity-60 data-on:opacity-100 desk:py-8"
+            className="group relative grid grid-cols-6 gap-4 py-6 opacity-25 transition-opacity duration-500 motion-reduce:opacity-100 motion-reduce:transition-none data-done:opacity-60 data-on:opacity-100 desk:flex-1 desk:content-center desk:py-2"
           >
-            <span className="col-span-1 text-label text-line">{String(i + 1).padStart(2, "0")}</span>
-            <span className="col-span-5 text-heading text-canvas desk:text-card">{step}</span>
+            {/* Точка кроку на лінії (-left-6: від тексту назад до лінії, 32 − 8px): згусток «запалює»
+                її — поточна більша й біла, пройдені білі, наступні тьмяні. */}
+            <span
+              aria-hidden="true"
+              className="absolute top-1/2 -left-6 size-2 -translate-1/2 rounded-control bg-ink-muted transition duration-500 group-data-done:bg-canvas group-data-on:scale-150 group-data-on:bg-canvas motion-reduce:transition-none"
+            />
+            {/* Від desk номер показує великий «барабан» цифр ліворуч (ProcessStages), тож тут він не
+                дублюється; з вимкненими анімаціями барабана немає — номер лишається. */}
+            <span className="col-span-1 text-label text-line desk:motion-safe:hidden">
+              {String(i + 1).padStart(2, "0")}
+            </span>
+            {/* Крок можна обрати самому: кнопка веде до нього (у закріпленому блоці — до його частки доріжки). */}
+            <button
+              type="button"
+              onClick={(e) => scrollToStep(e.currentTarget, i)}
+              className="col-span-5 cursor-pointer text-left text-heading text-canvas focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-canvas desk:col-span-6"
+            >
+              {step}
+            </button>
           </li>
         ))}
       </ol>

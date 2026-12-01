@@ -1,5 +1,6 @@
 import { uk } from "@/i18n/dictionaries/uk";
 import { ProcessMatter } from "./ProcessMatter";
+import { ProcessStages } from "./ProcessStages";
 
 export interface ProcessProps {
   /** Підпис над заголовком: номер і назва розділу. */
@@ -16,7 +17,10 @@ export interface ProcessProps {
  * Блок «Процес» на головній (`#process`), чорний (`bg-accent`, текст `canvas`, другорядний —
  * `line`: `ink-muted` на чорному не читається). Ліворуч підпис, заголовок і текст, праворуч на
  * лінії каруселі кейсів — п'ять кроків уздовж вертикальної лінії, якою за прокруткою тече
- * «матерія» з пилу (ProcessMatter). Від `desk` (1100px) — сітка першого екрана, вужче — одне під одним.
+ * «матерія» з пилу (ProcessMatter); кроки — кнопки, що ведуть до свого етапу. Від `desk` (1100px) —
+ * сітка першого екрана, блок заввишки з екран і закріплений: прокрутка по черзі вмикає кроки, а
+ * ліворуч великі номери «барабаном» і об'ємна фігура з пилу для кожного кроку (ProcessStages).
+ * Вужче — одне під одним, без закріплення.
  */
 export function Process({
   label = uk.process.label,
@@ -25,20 +29,29 @@ export function Process({
   steps = uk.process.steps,
 }: ProcessProps) {
   return (
-    <section id="process" aria-labelledby="process-title" className="scroll-mt-header bg-accent py-section text-canvas">
-      {/* Бічні поля як у першого екрана: 16px, від 1100px 30px старого макета. */}
-      <div className="mx-auto grid max-w-page gap-8 px-4 desk:grid-cols-hero desk:gap-x-0 desk:px-7.5">
-        <div className="flex flex-col gap-4 desk:col-span-5 desk:col-start-1">
-          <p className="text-label text-line uppercase">{label}</p>
-          <h2 id="process-title" className="text-section text-canvas uppercase">
-            {title}
-          </h2>
-          <p className="text-body text-line">{body}</p>
+    // Від desk блок закріплений: доріжка вища за екран, блок стоїть під шапкою (`sticky`),
+    // а прокрутка доріжки по черзі вмикає кроки. З вимкненими анімаціями — звичайний блок.
+    <div data-process-track className="bg-accent desk:motion-safe:h-pin-track">
+      <section
+        id="process"
+        aria-labelledby="process-title"
+        className="relative isolate scroll-mt-header bg-accent py-section text-canvas desk:h-screen-fit desk:py-8 desk:motion-safe:sticky desk:motion-safe:top-header"
+      >
+        <ProcessStages className="hidden desk:motion-safe:block" />
+        {/* Бічні поля як у першого екрана: 16px, від 1100px 30px старого макета. */}
+        <div className="mx-auto grid max-w-page gap-8 px-4 desk:h-full desk:grid-cols-hero desk:gap-x-0 desk:px-7.5">
+          <div className="flex flex-col gap-4 desk:col-span-5 desk:col-start-1">
+            <p className="text-label text-line uppercase">{label}</p>
+            <h2 id="process-title" className="text-section text-canvas uppercase">
+              {title}
+            </h2>
+            <p className="text-body text-line">{body}</p>
+          </div>
+          <div className="desk:col-start-7 desk:h-full">
+            <ProcessMatter steps={steps} />
+          </div>
         </div>
-        <div className="desk:col-start-7">
-          <ProcessMatter steps={steps} />
-        </div>
-      </div>
-    </section>
+      </section>
+    </div>
   );
 }
