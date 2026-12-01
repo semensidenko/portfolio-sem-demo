@@ -137,6 +137,14 @@
   /* animate-rise і animate-letter — у @theme inline нижче (їм потрібна змінна --delay з елемента). */
   /* «Бульбашка» перемикача мови розтягується в русі, як крапля. */
   --animate-squash: squash 0.55s ease;
+  /* Курсор друку: блимає, як у терміналі (фраза «Про мене»). */
+  --animate-caret: caret 1s steps(1) infinite;
+
+  @keyframes caret {
+    50% {
+      opacity: 0;
+    }
+  }
 
   @keyframes rise {
     from {

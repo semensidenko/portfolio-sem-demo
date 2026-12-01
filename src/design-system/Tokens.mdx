@@ -86,6 +86,7 @@ import { fontVariables } from "../app/fonts";
   <div className="flex flex-col gap-2"><div className="size-16 bg-accent motion-safe:animate-rise" /><p>animate-rise · поява знизу; затримка — змінна --delay</p></div>
   <div className="flex flex-col gap-2"><p className="font-display text-heading">{Array.from("design.").map((c, i) => <span key={i} className="motion-safe:animate-letter" style={{ "--delay": `${0.35 + i * 0.22}s` }}>{c}</span>)}</p><p>animate-letter · «друк» по літері</p></div>
   <div className="flex flex-col gap-2"><div className="h-8 w-16 rounded-control bg-accent motion-safe:animate-squash" /><p>animate-squash · «крапля» перемикача мови</p></div>
+  <div className="flex flex-col gap-2"><div className="h-8 w-2 bg-ink motion-safe:animate-caret" /><p>animate-caret · курсор друку («Про мене»)</p></div>
 </div>
 
 ### Утиліти розкладки

@@ -1,8 +1,11 @@
 import { notFound } from "next/navigation";
+import { About } from "@/components/About/About";
 import { Contact } from "@/components/Contact/Contact";
+import { Footer } from "@/components/Footer/Footer";
 import { Header } from "@/components/Header/Header";
 import { Hero } from "@/components/Hero/Hero";
 import { Packages } from "@/components/Packages/Packages";
+import { Process } from "@/components/Process/Process";
 import { WORKS_HREF, getHeroCases } from "@/content/cases";
 import { hasLocale, homePath, locales } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
@@ -27,7 +30,8 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
         ctaLabel={t.header.cta}
         ctaRevealAfterId="hero-cta"
       />
-      <main>
+      {/* Сторінка лежить поверх підвалу (білим тлом), а підвал — під нею: наприкінці вона від'їжджає, як завіса. */}
+      <main className="relative z-0 bg-canvas">
         <Hero
           ctaId="hero-cta"
           name={t.hero.name}
@@ -50,8 +54,16 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
           note={t.packages.note}
           packages={t.packages.items}
         />
+        <Process label={t.process.label} title={t.process.title} body={t.process.body} steps={t.process.steps} />
+        <About label={t.about.label} title={t.about.title} phrase={t.about.phrase} facts={t.about.facts} />
         <Contact texts={t.contact} action={submitContact} />
       </main>
+      <Footer
+        emailLabel={t.footer.emailLabel}
+        copied={t.footer.copied}
+        email={t.footer.email}
+        copyright={t.footer.copyright}
+      />
     </>
   );
 }

@@ -83,6 +83,35 @@ export const en: Dictionary = {
       },
     ],
   },
+  process: {
+    label: "03 / Process",
+    title: "How we work",
+    body: "Five steps from the first conversation to handing over the files",
+    steps: [
+      "A conversation about the business, audience and goal of the site",
+      "Analysis of the client's competitors",
+      "Structure and website examples",
+      "Design: desktop and mobile versions",
+      "Revisions and handover: a Figma file",
+    ],
+  },
+  about: {
+    label: "04 / About",
+    title: "About me",
+    phrase: "I design landing pages and websites that earn a business trust from the very first screen.",
+    facts: [
+      { label: "Experience", value: "2+ years" },
+      { label: "Industries", value: "Real estate, automotive, studios" },
+      { label: "Tool", value: "Figma" },
+      { label: "Format", value: "Project-based work" },
+    ],
+  },
+  footer: {
+    emailLabel: "Email · click to copy",
+    copied: "Copied ✓",
+    email: "semensidenko1998@gmail.com",
+    copyright: "© 2026 Semen Sidenko",
+  },
   contact: {
     label: "05 / Contact",
     title: "Tell me about\nyour project?",
