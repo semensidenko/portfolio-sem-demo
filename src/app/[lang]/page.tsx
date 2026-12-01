@@ -62,6 +62,9 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
         emailLabel={t.footer.emailLabel}
         copied={t.footer.copied}
         email={t.footer.email}
+        channelsLabel={t.footer.channelsLabel}
+        channels={t.footer.channels}
+        newTab={t.footer.newTab}
         copyright={t.footer.copyright}
       />
     </>

@@ -111,6 +111,12 @@ export const en: Dictionary = {
     copied: "Copied ✓",
     email: "semensidenko1998@gmail.com",
     copyright: "© 2026 Semen Sidenko",
+    channelsLabel: "Channels",
+    channels: [
+      { label: "Telegram", value: "@Semyon98", href: "https://t.me/Semyon98" },
+      { label: "Behance", value: "behance.net/semensidenko", href: "https://www.behance.net/semensidenko" },
+    ],
+    newTab: "(opens in a new tab)",
   },
   contact: {
     label: "05 / Contact",
