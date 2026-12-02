@@ -10,14 +10,16 @@ const GRID = 1 / 340;
 /**
  * Велике «sd.» з пилу в підвалі (декоративне, `aria-hidden`). Пилинки стоять рівною сіткою по
  * формі знака — як растр; курсор розвіює їх, як вітер, і вони збираються назад. Знак стоїть
- * ліворуч, від лівого поля сторінки (як колонки над ним), шрифт — `font-display`. Колір — `canvas`.
+ * ліворуч, від лівого поля сторінки (як колонки над ним), шрифт — `font-display`. Праворуч на тій
+ * самій базовій лінії — менший підпис `caption` («SIDENKO · DESIGN») шрифтом сайту, як у
+ * логотипі шапки; теж із пилу. Колір — `canvas`.
  *
  * Щоб не гальмувати сторінку: підвал «прилип» до низу екрана (завіса), тож рахуємо лише тоді,
  * коли його справді відкрито (низ `main` вище за низ екрана); коли пил осів і миша не рухається,
  * анімація засинає до наступного руху. Стан точок — у typed-масивах, за кадр нічого не створюється.
  * З вимкненими анімаціями знак нерухомий.
  */
-export function FooterDust({ word = "sd." }: { word?: string }) {
+export function FooterDust({ word = "sd.", caption = "SIDENKO · DESIGN" }: { word?: string; caption?: string }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -27,6 +29,8 @@ export function FooterDust({ word = "sd." }: { word?: string }) {
     const styles = getComputedStyle(canvas);
     const color = styles.getPropertyValue("--color-canvas").trim();
     const font = styles.fontFamily;
+    // Шрифт підпису — звичайний шрифт сайту (`font-sans`), як у підписі логотипа.
+    const sans = getComputedStyle(document.body).fontFamily;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const main = document.querySelector("main");
 
@@ -50,7 +54,24 @@ export function FooterDust({ word = "sd." }: { word?: string }) {
       const size = height * 1.15;
       o.font = `600 ${size}px ${font}`;
       if ("letterSpacing" in o) o.letterSpacing = `${-0.06 * size}px`;
-      o.fillText(word, 0, height * 0.92);
+      const baseline = height * 0.92;
+      o.fillText(word, 0, baseline);
+      // Підпис, як у логотипі шапки: дрібніше, шрифтом тексту, на тій самій базовій лінії праворуч
+      // від знака — заповнює порожнє місце. Не вміщається (вузький екран) — лише знак.
+      if (caption) {
+        const wordWidth = o.measureText(word).width;
+        const gap = size * 0.06;
+        if ("letterSpacing" in o) o.letterSpacing = "0px";
+        let capSize = size * 0.13;
+        o.font = `500 ${capSize}px ${sans}`;
+        const room = width - wordWidth - gap;
+        const capWidth = o.measureText(caption).width;
+        if (capWidth > room) capSize *= room / capWidth;
+        if (capSize >= size * 0.06) {
+          o.font = `500 ${capSize}px ${sans}`;
+          o.fillText(caption, wordWidth + gap, baseline);
+        }
+      }
       const data = o.getImageData(0, 0, width, height).data;
       const step = Math.max(3, Math.round(width * GRID));
       dot = Math.max(1, step * 0.45);
@@ -138,7 +159,7 @@ export function FooterDust({ word = "sd." }: { word?: string }) {
       block?.removeEventListener("pointerleave", onLeave);
       window.removeEventListener("scroll", wake);
     };
-  }, [word]);
+  }, [word, caption]);
 
   return (
     <canvas

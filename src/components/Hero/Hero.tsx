@@ -70,7 +70,9 @@ export function Hero({
   carouselLabels = defaultCarouselLabels,
 }: HeroProps) {
   return (
-    <section id="top" className="relative overflow-hidden pb-2 desk:aspect-hero desk:pb-0">
+    // Без id="top": посилання #top (логотип, стрілка в підвалі) тоді ведуть у самий верх сторінки,
+    // а не на перший екран під шапкою, яка закривала б його верх.
+    <section className="relative overflow-hidden pb-2 desk:aspect-hero desk:pb-0">
       <div className="mx-auto max-w-page px-4 desk:px-7.5">
         <div className="grid grid-cols-2 gap-x-4 gap-y-6 desk:grid-cols-hero desk:gap-x-0">
           <TiltPortrait

@@ -38,7 +38,8 @@ export function About({
           {title}
         </h2>
         <TypedPhrase text={phrase} className="text-section" />
-        <dl className="grid gap-6 phone:grid-cols-2 desk:grid-cols-4">
+        {/* mt-8 + gap-8 = 64px: між фразою й фактами вдвічі більше, ніж між підписом і фразою. */}
+        <dl className="mt-8 grid gap-6 phone:grid-cols-2 desk:grid-cols-4">
           {facts.map((fact) => (
             <div key={fact.label} className="flex flex-col gap-2 border-t border-ink pt-3">
               <dt className="text-body text-ink-muted">{fact.label}</dt>

@@ -30,7 +30,7 @@ export function CopyEmail({ email, label, copied }: CopyEmailProps) {
   };
 
   return (
-    <div className="flex flex-col items-start gap-2">
+    <div className="flex flex-col items-start gap-4">
       <p aria-live="polite" className="text-caption text-line uppercase">
         {done ? copied : label}
       </p>

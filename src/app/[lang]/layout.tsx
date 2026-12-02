@@ -34,7 +34,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
   if (!hasLocale(lang)) notFound();
 
   return (
-    <html lang={lang} className={`${fontVariables} h-full antialiased`}>
+    <html lang={lang} className={`${fontVariables} h-full antialiased motion-safe:scroll-smooth`}>
       <body className="min-h-full font-sans">{children}</body>
     </html>
   );

@@ -1,5 +1,7 @@
+import { Fragment } from "react";
 import { uk } from "@/i18n/dictionaries/uk";
 import { Button } from "../Button/Button";
+import { ArrowIcon } from "../icons/ArrowIcon";
 import { PackageCard } from "../PackageCard/PackageCard";
 import type { PackageCardProps } from "../PackageCard/PackageCard";
 
@@ -23,6 +25,7 @@ export interface PackagesProps {
 /**
  * Блок «Пакети» на головній: підпис, великий заголовок ліворуч, текст і кнопка праворуч,
  * три картки PackageCard і примітка про вартість. Вирівняний ліворуч, як перший екран.
+ * Стрілка «→» у заголовку — та сама, що в кружках кнопок (ArrowIcon), заввишки з великі літери; для скрінрідера її немає.
  * Від `desk` (1100px) заголовок і текст в один ряд, картки в три колонки; вужче — усе одне під одним.
  */
 export function Packages({
@@ -43,7 +46,18 @@ export function Packages({
           <div className="flex flex-col gap-4 desk:col-span-5 desk:col-start-1">
             <p className="text-label text-ink-muted uppercase">{label}</p>
             <h2 id="packages-title" className="text-section whitespace-pre-line text-ink uppercase">
-              {title}
+              {/* Кожна «→» у заголовку стає стрілкою сайту. Розмір — від шрифту (em), тому стиль, а не клас:
+                  поле 0.9em, а сама стрілка в ньому — висотою з великі літери, на базовій лінії. */}
+              {title.split("→").map((part, i) => (
+                <Fragment key={i}>
+                  {i > 0 && (
+                    <span className="inline-block" style={{ width: "0.9em", height: "0.9em", verticalAlign: "-0.07em" }}>
+                      <ArrowIcon className="size-full" />
+                    </span>
+                  )}
+                  {part}
+                </Fragment>
+              ))}
             </h2>
           </div>
           <div className="flex flex-col items-start gap-6 desk:col-start-7">
