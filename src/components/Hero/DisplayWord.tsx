@@ -6,7 +6,9 @@ import type { CSSProperties } from "react";
 /**
  * Велике слово першого екрана («design.»). Декоративне (`aria-hidden`).
  * - Літери з'являються по черзі, ніби слово друкують (`animate-letter`).
- * - З мишею літери біля курсору піднімаються хвилею.
+ * - З мишею літери біля курсору піднімаються хвилею (рух миші слухаємо на всьому вікні).
+ * Саме слово курсор не ловить (`pointer-events-none`): на комп'ютері воно лежить поверх кнопки
+ * першого екрана, і без цього кнопка не реагувала б на наведення й клік.
  * З вимкненими анімаціями слово видно одразу й без хвилі.
  */
 export function DisplayWord({ word, className }: { word: string; className?: string }) {
@@ -47,7 +49,7 @@ export function DisplayWord({ word, className }: { word: string; className?: str
     <p
       ref={rootRef}
       aria-hidden="true"
-      className={["font-display text-display whitespace-nowrap text-ink select-none", className]
+      className={["pointer-events-none font-display text-display whitespace-nowrap text-ink select-none", className]
         .filter(Boolean)
         .join(" ")}
     >
