@@ -17,10 +17,10 @@ const cases = {
 type CaseKey = keyof typeof cases;
 
 /**
- * Куди ведуть посилання «на роботи» (меню, «Дивитися роботи», картки каруселі).
- * Тимчасово — на «Пакети»: блок «Роботи» відкладено. Повернемо «Роботи» — тут стане `#works`.
+ * Куди ведуть картки каруселі першого екрана: на Behance, де лежать роботи (нова вкладка).
+ * Блок «Роботи» відкладено; повернемо його — картки й меню знову вестимуть на `#works`.
  */
-export const WORKS_HREF = "#packages";
+export const WORKS_HREF = "https://www.behance.net/semensidenko";
 
 /** Кейси першого екрана (порядок каруселі). */
 const heroOrder: CaseKey[] = ["fwd", "aethraOne", "nordicFrame"];
@@ -31,6 +31,7 @@ export const getHeroCases = (dict: Dictionary): CaseCardProps[] =>
     title: cases[key].title,
     image: cases[key].image,
     href: WORKS_HREF,
+    newTab: dict.footer.newTab,
     format: dict.cases[key].format,
     alt: dict.cases[key].alt,
   }));

@@ -78,9 +78,11 @@ export function Footer({
                   {/* Лінія під пунктом — лише при наведенні, як у меню шапки. */}
                   <a
                     href={item.href}
+                    {...(item.href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
                     className="text-body text-canvas underline decoration-transparent underline-offset-4 transition-colors hover:decoration-canvas focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-canvas motion-reduce:transition-none"
                   >
                     {item.label}
+                    {item.href.startsWith("http") && <span className="sr-only"> {newTab}</span>}
                   </a>
                 </li>
               ))}

@@ -14,13 +14,14 @@ export const en: Dictionary = {
     logo: "Semen Sidenko",
     cta: "Start a project",
     nav: [
-      { label: "Work", href: "#packages" }, // тимчасово: «Роботи» відкладено, див. WORKS_HREF
+      // «Work»: until the block exists, it opens Behance in a new tab; with the block it becomes #works.
+      { label: "Work", href: "https://www.behance.net/semensidenko" },
       { label: "Packages", href: "#packages" },
       { label: "Process", href: "#process" },
       { label: "About", href: "#about" },
       { label: "Contact", href: "#contact" },
     ],
-    navLabels: { nav: "Main navigation", open: "Open menu", close: "Close menu" },
+    navLabels: { nav: "Main navigation", open: "Open menu", close: "Close menu", newTab: "(opens in a new tab)" },
     langLabel: "Site language",
   },
   hero: {
@@ -133,7 +134,7 @@ export const en: Dictionary = {
     submit: "Send",
     sending: "Sending…",
     replyTime: "I'll reply within a day.",
-    note: "No commitment. How I handle your data is described in the privacy policy",
+    note: "No commitment.",
     summaryTitle: "The form wasn't sent: please fix the fields below",
     errorPrefix: "Error:",
     errors: {

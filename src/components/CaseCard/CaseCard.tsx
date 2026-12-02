@@ -11,8 +11,10 @@ export interface CaseCardProps {
   image: StaticImageData;
   /** Опис картинки для скрінрідера: «Nordic Frame — сайт архітектурного бренду». */
   alt: string;
-  /** Куди веде картка: сторінка кейса. */
+  /** Куди веде картка: сторінка кейса. Адреса з `http` відкривається в новій вкладці. */
   href: string;
+  /** Прихована примітка для скрінрідера, коли картка відкривається в новій вкладці. */
+  newTab?: string;
   /** Підказка браузеру, яку ширину займе картинка (атрибут `sizes`). */
   sizes?: string;
   /** Завантажити картинку одразу (для першого екрана). */
@@ -28,10 +30,12 @@ const reveal =
  * Картка кейса: обкладинка 4:3, при наведенні — плашка з назвою й форматом
  * і кружок зі стрілкою. Уся картка — одне посилання.
  */
-export function CaseCard({ title, format, image, alt, href, sizes, priority = false }: CaseCardProps) {
+export function CaseCard({ title, format, image, alt, href, newTab = "(відкриється в новій вкладці)", sizes, priority = false }: CaseCardProps) {
+  const external = href.startsWith("http");
   return (
     <a
       href={href}
+      {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
       draggable={false}
       className="group relative block aspect-cover overflow-hidden rounded-card bg-line select-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
     >
@@ -51,6 +55,8 @@ export function CaseCard({ title, format, image, alt, href, sizes, priority = fa
         <span className="text-small text-ink">{title}</span>
         <span className="text-caption text-ink-muted">{format}</span>
       </span>
+
+      {external && <span className="sr-only">{newTab}</span>}
 
       <span
         aria-hidden="true"

@@ -23,9 +23,16 @@ export interface NavLabels {
   open: string;
   /** Підпис бургера, коли меню відкрите. */
   close: string;
+  /** Прихована примітка для пункту, що відкривається в новій вкладці (адреса з `http`). */
+  newTab?: string;
 }
 
-export const defaultNavLabels: NavLabels = { nav: "Основна навігація", open: "Відкрити меню", close: "Закрити меню" };
+export const defaultNavLabels: NavLabels = {
+  nav: "Основна навігація",
+  open: "Відкрити меню",
+  close: "Закрити меню",
+  newTab: "(відкриється в новій вкладці)",
+};
 
 export interface NavProps {
   /** Пункти меню. За замовчуванням п'ять розділів головної. */
@@ -112,12 +119,15 @@ export function Nav({ items = defaultNavItems, activeHref, defaultOpen = false, 
         <ul className="flex flex-col desk:flex-row desk:gap-14">
           {items.map((item) => {
             const active = item.href === activeHref;
-            // Ключ — назва: два пункти можуть тимчасово вести на один якір (див. WORKS_HREF).
+            // Адреса з http (поки — «Роботи» на Behance) відкривається в новій вкладці.
+            const external = item.href.startsWith("http");
+            // Ключ — назва: так пункти лишаються різними, навіть якщо два ведуть на один якір.
             return (
               <li key={item.label} className="border-t border-line desk:border-0">
                 <a
                   href={item.href}
                   aria-current={active ? "location" : undefined}
+                  {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
                   onClick={() => setOpen(false)}
                   className={`group block py-4 text-lead whitespace-nowrap uppercase text-ink desk:py-0 desk:text-label ${focusRing}`}
                 >
@@ -129,6 +139,7 @@ export function Nav({ items = defaultNavItems, activeHref, defaultOpen = false, 
                       className="absolute inset-x-0 -bottom-1 h-0.5 origin-left scale-x-0 bg-ink transition-transform duration-450 motion-reduce:transition-none group-hover:scale-x-100 group-focus-visible:scale-x-100"
                     />
                   </span>
+                  {external && <span className="sr-only"> {labels.newTab ?? defaultNavLabels.newTab}</span>}
                 </a>
               </li>
             );

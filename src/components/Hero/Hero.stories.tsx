@@ -13,6 +13,7 @@ const description = `
 | \`name\` | ім'я під портретом | «Семен Сіденко» |
 | \`roleStrong\` / \`roleRest\` | жирна й звичайна частини підпису | «UI/UX-дизайнер, 2+» / «років досвіду» |
 | \`worksLabel\` | текст посилання на роботи | «Дивитися роботи» |
+| \`worksHref\` | куди веде посилання на роботи; без нього посилання немає (на сайті поки так: блок «Роботи» відкладено) | — |
 | \`title\` | заголовок сторінки (h1) | «Дизайн сайтів для бізнесу» |
 | \`body\` | текст під заголовком; перенос рядка — \`\\n\` | текст зі старого макета |
 | \`ctaLabel\` / \`ctaHref\` | кнопка запиту (велика, \`lg\`) | «Розповісти про проєкт» / \`#contact\` |
@@ -72,6 +73,7 @@ const meta = {
     roleStrong: { control: "text" },
     roleRest: { control: "text" },
     worksLabel: { control: "text" },
+    worksHref: { control: "text" },
     title: { control: "text" },
     body: { control: "text" },
     ctaLabel: { control: "text" },
