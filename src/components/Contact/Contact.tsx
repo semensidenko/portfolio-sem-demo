@@ -1,7 +1,8 @@
 import { Fragment } from "react";
 import { uk } from "@/i18n/dictionaries/uk";
 import { ContactForm } from "./ContactForm";
-import { MatterField } from "./MatterField";
+import { ContactFigure } from "./ContactFigure";
+import type { ContactFigureKind } from "./ContactFigure";
 import type { ContactAction, ContactTexts } from "./ContactForm";
 
 export interface ContactProps {
@@ -9,6 +10,8 @@ export interface ContactProps {
   texts?: ContactTexts;
   /** Серверна функція форми. На сайті — `submitContact` з `src/app/[lang]/contact-action.ts`. */
   action: ContactAction;
+  /** Фігура з пилу ліворуч: літачок, конверт, бульбашка, двоє або аркуш (див. ContactFigure). */
+  figure?: ContactFigureKind;
 }
 
 /** Текст, де слова між `**` виділено жирним і кольором `ink`. */
@@ -27,10 +30,11 @@ function Emphasis({ text }: { text: string }) {
 /**
  * Блок «Контакти» на головній (якір `#contact`): світле тло `surface`. Праворуч, на лінії
  * каруселі кейсів, — підпис, великий заголовок, фраза з виділеними словами й форма заявки.
- * Ліворуч чорна «матерія» з пилу (MatterField): курсор розносить пил по всьому блоку, і він
- * стікається назад. Від `desk` (1100px) — сітка першого екрана; вужче — усе одне під одним, без матерії.
+ * Ліворуч паперовий літачок з пилу (ContactFigure): збирається, коли блок з'являється, курсор
+ * розносить пил, після надсилання заявки літачок відлітає. Від `desk` (1100px) — сітка першого
+ * екрана; вужче — усе одне під одним, без літачка.
  */
-export function Contact({ texts = uk.contact, action }: ContactProps) {
+export function Contact({ texts = uk.contact, action, figure = "plane" }: ContactProps) {
   return (
     <section
       id="contact"
@@ -38,7 +42,7 @@ export function Contact({ texts = uk.contact, action }: ContactProps) {
       className="relative isolate scroll-mt-header overflow-hidden bg-surface py-section text-ink"
     >
       {/* Полотно на весь блок: пил може розлетітися під заголовок і форму. */}
-      <MatterField className="hidden desk:block" />
+      <ContactFigure figure={figure} className="hidden desk:block" />
       {/* Бічні поля як у першого екрана: 16px, від 1100px 30px старого макета. */}
       <div className="mx-auto grid max-w-page gap-8 px-4 desk:grid-cols-hero desk:gap-x-0 desk:px-7.5">
         {/* Усе праворуч стоїть на одній лінії — лінії каруселі кейсів першого екрана. */}
@@ -56,7 +60,7 @@ export function Contact({ texts = uk.contact, action }: ContactProps) {
           <ContactForm texts={texts} action={action} />
         </div>
 
-        {/* Місце матерії: її центр і розмір рахуються від цього блоку (колонки 1–5). */}
+        {/* Місце літачка: його центр і розмір рахуються від цього блоку (колонки 1–5). */}
         <div data-matter-anchor aria-hidden="true" className="hidden desk:col-span-5 desk:col-start-1 desk:row-start-1 desk:block" />
       </div>
     </section>

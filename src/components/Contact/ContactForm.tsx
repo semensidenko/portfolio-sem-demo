@@ -122,7 +122,8 @@ export function ContactForm({ texts = uk.contact, action }: ContactFormProps) {
   const listed = contactFields.filter((field) => errors[field]);
 
   return (
-    <div className="flex flex-col gap-6">
+    // Стан форми для літачка з пилу (ContactFigure): після надсилання він відлітає.
+    <div className="flex flex-col gap-6" data-contact-state={succeeded ? "sent" : pending ? "sending" : "idle"}>
       {/* Область для повідомлень є на сторінці завжди; текст з'являється після надсилання. */}
       <div role="status" className="text-lead text-ink">
         {succeeded ? texts.success : null}
