@@ -30,7 +30,7 @@ export const en: Dictionary = {
     roleRest: "years of experience",
     worksLabel: "View projects",
     title: "Website design for business",
-    body: "I design landing pages and websites for businesses where the look builds client trust:\nyour brand wins people over from the very first screen.",
+    body: "Landing pages and websites where the look works for trust: your brand wins clients over from the very first screen.",
     cta: "Start a project",
     carousel: {
       label: "Case studies",

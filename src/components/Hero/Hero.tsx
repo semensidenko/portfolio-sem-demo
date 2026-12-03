@@ -19,8 +19,13 @@ export interface HeroProps {
   roleRest?: string;
   /** Текст посилання на роботи. */
   worksLabel?: string;
-  /** Куди веде посилання на роботи. Без нього посилання «Дивитися роботи» немає (поки блок «Роботи» відкладено). */
+  /**
+   * Куди веде посилання на роботи. Без нього посилання «Дивитися роботи» немає.
+   * Адреса з `http` (поки блок «Роботи» відкладено — Behance) відкривається в новій вкладці.
+   */
   worksHref?: string;
+  /** Примітка для скрінрідера, коли посилання на роботи відкривається в новій вкладці. */
+  newTab?: string;
   /** Головний заголовок сторінки (h1). */
   title?: string;
   /** Текст під заголовком. Перенос рядка — символ `\n`. */
@@ -55,11 +60,12 @@ const delay = (s: number) => ({ "--delay": `${s}s` }) as CSSProperties;
 export function Hero({
   name = "Семен Сіденко",
   roleStrong = "UI/UX-дизайнер, 2+",
-  roleRest = "років досвіду",
+  roleRest = "роки досвіду",
   worksLabel = "Дивитися роботи",
   worksHref,
+  newTab = "(відкриється в новій вкладці)",
   title = "Дизайн сайтів для бізнесу",
-  body = "Проєктую дизайн лендінгів та сайтів для бізнесу, де вигляд визначає довіру клієнтів:\nТак ваш бренд переконує вже з першого екрана.",
+  body = "Лендінги й сайти, де вигляд працює на довіру: ваш бренд переконує клієнтів уже з першого екрана.",
   ctaLabel = "Розповісти про проєкт",
   ctaHref = "#contact",
   ctaId = "hero-cta",
@@ -93,8 +99,13 @@ export function Hero({
               </p>
             </div>
             {worksHref && (
-              <TextLink href={worksHref} size="adaptive">
+              <TextLink
+                href={worksHref}
+                size="adaptive"
+                {...(worksHref.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+              >
                 {worksLabel}
+                {worksHref.startsWith("http") && <span className="sr-only"> {newTab}</span>}
               </TextLink>
             )}
           </div>

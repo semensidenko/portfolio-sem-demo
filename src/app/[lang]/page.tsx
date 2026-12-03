@@ -4,7 +4,7 @@ import { Contact } from "@/components/Contact/Contact";
 import { Hero } from "@/components/Hero/Hero";
 import { Packages } from "@/components/Packages/Packages";
 import { Process } from "@/components/Process/Process";
-import { getHeroCases } from "@/content/cases";
+import { getHeroCases, WORKS_HREF } from "@/content/cases";
 import { hasLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { submitContact } from "./contact-action";
@@ -23,6 +23,10 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
         name={t.hero.name}
         roleStrong={t.hero.roleStrong}
         roleRest={t.hero.roleRest}
+        // Поки блок «Роботи» відкладено — Behance у новій вкладці; з блоком стане "#works".
+        worksLabel={t.hero.worksLabel}
+        worksHref={WORKS_HREF}
+        newTab={t.header.navLabels.newTab}
         title={t.hero.title}
         body={t.hero.body}
         ctaLabel={t.hero.cta}
