@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { Footer } from "@/components/Footer/Footer";
+import { Header } from "@/components/Header/Header";
 import { defaultLocale, hasLocale, homePath, locales } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { fontVariables } from "../fonts";
@@ -29,13 +31,46 @@ export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Prom
   };
 }
 
+/**
+ * Спільне для всіх сторінок: шапка, обгортка `<main>` і підвал (див. docs/layout.md).
+ * Сторінки дають лише свої секції й шапку з підвалом не повторюють.
+ */
 export default async function RootLayout({ children, params }: LayoutProps<"/[lang]">) {
   const { lang } = await params;
   if (!hasLocale(lang)) notFound();
+  const t = getDictionary(lang);
+  // Поки є лише головна, перемикач мови веде на головну іншою мовою.
+  const langHrefs = Object.fromEntries(locales.map((l) => [l, homePath(l)]));
 
   return (
     <html lang={lang} className={`${fontVariables} h-full antialiased motion-safe:scroll-smooth`}>
-      <body className="min-h-full font-sans">{children}</body>
+      <body className="min-h-full font-sans">
+        <Header
+          logo={t.header.logo}
+          items={t.header.nav}
+          navLabels={t.header.navLabels}
+          defaultLang={lang}
+          langHrefs={langHrefs}
+          langLabel={t.header.langLabel}
+          ctaLabel={t.header.cta}
+          // Кнопка першого екрана головної; на сторінці без неї кнопка шапки видна одразу.
+          ctaRevealAfterId="hero-cta"
+        />
+        {/* Сторінка лежить поверх підвалу (білим тлом), а підвал — під нею: наприкінці вона від'їжджає, як завіса. */}
+        <main className="relative z-10 bg-canvas">{children}</main>
+        <Footer
+          emailLabel={t.footer.emailLabel}
+          copied={t.footer.copied}
+          email={t.footer.email}
+          navLabel={t.footer.navLabel}
+          nav={t.header.nav}
+          channelsLabel={t.footer.channelsLabel}
+          channels={t.footer.channels}
+          newTab={t.footer.newTab}
+          copyright={t.footer.copyright}
+          toTop={t.footer.toTop}
+        />
+      </body>
     </html>
   );
 }
