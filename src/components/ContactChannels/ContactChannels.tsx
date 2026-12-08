@@ -16,14 +16,14 @@ export interface ContactChannel {
 }
 
 export interface ContactChannelsProps {
-  /** Адреса пошти: показується текстом, клік відкриває поштову програму (`mailto:`). */
+  /** Адреса пошти: показується великим текстом, клік її копіює (як у підвалі). */
   email?: string;
-  /** Підпис над поштою. */
+  /** Підпис над поштою (з підказкою, що клік копіює). */
   emailLabel?: string;
-  /** Текст кнопки копіювання. */
-  copyLabel?: string;
-  /** Текст кнопки й повідомлення для скрінрідера після копіювання. */
+  /** Підпис над поштою на 2 с після копіювання; те саме чує скрінрідер. */
   copiedLabel?: string;
+  /** Текст кнопки, що відкриває поштову програму (`mailto:`). */
+  writeLabel?: string;
   /** Канали: LinkedIn, Behance, Telegram. Відкриваються в новій вкладці. */
   channels?: ContactChannel[];
   /** Примітка для скрінрідера, що посилання відкриється в новій вкладці. */
@@ -35,16 +35,16 @@ const icons = { linkedin: LinkedInIcon, behance: BehanceIcon, telegram: Telegram
 const focusRing = "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent";
 
 /**
- * Канали зв'язку сторінки «Контакти»: пошта текстом (клік відкриває пошту), кнопка
- * «Скопіювати пошту» і канали з іконками в кружках. Від 1024px — усе в один рядок,
- * вужче — одне під одним, кнопка на всю ширину. Після копіювання кнопка на 2 с показує
- * «Пошту скопійовано», і те саме чує скрінрідер (`aria-live`).
+ * Канали зв'язку сторінки «Контакти»: пошта великим текстом — клік її копіює, як у підвалі
+ * (підпис над нею на 2 с стає «Пошту скопійовано», і те саме чує скрінрідер, `aria-live`);
+ * кнопка «Написати листом» відкриває поштову програму (`mailto:`); канали з іконками в кружках.
+ * Від 1024px — усе в один рядок, вужче — одне під одним, кнопка на всю ширину.
  */
 export function ContactChannels({
   email = uk.footer.email,
   emailLabel = uk.contactPage.emailLabel,
-  copyLabel = uk.contactPage.copy,
   copiedLabel = uk.contactPage.copied,
+  writeLabel = uk.contactPage.write,
   channels = uk.contactPage.channels,
   newTab = uk.footer.newTab,
 }: ContactChannelsProps) {
@@ -66,28 +66,27 @@ export function ContactChannels({
   return (
     <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:gap-8">
       <div className="flex flex-col items-start gap-2">
-        <p className="text-caption text-ink-muted uppercase">{emailLabel}</p>
-        <a
-          href={`mailto:${email}`}
-          className={`tap-target text-heading wrap-anywhere text-ink decoration-2 underline-offset-4 hover:underline desk:whitespace-nowrap ${focusRing}`}
+        {/* Підпис і є повідомленням про копіювання: зміну чує скрінрідер. */}
+        <p aria-live="polite" className="text-caption text-ink-muted uppercase">
+          {copied ? copiedLabel : emailLabel}
+        </p>
+        <button
+          type="button"
+          onClick={copy}
+          className={`tap-target cursor-pointer text-left text-heading wrap-anywhere text-ink decoration-2 underline-offset-4 hover:underline desk:whitespace-nowrap ${focusRing}`}
         >
           {/* На вузькому екрані адреса переноситься перед «@», а не посеред домену; від desk (1024px) — в один рядок. */}
           {email.split("@")[0]}
           {email.includes("@") && <span className="inline-block">@{email.split("@").slice(1).join("@")}</span>}
-        </a>
+        </button>
       </div>
 
-      <button
-        type="button"
-        onClick={copy}
-        className={`w-full cursor-pointer whitespace-nowrap rounded-control border border-ink-muted px-6 py-3 text-label font-bold text-ink uppercase transition-colors motion-reduce:transition-none hover:bg-surface lg:w-auto ${focusRing}`}
+      <a
+        href={`mailto:${email}`}
+        className={`w-full cursor-pointer text-center whitespace-nowrap rounded-control border border-ink-muted px-6 py-3 text-label font-bold text-ink uppercase transition-colors motion-reduce:transition-none hover:bg-surface lg:w-auto ${focusRing}`}
       >
-        {copied ? copiedLabel : copyLabel}
-      </button>
-      {/* Окремо для скрінрідера: зміну тексту кнопки під фокусом читають не всі. */}
-      <p aria-live="polite" className="sr-only">
-        {copied ? copiedLabel : ""}
-      </p>
+        {writeLabel}
+      </a>
 
       {visible.length > 0 && (
         <ul className="flex flex-col gap-4 lg:ml-auto lg:flex-row lg:gap-6">
@@ -101,7 +100,7 @@ export function ContactChannels({
                   rel="noopener noreferrer"
                   className={`group flex items-center gap-3 text-ink ${focusRing}`}
                 >
-                  <span className="rounded-control border border-ink-muted p-3 transition-colors motion-reduce:transition-none group-hover:bg-surface">
+                  <span className="rounded-control border border-ink-muted p-3 transition-colors motion-reduce:transition-none group-hover:border-accent group-hover:bg-accent group-hover:text-canvas group-focus-visible:border-accent group-focus-visible:bg-accent group-focus-visible:text-canvas">
                     <Icon className="size-6" />
                   </span>
                   <span className="flex flex-col">
