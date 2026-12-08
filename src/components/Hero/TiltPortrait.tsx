@@ -28,7 +28,7 @@ export function TiltPortrait({
     const canHover = window.matchMedia("(hover: hover) and (pointer: fine)");
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
     if (!canHover.matches || reduce.matches) return;
-    const wide = window.matchMedia("(min-width: 68.75rem)");
+    const wide = window.matchMedia("(min-width: 64rem)");
 
     const onMove = (e: PointerEvent) => {
       if (e.pointerType !== "mouse") return;
