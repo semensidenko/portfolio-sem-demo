@@ -184,8 +184,8 @@ export const en: Dictionary = {
     title: "Design that works for your business",
     roles: ["UI/UX designer", "Project-based work"],
     bio: [
-      "I'm Semen Sidenko, a UI/UX designer. I design landing pages and multi-page websites for businesses. A website is the first impression of your company, and it decides whether a client will trust you.",
-      "So my job is to design it in a way that works for your business. Before design, I worked in a creative field. That's where my attention to detail comes from, along with a feel for how form shapes people's impressions.",
+      "I'm Semen Sidenko, a **UI/UX designer**. I design **landing pages and multi-page websites for businesses**. A website is the first impression of your company, and it decides **whether a client will trust you**.",
+      "So my job is to design it in a way **that works for your business**. Before design, I worked in a creative field. That's where my **attention to detail** comes from, along with a feel for **how form shapes people's impressions**.",
     ],
     photoAlt: "Semen Sidenko",
     experience: {

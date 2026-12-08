@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import Image from "next/image";
 import type { StaticImageData } from "next/image";
 import portraitImage from "@/assets/portrait.png";
@@ -11,7 +12,7 @@ export interface AboutIntroProps {
   roles?: string[];
   /** Підпис з номером ліворуч під лінією («01 / Про мене»). */
   label?: string;
-  /** Біо від першої особи: дві частини, кожна — своя колонка. */
+  /** Біо від першої особи: дві частини, кожна — своя колонка. Слова між `**` — основні тези, темніші (`ink`). */
   bio?: string[];
   /** Фото. За замовчуванням — той самий портрет, що на першому екрані головної. */
   photo?: StaticImageData;
@@ -22,12 +23,25 @@ export interface AboutIntroProps {
 /**
  * Секція `#about-intro` сторінки «Про мене»: композиція за референсом у стилі головної —
  * заголовок як заголовки блоків головної (`text-section`, великими літерами), підписи й ролі як
- * підписи блоків (`text-label`, `ink-muted`), текст `text-body` `ink-muted`, фото як на першому екрані.
+ * підписи блоків (`text-label`, `ink-muted`), текст `text-body` `ink-muted` з основними тезами кольором `ink`, фото як на першому екрані.
  * Спільна сітка секцій (`sectionGrid`). Від 1024px (6 колонок): заголовок у колонках 1–3 (не далі за фото),
  * ролі з 5-ї; нижче з повітрям фото в 4-й колонці; під тонкою лінією підпис у колонках 1–3,
  * біо в 4-й і 5-й. Від 481px (4 колонки): заголовок у колонках 1–2, фото в 3-й, біо двома колонками по дві.
  * До 480px (2 колонки): фото в правій, біо одне під одним.
  */
+/** Текст, де основні тези між `**` виділено кольором `ink` (решта — `ink-muted`). */
+function Theses({ text }: { text: string }) {
+  return text.split("**").map((part, i) =>
+    i % 2 === 1 ? (
+      <strong key={i} className="font-medium text-ink">
+        {part}
+      </strong>
+    ) : (
+      <Fragment key={i}>{part}</Fragment>
+    ),
+  );
+}
+
 export function AboutIntro({
   title = uk.aboutPage.title,
   roles = uk.aboutPage.roles,
@@ -69,7 +83,7 @@ export function AboutIntro({
               key={part}
               className={`col-span-2 text-body text-ink-muted desk:col-span-1 ${i === 0 ? "desk:col-start-4" : "desk:col-start-5"}`}
             >
-              {part}
+              <Theses text={part} />
             </p>
           ))}
         </div>
