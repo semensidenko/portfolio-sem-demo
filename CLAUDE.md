@@ -57,7 +57,7 @@
 
 Секції сторінок (крім головної й «Контактів») лежать у `src/components/sections/<Назва>/` з історією (Storybook: `Sections/<Назва>`); ширина контенту, відступ між секціями й спільна сітка (`sectionGrid`: 2 / 4 / 6 колонок, вміст від 4-ї колонки; від `desk` 4-та колонка — з лівого краю першого пункту меню, утиліта `grid-cols-nav` і змінна `--nav-start`, яку пише Nav) — спільні класи з токенів у [src/components/sections/layout.ts](src/components/sections/layout.ts); усі секції ставлять елементи на лінії цієї сітки.
 
-- **AboutIntro**, **AboutExperience**, **AboutApproach**, **AboutCta** — секції сторінки `/about` (`#about-intro`, `#about-experience`, `#about-approach`, `#about-cta`): h1 з біо й фото; «Досвід» з TextLink на Behance; «Як я працюю» (п'ять принципів); заклик і Button на `/contact`. Тексти — `aboutPage` у словниках. Опис — [docs/about.md](docs/about.md).
+- **AboutIntro**, **AboutExperience**, **AboutApproach**, **AboutCta** — секції сторінки `/about` (`#about-intro`, `#about-experience`, `#about-approach`, `#about-cta`): h1 з біо й фото (текст піднімається знизу, `animate-rise`; фото збирається з пилу — [DustPortrait.tsx](src/components/sections/AboutIntro/DustPortrait.tsx)); «Досвід» з TextLink на Behance; «Як я працюю» (п'ять принципів); заклик і Button на `/contact`. Тексти — `aboutPage` у словниках. Опис — [docs/about.md](docs/about.md).
 
 Спільне: іконки — [src/components/icons](src/components/icons) (стрілка ArrowIcon, TelegramIcon, BehanceIcon: суцільна заливка `currentColor`, поле 24×24); дані кейсів — [src/content/cases.ts](src/content/cases.ts); картинки — `src/assets` (імпортуються в код).
 
