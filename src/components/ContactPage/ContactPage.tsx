@@ -48,6 +48,7 @@ export function ContactPage({
           <ContactChannels
             email={email}
             emailLabel={texts.emailLabel}
+            copyLabel={texts.copy}
             copiedLabel={texts.copied}
             channels={texts.channels}
             newTab={newTab}

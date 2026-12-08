@@ -26,7 +26,7 @@ const description = `
 **Що це.** Вміст сторінки «Контакти» (\`/contact\`, англійською \`/en/contact\`) — три секції зверху вниз. Шапка й підвал — спільні з layout.tsx, у цю історію не входять. Повний опис — \`docs/contact.md\`.
 
 1. **\`#contact-intro\`** — заголовок «Контакти» (\`text-poster\`, h1) і підзаголовок (\`text-lead\`, \`ink-muted\`) на всю ширину контенту.
-2. **\`#contact-channels\`** — **ContactChannels** між лініями \`line\`: пошта (клік копіює), LinkedIn, Behance, Telegram.
+2. **\`#contact-channels\`** — **ContactChannels** між лініями \`line\`: пошта (\`mailto:\`), «Скопіювати пошту», LinkedIn, Behance, Telegram.
 3. **\`#contact-form\`** — заголовок «Або напишіть тут» і та сама форма заявки, що на головній (**ContactForm**, без змін). На цю секцію веде кнопка «Розповісти про проєкт» у шапці.
 
 **Параметри (пропси)**

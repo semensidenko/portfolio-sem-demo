@@ -162,8 +162,8 @@ export const en: Dictionary = {
     title: "Contact",
     intro: "Tell me about your project or just write. I reply within a day.",
     channelsTitle: "Ways to reach me",
-    // Clicking the email copies it, as in the footer.
-    emailLabel: "Email · click to copy",
+    emailLabel: "Email",
+    copy: "Copy email",
     copied: "Email copied",
     // LinkedIn appears once there is a profile address (empty href hides the channel).
     channels: [
