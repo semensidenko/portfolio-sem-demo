@@ -32,6 +32,15 @@ export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Prom
 }
 
 /**
+ * Край першого пункту меню для сітки секцій (`--nav-start`, утиліта `grid-cols-nav`): той самий
+ * вимір, що робить Nav, але одразу після розбору шапки, ще до показу сторінки. Інакше секції
+ * спершу стояли б за запасним значенням і стрибали б, коли спрацює скрипт меню. Якщо шрифт ще
+ * вантажиться (з запасним шрифтом меню ширше), вміст сторінок із сіткою секцій ховається до
+ * завантаження шрифту, щонайбільше на 0,3 с (`data-nav-wait`, див. globals.css), і край міряється знову.
+ */
+const navStartScript = `(function(){var r=document.documentElement,h=document.querySelector("header"),c=h&&h.firstElementChild,a=h&&h.querySelector("nav a");if(!c||!a||a.offsetParent===null)return;function m(){var p=parseFloat(getComputedStyle(c).paddingLeft)||0;r.style.setProperty("--nav-start",a.getBoundingClientRect().left-c.getBoundingClientRect().left-p+"px")}m();var f=document.fonts;if(!f||f.status==="loaded")return;r.setAttribute("data-nav-wait","");var d=false;function done(){if(d)return;d=true;m();r.removeAttribute("data-nav-wait")}f.ready.then(done);setTimeout(done,300)})()`;
+
+/**
  * Спільне для всіх сторінок: шапка, обгортка `<main>` і підвал (див. docs/layout.md).
  * Сторінки дають лише свої секції й шапку з підвалом не повторюють.
  */
@@ -41,7 +50,8 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
   const t = getDictionary(lang);
 
   return (
-    <html lang={lang} className={`${fontVariables} h-full antialiased motion-safe:scroll-smooth`}>
+    // suppressHydrationWarning: --nav-start на <html> ставить скрипт нижче ще до React.
+    <html lang={lang} suppressHydrationWarning className={`${fontVariables} h-full antialiased motion-safe:scroll-smooth`}>
       <body className="min-h-full font-sans">
         <Header
           logo={t.header.logo}
@@ -57,6 +67,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
           // Кнопка першого екрана головної; на сторінці без неї кнопка шапки видна одразу.
           ctaRevealAfterId="hero-cta"
         />
+        <script dangerouslySetInnerHTML={{ __html: navStartScript }} />
         {/* Сторінка лежить поверх підвалу (білим тлом), а підвал — під нею: наприкінці вона від'їжджає, як завіса. */}
         <main className="relative z-10 bg-canvas">{children}</main>
         <Footer
