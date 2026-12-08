@@ -53,7 +53,7 @@ function glide(t: number) {
 }
 
 /**
- * Карусель кейсів, як у старому макеті: від `desk` (1100px) видно дві картки, вужче — одну.
+ * Карусель кейсів, як у старому макеті: від `desk` (1024px) видно дві картки, вужче — одну.
  * Крок — одна картка, прокрутка безкінечна вперед (після останнього кейса знову перший).
  * Автозміна кожні `autoplayMs`: пауза при наведенні, фокусі, прихованій вкладці або кнопкою паузи;
  * вимкнено, якщо в системі вимкнено анімації. Гортається свайпом, мишею, трекпадом і крапками.
@@ -245,7 +245,7 @@ export function CaseCarousel({ cases, label = "Кейси", autoplayMs = 5000, l
               aria-label={`${labels.showCase} ${i + 1}`}
               aria-current={i === current ? "true" : undefined}
               onClick={() => manual(() => animateTo(i))}
-              className="cursor-pointer rounded-control px-1 py-2 focus-visible:outline-2 focus-visible:outline-accent"
+              className="inline-flex tap-target cursor-pointer items-center justify-center rounded-control px-1 py-2 focus-visible:outline-2 focus-visible:outline-accent"
             >
               <span
                 className={`block size-2.5 rounded-control bg-canvas transition duration-200 motion-reduce:transition-none ${
@@ -260,7 +260,7 @@ export function CaseCarousel({ cases, label = "Кейси", autoplayMs = 5000, l
               aria-label={userPaused ? labels.resume : labels.pause}
               aria-pressed={userPaused}
               onClick={() => setUserPaused((v) => !v)}
-              className="ml-1 cursor-pointer rounded-control px-1 py-2 text-canvas opacity-50 hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-accent"
+              className="ml-1 inline-flex tap-target cursor-pointer items-center justify-center rounded-control px-1 py-2 text-canvas opacity-50 hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-accent"
             >
               <svg aria-hidden="true" viewBox="0 0 10 10" fill="currentColor" className="size-2.5">
                 {userPaused ? <path d="M2 1l7 4-7 4z" /> : <path d="M1.5 1h2.5v8H1.5zM6 1h2.5v8H6z" />}

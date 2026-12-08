@@ -66,20 +66,20 @@ export function Footer({
 }: FooterProps) {
   return (
     <footer id="footer" className="sticky bottom-0 z-0 overflow-hidden bg-accent text-canvas">
-      {/* Бічні поля як у першого екрана: 16px, від 1100px 30px старого макета. */}
+      {/* Бічні поля як у першого екрана: 16px, від 1024px 30px старого макета. */}
       <div className="mx-auto flex max-w-page flex-col gap-8 px-4 pt-section desk:px-7.5">
         <div className="flex flex-col gap-6 desk:flex-row desk:items-start desk:justify-between">
           <CopyEmail email={email} label={emailLabel} copied={copied} />
           <nav aria-label={navLabel} className="flex flex-col gap-4">
             <p className="text-caption text-line uppercase">{navLabel}</p>
-            <ul className="flex flex-col gap-2">
+            <ul className="flex flex-col gap-1">
               {nav.map((item) => (
                 <li key={item.label}>
                   {/* Лінія під пунктом — лише при наведенні, як у меню шапки. */}
                   <a
                     href={item.href}
                     {...(item.href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                    className="text-body text-canvas underline decoration-transparent underline-offset-4 transition-colors hover:decoration-canvas focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-canvas motion-reduce:transition-none"
+                    className="inline-flex tap-target items-center text-body text-canvas underline decoration-transparent underline-offset-4 transition-colors hover:decoration-canvas focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-canvas motion-reduce:transition-none"
                   >
                     {item.label}
                     {item.href.startsWith("http") && <span className="sr-only"> {newTab}</span>}

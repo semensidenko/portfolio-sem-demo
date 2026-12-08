@@ -37,7 +37,7 @@ export function CopyEmail({ email, label, copied }: CopyEmailProps) {
       <button
         type="button"
         onClick={copy}
-        className="cursor-pointer text-heading text-canvas focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-canvas"
+        className="tap-target cursor-pointer text-heading text-canvas focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-canvas"
       >
         {email}
       </button>
