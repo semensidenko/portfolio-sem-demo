@@ -75,7 +75,7 @@ export function ContactChannels({
       <div className="flex flex-col items-start gap-6 lg:flex-row lg:items-center lg:gap-8">
         <a
           href={`mailto:${email}`}
-          className={`tap-target text-heading wrap-anywhere text-ink desk:whitespace-nowrap ${focusRing}`}
+          className={`inline-flex tap-target flex-wrap items-center text-heading wrap-anywhere text-ink desk:flex-nowrap desk:whitespace-nowrap ${focusRing}`}
         >
           {/* На вузькому екрані адреса переноситься перед «@», а не посеред домену; від desk (1024px) — в один рядок. */}
           {email.split("@")[0]}
