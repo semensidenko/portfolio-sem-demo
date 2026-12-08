@@ -22,8 +22,6 @@ export interface ContactChannelsProps {
   emailLabel?: string;
   /** Підпис над поштою на 2 с після копіювання; те саме чує скрінрідер. */
   copiedLabel?: string;
-  /** Текст кнопки, що відкриває поштову програму (`mailto:`). */
-  writeLabel?: string;
   /** Канали: LinkedIn, Behance, Telegram. Відкриваються в новій вкладці. */
   channels?: ContactChannel[];
   /** Примітка для скрінрідера, що посилання відкриється в новій вкладці. */
@@ -37,14 +35,12 @@ const focusRing = "focus-visible:outline-2 focus-visible:outline-offset-4 focus-
 /**
  * Канали зв'язку сторінки «Контакти»: пошта великим текстом — клік її копіює, як у підвалі
  * (підпис над нею на 2 с стає «Пошту скопійовано», і те саме чує скрінрідер, `aria-live`);
- * кнопка «Написати листом» відкриває поштову програму (`mailto:`); канали з іконками в кружках.
- * Від 1024px — усе в один рядок, вужче — одне під одним, кнопка на всю ширину.
+ * канали з іконками в кружках. Від 1024px — усе в один рядок, вужче — одне під одним.
  */
 export function ContactChannels({
   email = uk.footer.email,
   emailLabel = uk.contactPage.emailLabel,
   copiedLabel = uk.contactPage.copied,
-  writeLabel = uk.contactPage.write,
   channels = uk.contactPage.channels,
   newTab = uk.footer.newTab,
 }: ContactChannelsProps) {
@@ -81,12 +77,6 @@ export function ContactChannels({
         </button>
       </div>
 
-      <a
-        href={`mailto:${email}`}
-        className={`w-full cursor-pointer text-center whitespace-nowrap rounded-control border border-ink-muted px-6 py-3 text-label font-bold text-ink uppercase transition-colors motion-reduce:transition-none hover:bg-surface lg:w-auto ${focusRing}`}
-      >
-        {writeLabel}
-      </a>
 
       {visible.length > 0 && (
         <ul className="flex flex-col gap-4 lg:ml-auto lg:flex-row lg:gap-6">

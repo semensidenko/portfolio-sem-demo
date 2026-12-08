@@ -49,7 +49,6 @@ export function ContactPage({
             email={email}
             emailLabel={texts.emailLabel}
             copiedLabel={texts.copied}
-            writeLabel={texts.write}
             channels={texts.channels}
             newTab={newTab}
           />
