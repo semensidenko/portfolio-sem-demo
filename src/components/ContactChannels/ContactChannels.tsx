@@ -69,7 +69,7 @@ export function ContactChannels({
         <button
           type="button"
           onClick={copy}
-          className={`tap-target cursor-pointer text-left text-heading wrap-anywhere text-ink decoration-2 underline-offset-4 hover:underline desk:whitespace-nowrap ${focusRing}`}
+          className={`tap-target cursor-pointer text-left text-heading wrap-anywhere text-ink desk:whitespace-nowrap ${focusRing}`}
         >
           {/* На вузькому екрані адреса переноситься перед «@», а не посеред домену; від desk (1024px) — в один рядок. */}
           {email.split("@")[0]}
