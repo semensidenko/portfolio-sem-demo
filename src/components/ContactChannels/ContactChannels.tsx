@@ -8,7 +8,7 @@ import { TelegramIcon } from "../icons/TelegramIcon";
 
 export interface ContactChannel {
   label: string;
-  /** Що показати текстом (нік чи адреса). */
+  /** Нік чи адреса. На сторінці не показується, лишається в даних. */
   value: string;
   /** Адреса каналу. Порожня — канал не показується (наприклад, поки немає профілю). */
   href: string;
@@ -90,7 +90,7 @@ export function ContactChannels({
 
       {visible.length > 0 && (
         <ul className="flex flex-col gap-4 lg:ml-auto lg:flex-row lg:gap-6">
-          {visible.map(({ label, value, href, icon }) => {
+          {visible.map(({ label, href, icon }) => {
             const Icon = icons[icon];
             return (
               <li key={label}>
@@ -103,10 +103,8 @@ export function ContactChannels({
                   <span className="rounded-control border border-ink-muted p-3 transition-colors motion-reduce:transition-none group-hover:border-accent group-hover:bg-accent group-hover:text-canvas group-focus-visible:border-accent group-focus-visible:bg-accent group-focus-visible:text-canvas">
                     <Icon className="size-6" />
                   </span>
-                  <span className="flex flex-col">
-                    <span className="text-label uppercase">{label}</span>
-                    {value !== label && <span className="text-caption text-ink-muted">{value}</span>}
-                  </span>
+                  {/* Лише назва каналу: адреса чи нік не показуються (вони в посиланні). */}
+                  <span className="text-label uppercase">{label}</span>
                   <span className="sr-only"> {newTab}</span>
                 </a>
               </li>
