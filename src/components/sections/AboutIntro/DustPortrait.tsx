@@ -9,15 +9,15 @@ const COUNT = 2600;
 /** Найбільша щільність пікселів полотна. */
 const MAX_DPR = 2;
 /** Скільки секунд летить одна пилинка. */
-const FLIGHT = 1.15;
+const FLIGHT = 0.65;
 /** Найбільша затримка старту пилинки, с: пил злітається хвилею, а не разом. */
-const SPREAD = 0.55;
+const SPREAD = 0.3;
 /** Коли (с від старту) проявляється саме фото. */
-const REVEAL = 1.25;
+const REVEAL = 0.7;
 /** Скільки секунд пил тане після появи фото. */
-const FADE = 0.7;
+const FADE = 0.45;
 /** Затримка старту, с: спершу з'являється заголовок (animate-rise). */
-const START = 0.15;
+const START = 0.05;
 
 const easeOut = (t: number) => 1 - Math.pow(1 - t, 3);
 
@@ -187,13 +187,13 @@ export function DustPortrait({
       {/* Як на першому екрані головної: сіра рамка bg-line, пропорція портрета, фото збільшене й зсунуте. */}
       <figure
         ref={figureRef}
-        className={`relative aspect-portrait overflow-hidden rounded-card transition-colors duration-700 ease-soft motion-reduce:transition-none ${shown ? "bg-line" : "motion-safe:bg-transparent bg-line"}`}
+        className={`relative aspect-portrait overflow-hidden rounded-card transition-colors duration-450 ease-soft motion-reduce:transition-none ${shown ? "bg-line" : "motion-safe:bg-transparent bg-line"}`}
       >
         <Image
           src={photo}
           alt={alt}
           sizes={sizes}
-          className={`absolute top-1/30 -left-2/9 h-auto w-11/8 max-w-none transition-opacity duration-700 ease-soft motion-reduce:transition-none ${
+          className={`absolute top-1/30 -left-2/9 h-auto w-11/8 max-w-none transition-opacity duration-450 ease-soft motion-reduce:transition-none ${
             shown ? "opacity-100" : "motion-safe:opacity-0"
           }`}
         />
