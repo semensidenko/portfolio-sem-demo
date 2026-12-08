@@ -16,8 +16,10 @@ const description = `
 | \`title\` | заголовок для скрінрідерів (на екрані його роль грає підпис) | «Про мене» |
 | \`phrase\` | фраза, що друкується | позиціонування з плану сайту |
 | \`facts\` | факти: підпис і значення; тексти — \`about.facts\` у словниках | досвід, сфери, інструмент, формат |
+| \`moreLabel\` | текст посилання під фактами (TextLink) | «Більше про мене» |
+| \`moreHref\` | куди веде посилання; без нього посилання немає | на сайті \`/about\` (\`/en/about\`) |
 
-**Розкладка:** факти від \`desk\` (1100px) у чотири колонки, від \`phone\` (481px) — у дві, вужче — одне під одним.
+**Розкладка:** факти від \`desk\` (1024px) у чотири колонки, від \`phone\` (481px) — у дві, вужче — одне під одним.
 
 **Доступність і рух.** Повна фраза для скрінрідерів є завжди; надрукована частина й курсор — декоративні. Місце під фразу зарезервоване, тож блок не стрибає. З вимкненими анімаціями фраза видна одразу, без курсора.
 
@@ -37,8 +39,10 @@ const meta = {
     title: { control: "text" },
     phrase: { control: "text" },
     facts: { control: "select", options: Object.keys(languages), mapping: languages },
+    moreLabel: { control: "text" },
+    moreHref: { control: "text" },
   },
-  args: { facts: languages.uk },
+  args: { facts: languages.uk, moreHref: "/about" },
 } satisfies Meta<typeof About>;
 
 export default meta;

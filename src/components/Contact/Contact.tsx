@@ -12,6 +12,8 @@ export interface ContactProps {
   action: ContactAction;
   /** Фігура з пилу ліворуч: літачок, конверт, бульбашка, двоє або аркуш (див. ContactFigure). */
   figure?: ContactFigureKind;
+  /** Адреса сторінки «Контакти». Якщо задано, під формою — рядок із посиланням на неї (`pageLead` і `pageLink`). */
+  pageHref?: string;
 }
 
 /** Текст, де слова між `**` виділено жирним і кольором `ink`. */
@@ -31,10 +33,10 @@ function Emphasis({ text }: { text: string }) {
  * Блок «Контакти» на головній (якір `#contact`): світле тло `surface`. Праворуч, на лінії
  * каруселі кейсів, — підпис, великий заголовок, фраза з виділеними словами й форма заявки.
  * Ліворуч паперовий літачок з пилу (ContactFigure): збирається, коли блок з'являється, курсор
- * розносить пил, після надсилання заявки літачок відлітає. Від `desk` (1100px) — сітка першого
+ * розносить пил, після надсилання заявки літачок відлітає. Від `desk` (1024px) — сітка першого
  * екрана; вужче — усе одне під одним, без літачка.
  */
-export function Contact({ texts = uk.contact, action, figure = "plane" }: ContactProps) {
+export function Contact({ texts = uk.contact, action, figure = "plane", pageHref }: ContactProps) {
   return (
     <section
       id="contact"
@@ -43,7 +45,7 @@ export function Contact({ texts = uk.contact, action, figure = "plane" }: Contac
     >
       {/* Полотно на весь блок: пил може розлетітися під заголовок і форму. */}
       <ContactFigure figure={figure} className="hidden desk:block" />
-      {/* Бічні поля як у першого екрана: 16px, від 1100px 30px старого макета. */}
+      {/* Бічні поля як у першого екрана: 16px, від 1024px 30px старого макета. */}
       <div className="mx-auto grid max-w-page gap-8 px-4 desk:grid-cols-hero desk:gap-x-0 desk:px-7.5">
         {/* Усе праворуч стоїть на одній лінії — лінії каруселі кейсів першого екрана. */}
         <div className="flex flex-col gap-8 desk:col-start-7 desk:row-start-1">
@@ -58,6 +60,18 @@ export function Contact({ texts = uk.contact, action, figure = "plane" }: Contac
             </p>
           </div>
           <ContactForm texts={texts} action={action} />
+          {/* Інші канали — на окремій сторінці; посилання всередині речення. */}
+          {pageHref && (
+            <p className="text-body text-ink-muted">
+              {texts.pageLead}{" "}
+              <a
+                href={pageHref}
+                className="font-bold text-ink underline hover:no-underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
+              >
+                {texts.pageLink}
+              </a>
+            </p>
+          )}
         </div>
 
         {/* Місце літачка: його центр і розмір рахуються від цього блоку (колонки 1–5). */}

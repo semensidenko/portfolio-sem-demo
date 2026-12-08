@@ -5,7 +5,7 @@ import { Hero } from "@/components/Hero/Hero";
 import { Packages } from "@/components/Packages/Packages";
 import { Process } from "@/components/Process/Process";
 import { getHeroCases, WORKS_HREF } from "@/content/cases";
-import { hasLocale } from "@/i18n/config";
+import { hasLocale, localePath } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { submitContact } from "./contact-action";
 
@@ -43,8 +43,15 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
         packages={t.packages.items}
       />
       <Process label={t.process.label} title={t.process.title} body={t.process.body} steps={t.process.steps} />
-      <About label={t.about.label} title={t.about.title} phrase={t.about.phrase} facts={t.about.facts} />
-      <Contact texts={t.contact} action={submitContact} />
+      <About
+        label={t.about.label}
+        title={t.about.title}
+        phrase={t.about.phrase}
+        facts={t.about.facts}
+        moreLabel={t.about.more}
+        moreHref={localePath(lang, "/about")}
+      />
+      <Contact texts={t.contact} action={submitContact} pageHref={localePath(lang, "/contact")} />
     </>
   );
 }

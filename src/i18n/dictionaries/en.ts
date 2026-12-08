@@ -106,6 +106,7 @@ export const en: Dictionary = {
       { label: "Tool", value: "Figma" },
       { label: "Format", value: "Project-based work" },
     ],
+    more: "More about me",
   },
   footer: {
     emailLabel: "Email · click to copy",
@@ -147,6 +148,9 @@ export const en: Dictionary = {
     success: "Thank you! Your request has been sent, and I'll reply to your email",
     sendFailed: "Your request wasn't sent. Please try again or email me at semensidenko1998@gmail.com.",
     trap: "Do not fill in this field",
+    // Line under the form on the home page: link to the Contact page.
+    pageLead: "Email, Telegram and Behance are on the",
+    pageLink: "Contact page",
   },
   /** Contact page (/en/contact). The form on it uses the `contact` texts. */
   contactPage: {
