@@ -148,6 +148,26 @@ export const uk = {
     sendFailed: "Заявка не надіслалась. Спробуйте ще раз або напишіть мені на semensidenko1998@gmail.com.",
     trap: "Не заповнюйте це поле",
   },
+  /** Сторінка «Контакти» (/contact). Форма на ній бере тексти з `contact`. */
+  contactPage: {
+    meta: {
+      title: "Контакти — Семен Сіденко",
+      description: "Розкажіть про проєкт або просто напишіть. Відповідаю протягом доби.",
+    },
+    title: "Контакти",
+    intro: "Розкажіть про проєкт або просто напишіть. Відповідаю протягом доби.",
+    channelsTitle: "Канали зв'язку",
+    emailLabel: "Пошта",
+    copy: "Скопіювати пошту",
+    copied: "Пошту скопійовано",
+    // LinkedIn з'явиться, коли буде адреса профілю (порожній href — канал не показується).
+    channels: [
+      { label: "LinkedIn", value: "LinkedIn", href: "", icon: "linkedin" as const },
+      { label: "Behance", value: "behance.net/semensidenko", href: "https://www.behance.net/semensidenko", icon: "behance" as const },
+      { label: "Telegram", value: "@Semyon98", href: "https://t.me/Semyon98", icon: "telegram" as const },
+    ],
+    formTitle: "Або напишіть тут",
+  },
   /** Сторінка «Про мене» (/about). Тексти — з чернетки docs/drafts/about.md. */
   aboutPage: {
     meta: {

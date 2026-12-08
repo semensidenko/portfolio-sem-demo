@@ -1,0 +1,120 @@
+"use client";
+
+import { useState } from "react";
+import { uk } from "@/i18n/dictionaries/uk";
+import { BehanceIcon } from "../icons/BehanceIcon";
+import { LinkedInIcon } from "../icons/LinkedInIcon";
+import { TelegramIcon } from "../icons/TelegramIcon";
+
+export interface ContactChannel {
+  label: string;
+  /** Що показати текстом (нік чи адреса). */
+  value: string;
+  /** Адреса каналу. Порожня — канал не показується (наприклад, поки немає профілю). */
+  href: string;
+  icon: "linkedin" | "behance" | "telegram";
+}
+
+export interface ContactChannelsProps {
+  /** Адреса пошти: показується текстом, клік відкриває поштову програму (`mailto:`). */
+  email?: string;
+  /** Підпис над поштою. */
+  emailLabel?: string;
+  /** Текст кнопки копіювання. */
+  copyLabel?: string;
+  /** Текст кнопки й повідомлення для скрінрідера після копіювання. */
+  copiedLabel?: string;
+  /** Канали: LinkedIn, Behance, Telegram. Відкриваються в новій вкладці. */
+  channels?: ContactChannel[];
+  /** Примітка для скрінрідера, що посилання відкриється в новій вкладці. */
+  newTab?: string;
+}
+
+const icons = { linkedin: LinkedInIcon, behance: BehanceIcon, telegram: TelegramIcon };
+
+const focusRing = "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent";
+
+/**
+ * Канали зв'язку сторінки «Контакти»: пошта текстом (клік відкриває пошту), кнопка
+ * «Скопіювати пошту» і канали з іконками в кружках. Від 1024px — усе в один рядок,
+ * вужче — одне під одним, кнопка на всю ширину. Після копіювання кнопка на 2 с показує
+ * «Пошту скопійовано», і те саме чує скрінрідер (`aria-live`).
+ */
+export function ContactChannels({
+  email = uk.footer.email,
+  emailLabel = uk.contactPage.emailLabel,
+  copyLabel = uk.contactPage.copy,
+  copiedLabel = uk.contactPage.copied,
+  channels = uk.contactPage.channels,
+  newTab = uk.footer.newTab,
+}: ContactChannelsProps) {
+  const [copied, setCopied] = useState(false);
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(email);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Копіювання недоступне (старий браузер, немає дозволу) — відкриваємо пошту.
+      window.location.href = `mailto:${email}`;
+    }
+  };
+
+  const visible = channels.filter((c) => c.href);
+
+  return (
+    <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:gap-8">
+      <div className="flex flex-col items-start gap-2">
+        <p className="text-caption text-ink-muted uppercase">{emailLabel}</p>
+        <a
+          href={`mailto:${email}`}
+          className={`tap-target text-heading wrap-anywhere text-ink decoration-2 underline-offset-4 hover:underline desk:whitespace-nowrap ${focusRing}`}
+        >
+          {/* На вузькому екрані адреса переноситься перед «@», а не посеред домену; від desk (1024px) — в один рядок. */}
+          {email.split("@")[0]}
+          {email.includes("@") && <span className="inline-block">@{email.split("@").slice(1).join("@")}</span>}
+        </a>
+      </div>
+
+      <button
+        type="button"
+        onClick={copy}
+        className={`w-full cursor-pointer whitespace-nowrap rounded-control border border-ink-muted px-6 py-3 text-label font-bold text-ink uppercase transition-colors motion-reduce:transition-none hover:bg-surface lg:w-auto ${focusRing}`}
+      >
+        {copied ? copiedLabel : copyLabel}
+      </button>
+      {/* Окремо для скрінрідера: зміну тексту кнопки під фокусом читають не всі. */}
+      <p aria-live="polite" className="sr-only">
+        {copied ? copiedLabel : ""}
+      </p>
+
+      {visible.length > 0 && (
+        <ul className="flex flex-col gap-4 lg:ml-auto lg:flex-row lg:gap-6">
+          {visible.map(({ label, value, href, icon }) => {
+            const Icon = icons[icon];
+            return (
+              <li key={label}>
+                <a
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`group flex items-center gap-3 text-ink ${focusRing}`}
+                >
+                  <span className="rounded-control border border-ink-muted p-3 transition-colors motion-reduce:transition-none group-hover:bg-surface">
+                    <Icon className="size-6" />
+                  </span>
+                  <span className="flex flex-col">
+                    <span className="text-label uppercase">{label}</span>
+                    {value !== label && <span className="text-caption text-ink-muted">{value}</span>}
+                  </span>
+                  <span className="sr-only"> {newTab}</span>
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </div>
+  );
+}

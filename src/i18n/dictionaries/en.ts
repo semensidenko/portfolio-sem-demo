@@ -148,6 +148,26 @@ export const en: Dictionary = {
     sendFailed: "Your request wasn't sent. Please try again or email me at semensidenko1998@gmail.com.",
     trap: "Do not fill in this field",
   },
+  /** Contact page (/en/contact). The form on it uses the `contact` texts. */
+  contactPage: {
+    meta: {
+      title: "Contact — Semen Sidenko",
+      description: "Tell me about your project or just write. I reply within a day.",
+    },
+    title: "Contact",
+    intro: "Tell me about your project or just write. I reply within a day.",
+    channelsTitle: "Ways to reach me",
+    emailLabel: "Email",
+    copy: "Copy email",
+    copied: "Email copied",
+    // LinkedIn appears once there is a profile address (empty href hides the channel).
+    channels: [
+      { label: "LinkedIn", value: "LinkedIn", href: "", icon: "linkedin" as const },
+      { label: "Behance", value: "behance.net/semensidenko", href: "https://www.behance.net/semensidenko", icon: "behance" as const },
+      { label: "Telegram", value: "@Semyon98", href: "https://t.me/Semyon98", icon: "telegram" as const },
+    ],
+    formTitle: "Or write here",
+  },
   /** About page (/en/about). Translation of docs/drafts/about.md; Semen checks it. */
   aboutPage: {
     meta: {

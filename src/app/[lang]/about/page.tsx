@@ -45,7 +45,7 @@ export default async function About({ params }: PageProps<"/[lang]/about">) {
         newTab={footer.newTab}
       />
       <AboutApproach label={t.approach.label} title={t.approach.title} items={t.approach.items} />
-      <AboutCta label={t.cta.label} title={t.cta.title} buttonLabel={t.cta.button} href={`${localePath(lang, "/")}#contact`} />
+      <AboutCta label={t.cta.label} title={t.cta.title} buttonLabel={t.cta.button} href={localePath(lang, "/contact")} />
     </>
   );
 }
