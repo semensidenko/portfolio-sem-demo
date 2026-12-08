@@ -9,3 +9,19 @@ export const hasLocale = (value: string): value is Locale => (locales as readonl
 
 /** Адреса головної сторінки потрібною мовою: `/` для української, `/en` для англійської. */
 export const homePath = (locale: Locale) => (locale === defaultLocale ? "/" : `/${locale}`);
+
+/**
+ * Адреса сторінки потрібною мовою: `localePath("uk", "/contact")` → `/contact`,
+ * `localePath("en", "/contact")` → `/en/contact`. Для `"/"` — те саме, що homePath.
+ */
+export const localePath = (locale: Locale, path: string) =>
+  path === "/" ? homePath(locale) : locale === defaultLocale ? path : `/${locale}${path}`;
+
+/**
+ * Та сама сторінка іншою мовою: з адреси браузера прибирає мовний префікс і додає потрібний.
+ * `switchLocalePath("/en/contact", "uk")` → `/contact`, `switchLocalePath("/", "en")` → `/en`.
+ */
+export const switchLocalePath = (pathname: string, locale: Locale) => {
+  const base = pathname.replace(/^\/(uk|en)(?=\/|$)/, "") || "/";
+  return localePath(locale, base);
+};

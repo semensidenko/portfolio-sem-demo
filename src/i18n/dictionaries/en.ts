@@ -148,4 +148,56 @@ export const en: Dictionary = {
     sendFailed: "Your request wasn't sent. Please try again or email me at semensidenko1998@gmail.com.",
     trap: "Do not fill in this field",
   },
+  /** About page (/en/about). Translation of docs/drafts/about.md; Semen checks it. */
+  aboutPage: {
+    meta: {
+      title: "About — Semen Sidenko",
+      description: "I'm Semen Sidenko, a UI/UX designer. I design landing pages and multi-page websites for businesses.",
+    },
+    label: "01 / About",
+    title: "Design that works for your business",
+    roles: ["UI/UX designer", "Project-based work"],
+    bio: [
+      "I'm Semen Sidenko, a UI/UX designer. I design landing pages and multi-page websites for businesses. A website is the first impression of your company, and it decides whether a client will trust you.",
+      "So my job is to design it in a way that works for your business. Before design, I worked in a creative field. That's where my attention to detail comes from, along with a feel for how form shapes people's impressions.",
+    ],
+    photoAlt: "Semen Sidenko",
+    experience: {
+      label: "02 / Experience",
+      title: "Experience",
+      body: "For over two years I've been designing web projects and mobile apps. I've taken projects from the first idea to the finished result, both in a team and for clients. You can see my work on Behance.",
+      link: "See my work on Behance →",
+    },
+    approach: {
+      label: "03 / How I work",
+      title: "How I work",
+      items: [
+        {
+          title: "I start with your business.",
+          text: "I figure out who your clients are, what matters to them and how you differ from competitors.",
+        },
+        {
+          title: "I explain my decisions.",
+          text: "Every design decision is based on this analysis, and I explain it in plain words.",
+        },
+        {
+          title: "We choose the style together.",
+          text: "Before the main work, I show style examples and a few options for the first screen.",
+        },
+        {
+          title: "I think about development.",
+          text: "I design every page for desktop and mobile. The developer gets everything needed to build the design precisely.",
+        },
+        {
+          title: "I stay in touch.",
+          text: "Throughout the project I answer questions, and I work on only a few projects at a time.",
+        },
+      ],
+    },
+    cta: {
+      label: "04 / Contact",
+      title: "Tell me about your task, and I'll suggest how to solve it.",
+      button: "Start a project",
+    },
+  },
 };
