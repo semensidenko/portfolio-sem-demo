@@ -3,20 +3,46 @@
 import { useEffect, useRef } from "react";
 import { scrollToStep } from "./scrollToStep";
 
-/** Пилинок у згустку. */
-const COUNT = 420;
-/** Радіус згустку, px. */
+/** Радіус клубка, px. */
 const RADIUS = 18;
-/** Ширина полотна навколо лінії, px: згусток і слід уміщаються з запасом. */
-const BAND = 80;
+/** Ширина полотна навколо лінії, px: клубок, вусики й слід уміщаються з запасом. */
+const BAND = 104;
+/** Вузлів на поверхні клубка. */
+const NODES = 30;
+/** З кількома найближчими вузлами з'єднаний кожен вузол. */
+const LINKS = 3;
+/** Ниток на кожне з'єднання. */
+const STRANDS = 5;
+/** Вусиків, що стирчать із клубка. */
+const TENDRILS = 8;
+/** Пилинок усередині клубка. */
+const DUST = 140;
 
-interface Speck {
-  r: number;
+type Vec = [number, number, number];
+
+/** Нитка між двома вузлами: дуга, що звивається власним ритмом. */
+interface Strand {
   a: number;
-  size: number;
-  x: number;
-  y: number;
-  lag: number;
+  /** Сусідній вузол — куди нитка лягає, коли клубок розплутаний. */
+  b: number;
+  /** Далекий вузол — куди нитка тягнеться навскіс через клубок, поки він заплутаний. */
+  t: number;
+  /** Напрям і сила звивання (3D), фаза й швидкість. */
+  wx: number;
+  wy: number;
+  wz: number;
+  phase: number;
+  speed: number;
+  /** Наскільки дуга вигинається назовні від центру. */
+  bulge: number;
+}
+
+/** Вусик: тонка нитка з вузла назовні, що повільно ворушиться. */
+interface Tendril {
+  node: number;
+  length: number;
+  phase: number;
+  curl: number;
 }
 
 interface Trail {
@@ -28,10 +54,14 @@ interface Trail {
 
 /**
  * Кроки «Процесу» з «матерією» на лінії (клієнтська частина Process). Ліворуч від кроків —
- * вертикальна лінія; згусток білого пилу тече нею вниз за прокруткою (центр екрана), м'яко
- * доганяючи її, як рідина: на швидкості витягується, позаду лишає слід, що поволі гасне.
- * Пройдена частина лінії біліє, крок біля згустку яскравий (`data-on`), пройдені — `data-done`.
- * З вимкненими анімаціями згустку немає, усі кроки однаково яскраві.
+ * вертикальна лінія; нею вниз за прокруткою (центр екрана) тече клубок: об'ємна куля з тонких
+ * білих ниток, що звиваються між яскравими вузлами, з вусиками назовні й пилом усередині; клубок
+ * повільно обертається. На першому кроці він заплутаний — нитки тягнуться навскіс через нього; з
+ * прокруткою розплутується: нитки лягають рівними дугами між сусідніми вузлами, вусики втягуються,
+ * пил осідає на кулю. Клубок м'яко доганяє точку прокрутки, як рідина, на швидкості витягується, а
+ * позаду лишає слід, що поволі гасне.
+ * Пройдена частина лінії біліє, крок біля клубка яскравий (`data-on`), пройдені — `data-done`.
+ * З вимкненими анімаціями клубка немає, усі кроки однаково яскраві.
  */
 export function ProcessMatter({ steps }: { steps: string[] }) {
   const rootRef = useRef<HTMLDivElement>(null);
@@ -45,22 +75,75 @@ export function ProcessMatter({ steps }: { steps: string[] }) {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     const color = getComputedStyle(canvas).getPropertyValue("--color-canvas").trim();
+    // Тло блоку: ним клубок «затуляє» лінію позаду себе — видно, що він об'ємний.
+    const shade = getComputedStyle(canvas).getPropertyValue("--color-accent").trim();
     const items = [...root.querySelectorAll<HTMLElement>("li")];
     const half = BAND / 2;
     let height = 0, y = 0, vy = 0, target = 0, frame = 0, visible = false;
 
-    const specks: Speck[] = Array.from({ length: COUNT }, () => ({
-      r: Math.pow(Math.random(), 0.6) * RADIUS,
-      a: Math.random() * Math.PI * 2,
-      size: 0.5 + Math.random() * 1.5,
-      x: half,
-      y: half,
-      lag: 0.05 + Math.random() * 0.2,
+    const rnd = Math.random;
+    // Вузли рівномірно по кулі (спіраль Фібоначчі) з легким розкидом — клубок не ідеально круглий.
+    const nodes: Vec[] = Array.from({ length: NODES }, (_, i) => {
+      const z = 1 - (2 * (i + 0.5)) / NODES, r = Math.sqrt(1 - z * z), a = i * 2.39996;
+      return [Math.cos(a) * r, z, Math.sin(a) * r];
+    });
+    // Поки клубок заплутаний, вузли розкидані глибше й далі від кулі; розплутаний — рівно на ній.
+    const nodeJitter = nodes.map(() => 0.85 + rnd() * 0.25);
+    const nodePhase = nodes.map(() => rnd() * Math.PI * 2);
+    /** Далекий вузол для заплутаної нитки: навскіс через клубок. */
+    const farFrom = (i: number) => {
+      for (let n = 0; n < 20; n++) {
+        const j = Math.floor(rnd() * NODES), p = nodes[i], q = nodes[j];
+        if (j !== i && (p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2 + (p[2] - q[2]) ** 2 > 1.2) return j;
+      }
+      return (i + NODES / 2) % NODES;
+    };
+    // Нитки: кожен вузол — з кількома найближчими, по кілька ниток на з'єднання.
+    const strands: Strand[] = [];
+    const seen = new Set<string>();
+    nodes.forEach((p, i) => {
+      const near = nodes
+        .map((q, j) => [j, (p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2 + (p[2] - q[2]) ** 2] as const)
+        .filter(([j]) => j !== i)
+        .sort((x, y) => x[1] - y[1])
+        .slice(0, LINKS);
+      for (const [j] of near) {
+        const key = i < j ? `${i}-${j}` : `${j}-${i}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        for (let k = 0; k < STRANDS; k++) {
+          strands.push({
+            a: i,
+            b: j,
+            t: rnd() < 0.4 ? farFrom(i) : j,
+            wx: rnd() * 2 - 1,
+            wy: rnd() * 2 - 1,
+            wz: rnd() * 2 - 1,
+            phase: rnd() * Math.PI * 2,
+            speed: 0.6 + rnd() * 1.4,
+            bulge: 1.05 + rnd() * 0.3,
+          });
+        }
+      }
+    });
+    const tendrils: Tendril[] = Array.from({ length: TENDRILS }, () => ({
+      node: Math.floor(rnd() * NODES),
+      length: 0.15 + rnd() * 0.3,
+      phase: rnd() * Math.PI * 2,
+      curl: (rnd() < 0.5 ? -1 : 1) * (0.4 + rnd() * 0.8),
     }));
+    const dust: Vec[] = Array.from({ length: DUST }, () => {
+      const z = rnd() * 2 - 1, a = rnd() * Math.PI * 2, r = Math.sqrt(1 - z * z), k = Math.cbrt(rnd()) * 0.95;
+      return [Math.cos(a) * r * k, z * k, Math.sin(a) * r * k];
+    });
     const trail: Trail[] = [];
+    let time = 0;
+    /** Наскільки клубок розплутаний: 0 — на першому кроці, 1 — на останньому (за прокруткою). */
+    let order = 0, orderTarget = 0;
 
     const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      // Клубок дрібний і з тонких ниток — малюємо з запасом щільності (не менше 3×), інакше він пікселізований.
+      const dpr = Math.min(Math.max(3, window.devicePixelRatio || 1), 4);
       height = root.offsetHeight + BAND;
       canvas.style.height = `${height}px`;
       canvas.width = BAND * dpr;
@@ -86,11 +169,13 @@ export function ProcessMatter({ steps }: { steps: string[] }) {
         const at = p * (centres.length - 1);
         const i = Math.min(centres.length - 2, Math.floor(at));
         target = centres[i] + (centres[i + 1] - centres[i]) * (at - i);
+        orderTarget = p;
         // Прогрес кроків (0…4) — для декоративних шарів блоку, що йдуть за кроками.
         track.dataset.stage = at.toFixed(3);
         return;
       }
       target = Math.min(root.offsetHeight, Math.max(0, window.innerHeight / 2 - box.top));
+      orderTarget = root.offsetHeight ? target / root.offsetHeight : 0;
     };
 
     /** Підсвітка кроків і залита лінія — за самим згустком, а не за прокруткою. */
@@ -130,15 +215,108 @@ export function ProcessMatter({ steps }: { steps: string[] }) {
         ctx.fillRect(p.x, p.y, p.size, p.size);
       }
 
-      // Згусток: пилинки на своїх орбітах, кожна з власним запізненням; на швидкості — крапля.
-      const stretch = 1 + Math.min(1.5, speed * 0.08);
-      for (const s of specks) {
-        s.a += 0.02 + s.lag * 0.05;
-        const hx = half + Math.cos(s.a) * s.r, hy = cy + Math.sin(s.a) * s.r * stretch;
-        s.x += (hx - s.x) * s.lag * 2;
-        s.y += (hy - s.y) * s.lag;
-        ctx.globalAlpha = Math.min(1, 0.5 + (1 - s.r / RADIUS) * 0.6);
-        ctx.fillRect(s.x, s.y, s.size, s.size);
+      // Клубок: повільно обертається й хитається; на швидкості витягується вздовж лінії, як крапля.
+      // Що далі прокрутка, то він розплутаніший: нитки з'єднують сусідні вузли рівними дугами по кулі.
+      time += 1 / 60;
+      order += (orderTarget - order) * 0.04;
+      const u = order * order * (3 - 2 * order), mess = 1 - u;
+      const stretch = 1 + Math.min(1.2, speed * 0.06);
+      const rotY = time * 0.35, rotX = 0.35 + Math.sin(time * 0.4) * 0.15;
+      const cY = Math.cos(rotY), sY = Math.sin(rotY), cX = Math.cos(rotX), sX = Math.sin(rotX);
+      /** Поворот точки клубка й проєкція на полотно: x, y, глибина (-1 — до нас, 1 — від нас). */
+      const project = (x: number, yy: number, z: number) => {
+        const x1 = x * cY + z * sY, z1 = -x * sY + z * cY;
+        const y1 = yy * cX - z1 * sX, z2 = yy * sX + z1 * cX;
+        // Сильніша перспектива: ближній бік помітно більший за дальній.
+        const persp = 2.2 / (2.2 + z2);
+        return [half + x1 * RADIUS * persp, cy + y1 * RADIUS * persp * stretch, z2] as const;
+      };
+      // Вузли «дихають» — клубок живий; заплутаний дихає сильніше, розплутаний — ледь-ледь.
+      const pos = nodes.map((p, i) => {
+        const k = (nodeJitter[i] * mess + u) * (1 + Math.sin(time * 1.3 + nodePhase[i]) * (0.015 + 0.06 * mess));
+        return [p[0] * k, p[1] * k, p[2] * k] as Vec;
+      });
+      // Дальній бік ледь видно, ближній — яскравий: так клубок читається як куля, а не як плаский малюнок.
+      const depthAlpha = (z: number) => 0.12 + 0.88 * Math.pow(1 - (z + 1) / 2, 1.4);
+
+      // Тінь-куля: темне тло блоку затуляє лінію позаду клубка, м'яко згасаючи до краю.
+      const body = ctx.createRadialGradient(half, cy, 0, half, cy, RADIUS * 1.05);
+      body.addColorStop(0, shade);
+      body.addColorStop(0.75, shade);
+      body.addColorStop(1, "transparent");
+      ctx.globalAlpha = 0.9;
+      ctx.fillStyle = body;
+      ctx.beginPath();
+      ctx.ellipse(half, cy, RADIUS * 1.05, RADIUS * 1.05 * stretch, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = color;
+
+      // Пил усередині — ледь видно, дає об'єм; коли клубок розплутується, пил осідає на кулю оболонкою.
+      for (const d of dust) {
+        const dl = Math.hypot(d[0], d[1], d[2]) || 1, k = mess + u / dl;
+        const [px, py, pz] = project(d[0] * k, d[1] * k, d[2] * k);
+        ctx.globalAlpha = 0.25 * depthAlpha(pz);
+        ctx.fillRect(px, py, 0.8, 0.8);
+      }
+
+      // Нитки: дуга між вузлами вигинається назовні по кулі й звивається; дальні тьмяніші.
+      ctx.strokeStyle = color;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      // Три шари за глибиною: дальні нитки тонкі й тьмяні, ближні — товщі й яскраві.
+      const levels = [0.05, 0.16, 0.42];
+      const widths = [0.4, 0.55, 0.85];
+      for (let level = 0; level < levels.length; level++) {
+        ctx.globalAlpha = levels[level];
+        ctx.lineWidth = widths[level];
+        ctx.beginPath();
+        for (const st of strands) {
+          // Кінець нитки переїжджає з далекого вузла на сусідній; звивання стихає.
+          const A = pos[st.a], N = pos[st.b], T = pos[st.t];
+          const B: Vec = [T[0] * mess + N[0] * u, T[1] * mess + N[1] * u, T[2] * mess + N[2] * u];
+          const w = Math.sin(time * st.speed + st.phase) * (0.03 + 0.2 * mess);
+          // Середина: заплутаний — з випадковим вигином, розплутаний — рівно на кулі (дуга великого кола).
+          const cx2 = (A[0] + B[0]) / 2, cy2 = (A[1] + B[1]) / 2, cz2 = (A[2] + B[2]) / 2;
+          const lift = u / (Math.hypot(cx2, cy2, cz2) || 1) + mess * st.bulge;
+          const mx = cx2 * lift + st.wx * w;
+          const my = cy2 * lift + st.wy * w;
+          const mz = cz2 * lift + st.wz * w;
+          const pa = project(A[0], A[1], A[2]), pm = project(mx, my, mz), pb = project(B[0], B[1], B[2]);
+          const depth = (pa[2] + pb[2]) / 2;
+          const l = depth < -0.25 ? 2 : depth < 0.3 ? 1 : 0;
+          if (l !== level) continue;
+          ctx.moveTo(pa[0], pa[1]);
+          // Через середину: контрольна точка, щоб дуга пройшла саме через pm.
+          ctx.quadraticCurveTo(2 * pm[0] - (pa[0] + pb[0]) / 2, 2 * pm[1] - (pa[1] + pb[1]) / 2, pb[0], pb[1]);
+        }
+        // Вусики назовні — у найближчому шарі.
+        if (level === 2) {
+          for (const t of tendrils) {
+            // Вусики втягуються, поки клубок розплутується.
+            const P = pos[t.node];
+            const sway = Math.sin(time * 0.9 + t.phase) * mess;
+            const out = 1 + t.length * mess;
+            const pa = project(P[0], P[1], P[2]);
+            const half2 = 1 + (t.length * mess) / 2;
+            const pm = project(P[0] * half2 + t.curl * 0.2 * sway, P[1] * half2 - t.curl * 0.15 * mess, P[2] * half2);
+            const pe = project(P[0] * out + t.curl * 0.3 * sway, P[1] * out + 0.1 * sway, P[2] * out);
+            ctx.moveTo(pa[0], pa[1]);
+            ctx.quadraticCurveTo(pm[0], pm[1], pe[0], pe[1]);
+          }
+        }
+        ctx.stroke();
+      }
+
+      // Вузли — яскраві точки, ближні більші.
+      for (const p of pos) {
+        const [px, py, pz] = project(p[0], p[1], p[2]);
+        const a = depthAlpha(pz);
+        const size = 0.5 + Math.pow(1 - (pz + 1) / 2, 1.5) * 2;
+        ctx.globalAlpha = a;
+        // Круглі вузли — чисті на будь-якій щільності екрана.
+        ctx.beginPath();
+        ctx.arc(px, py, size / 2, 0, Math.PI * 2);
+        ctx.fill();
       }
       ctx.globalAlpha = 1;
       frame = visible ? requestAnimationFrame(tick) : 0;
@@ -147,7 +325,6 @@ export function ProcessMatter({ steps }: { steps: string[] }) {
     resize();
     measure();
     y = target;
-    for (const s of specks) s.y = y + half;
     mark();
 
     // Анімуємо, лише поки блок на екрані.
@@ -186,9 +363,10 @@ export function ProcessMatter({ steps }: { steps: string[] }) {
         {steps.map((step, i) => (
           <li
             key={step}
-            className="group relative grid grid-cols-6 gap-4 py-6 opacity-25 transition-opacity duration-500 motion-reduce:opacity-100 motion-reduce:transition-none data-done:opacity-60 data-on:opacity-100 desk:flex-1 desk:content-center desk:py-2"
+            className="group relative grid grid-cols-6 gap-4 py-6 pl-4 opacity-25 transition-opacity duration-500 motion-reduce:opacity-100 motion-reduce:transition-none data-done:opacity-60 data-on:opacity-100 desk:flex-1 desk:content-center desk:py-2"
           >
-            {/* Точка кроку на лінії (-left-6: від тексту назад до лінії, 32 − 8px): згусток «запалює»
+            {/* Точка кроку на лінії (-left-6: від краю пункту назад до лінії, 32 − 8px; `pl-4` пункту
+                відсуває сам текст ще на 16px, щоб він не прилипав до лінії): згусток «запалює»
                 її — поточна більша й біла, пройдені білі, наступні тьмяні. */}
             <span
               aria-hidden="true"
@@ -203,7 +381,7 @@ export function ProcessMatter({ steps }: { steps: string[] }) {
             <button
               type="button"
               onClick={(e) => scrollToStep(e.currentTarget, i)}
-              className="col-span-5 cursor-pointer text-left text-heading text-canvas focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-canvas desk:col-span-6"
+              className="col-span-5 tap-target cursor-pointer text-left text-heading text-canvas focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-canvas desk:col-span-6 desk:text-step"
             >
               {step}
             </button>
