@@ -54,7 +54,7 @@ const delay = (s: number) => ({ "--delay": `${s}s` }) as CSSProperties;
 /**
  * Перший екран головної: портрет, ім'я й роль, посилання на роботи, заголовок з текстом
  * і кнопкою запиту, карусель кейсів і велике слово «design.».
- * Від `desk` (1100px) — як старий макет: один ряд, увесь екран масштабується з шириною,
+ * Від `desk` (1024px) — як старий макет: один ряд, увесь екран масштабується з шириною,
  * разом із шапкою має пропорцію 1920×960, слово обрізане знизу. Вужче — дві колонки, слово під ними.
  */
 export function Hero({
@@ -132,7 +132,7 @@ export function Hero({
             <CaseCarousel
               label={carouselLabel}
               labels={carouselLabels}
-              cases={cases.map((c, i) => ({ ...c, priority: i < 2, sizes: "(min-width: 1100px) 21vw, 100vw" }))}
+              cases={cases.map((c, i) => ({ ...c, priority: i < 2, sizes: "(min-width: 1024px) 21vw, 100vw" }))}
             />
           </div>
         </div>

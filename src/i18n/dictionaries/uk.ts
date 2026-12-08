@@ -15,10 +15,11 @@ export const uk = {
     nav: [
       // «Роботи»: поки блоку немає, ведуть на Behance (нова вкладка); з блоком стане #works.
       { label: "Роботи", href: "https://www.behance.net/semensidenko" },
-      { label: "Пакети", href: "#packages" },
-      { label: "Процес", href: "#process" },
-      { label: "Про мене", href: "#about" },
-      { label: "Контакти", href: "#contact" },
+      // Якорі головної з адресою сторінки: працюють і з інших сторінок (на головній лише прокручують).
+      { label: "Пакети", href: "/#packages" },
+      { label: "Процес", href: "/#process" },
+      { label: "Про мене", href: "/about" },
+      { label: "Контакти", href: "/contact" },
     ],
     navLabels: { nav: "Основна навігація", open: "Відкрити меню", close: "Закрити меню", newTab: "(відкриється в новій вкладці)" },
     langLabel: "Мова сайту",

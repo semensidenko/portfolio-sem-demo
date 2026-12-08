@@ -29,7 +29,7 @@ export function Works({
 }: WorksProps) {
   return (
     <section id="works" aria-labelledby="works-title" className="scroll-mt-header bg-accent pt-section text-canvas">
-      {/* Бічні поля як у першого екрана: 16px, від 1100px 30px старого макета. */}
+      {/* Бічні поля як у першого екрана: 16px, від 1024px 30px старого макета. */}
       <div className="mx-auto max-w-page px-4 desk:px-7.5">
         {/* Сітка першого екрана: текст праворуч на лінії каруселі кейсів. */}
         <div className="grid gap-6 desk:grid-cols-hero desk:items-end desk:gap-x-0">
@@ -47,7 +47,7 @@ export function Works({
           {items.map((item) => (
             <li key={item.title} className="flex flex-col gap-3">
               <div className="relative aspect-cover overflow-hidden">
-                <Image src={item.image} alt={item.alt} fill sizes="(min-width: 1100px) 33vw, 100vw" className="object-cover" />
+                <Image src={item.image} alt={item.alt} fill sizes="(min-width: 1024px) 33vw, 100vw" className="object-cover" />
               </div>
               <h3 className="text-heading text-canvas">{item.title}</h3>
               <p className="text-caption text-line uppercase">

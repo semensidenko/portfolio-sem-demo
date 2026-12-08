@@ -26,7 +26,7 @@ export interface PackagesProps {
  * Блок «Пакети» на головній: підпис, великий заголовок ліворуч, текст і кнопка праворуч,
  * три картки PackageCard і примітка про вартість. Вирівняний ліворуч, як перший екран.
  * Стрілка «→» у заголовку — та сама, що в кружках кнопок (ArrowIcon), заввишки з великі літери; для скрінрідера її немає.
- * Від `desk` (1100px) заголовок і текст в один ряд, картки в три колонки; вужче — усе одне під одним.
+ * Від `desk` (1024px) заголовок і текст в один ряд, картки в три колонки; вужче — усе одне під одним.
  */
 export function Packages({
   label = "02 / Пакети",
@@ -39,7 +39,7 @@ export function Packages({
 }: PackagesProps) {
   return (
     <section id="packages" aria-labelledby="packages-title" className="scroll-mt-header py-section">
-      {/* Бічні поля як у першого екрана: 16px, від 1100px 30px старого макета. */}
+      {/* Бічні поля як у першого екрана: 16px, від 1024px 30px старого макета. */}
       <div className="mx-auto flex max-w-page flex-col gap-8 px-4 desk:px-7.5">
         {/* Сітка першого екрана: текст і кнопка праворуч починаються на одній лінії з каруселлю кейсів. */}
         <div className="grid gap-6 desk:grid-cols-hero desk:items-end desk:gap-x-0">

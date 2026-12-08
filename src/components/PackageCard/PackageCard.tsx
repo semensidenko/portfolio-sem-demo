@@ -77,7 +77,7 @@ export function PackageCard({ number, category, title, description, facts, href,
           src={image}
           alt=""
           fill
-          sizes="(min-width: 1100px) 33vw, 100vw"
+          sizes="(min-width: 1024px) 33vw, 100vw"
           className="-z-10 object-cover transition-transform duration-600 motion-reduce:transition-none group-hover:scale-107 group-focus-visible:scale-107"
         />
       )}

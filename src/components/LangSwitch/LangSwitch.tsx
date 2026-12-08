@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { switchLocalePath } from "@/i18n/config";
 
 export type Lang = "uk" | "en";
 
@@ -18,6 +19,11 @@ export interface LangSwitchProps {
    * (на сайті: `/` і `/en`). Без них перемикач лише повідомляє про вибір через `onChange`.
    */
   hrefs?: Partial<Record<Lang, string>>;
+  /**
+   * Перейти на ту саму сторінку іншою мовою (`/contact` ↔ `/en/contact`): адреса береться
+   * з адреси браузера в момент вибору. Має перевагу над `hrefs`.
+   */
+  samePage?: boolean;
   className?: string;
 }
 
@@ -31,7 +37,7 @@ const options: { lang: Lang; short: string; name: string }[] = [
  * з пружинкою й розтягується в русі, як крапля.
  * Дві кнопки з `aria-pressed`, тож скрінрідер чує, яка мова зараз увімкнена.
  */
-export function LangSwitch({ value, defaultValue = "uk", onChange, label = "Мова сайту", hrefs, className }: LangSwitchProps) {
+export function LangSwitch({ value, defaultValue = "uk", onChange, label = "Мова сайту", hrefs, samePage = false, className }: LangSwitchProps) {
   const [inner, setInner] = useState<Lang>(defaultValue);
   const current = value ?? inner;
   // Анімація вмикається після першого кадру, щоб при завантаженні бульбашка не їхала.
@@ -49,7 +55,7 @@ export function LangSwitch({ value, defaultValue = "uk", onChange, label = "Мо
     if (value === undefined) setInner(lang);
     setMoves((m) => m + 1);
     onChange?.(lang);
-    const href = hrefs?.[lang];
+    const href = samePage ? switchLocalePath(window.location.pathname, lang) : hrefs?.[lang];
     // Інша мова — інша сторінка (свій lang, заголовок, тексти), тому переходимо повністю.
     if (href) window.location.assign(href);
   }
@@ -82,7 +88,7 @@ export function LangSwitch({ value, defaultValue = "uk", onChange, label = "Мо
             lang={lang}
             aria-pressed={active}
             onClick={() => choose(lang)}
-            className={`relative rounded-control px-3 py-4 text-label uppercase transition-colors duration-300 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+            className={`relative tap-target rounded-control px-3 py-4 text-label uppercase transition-colors duration-300 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
               active ? "cursor-default text-canvas" : "cursor-pointer text-ink"
             }`}
           >

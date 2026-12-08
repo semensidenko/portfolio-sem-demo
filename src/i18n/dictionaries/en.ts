@@ -16,10 +16,11 @@ export const en: Dictionary = {
     nav: [
       // «Work»: until the block exists, it opens Behance in a new tab; with the block it becomes #works.
       { label: "Work", href: "https://www.behance.net/semensidenko" },
-      { label: "Packages", href: "#packages" },
-      { label: "Process", href: "#process" },
-      { label: "About", href: "#about" },
-      { label: "Contact", href: "#contact" },
+      // Home anchors with the page address: they work from other pages too (on the home page they just scroll).
+      { label: "Packages", href: "/en#packages" },
+      { label: "Process", href: "/en#process" },
+      { label: "About", href: "/en/about" },
+      { label: "Contact", href: "/en/contact" },
     ],
     navLabels: { nav: "Main navigation", open: "Open menu", close: "Close menu", newTab: "(opens in a new tab)" },
     langLabel: "Site language",

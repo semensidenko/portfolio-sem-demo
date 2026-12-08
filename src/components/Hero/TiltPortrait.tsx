@@ -6,7 +6,7 @@ import { useEffect, useRef } from "react";
 import type { CSSProperties } from "react";
 
 /**
- * Портрет першого екрана. На комп'ютері (від `desk`, 1100px) з мишею фото трохи
+ * Портрет першого екрана. На комп'ютері (від `desk`, 1024px) з мишею фото трохи
  * нахиляється в бік курсору. На сенсорних екранах і з вимкненими анімаціями — без нахилу.
  */
 export function TiltPortrait({
@@ -66,7 +66,7 @@ export function TiltPortrait({
         src={image}
         alt={alt}
         priority
-        sizes="(min-width: 1100px) 17vw, 70vw"
+        sizes="(min-width: 1024px) 17vw, 70vw"
         className="absolute top-1/30 -left-2/9 h-auto w-11/8 max-w-none"
       />
     </figure>

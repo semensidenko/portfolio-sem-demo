@@ -156,7 +156,7 @@ export function WorksWave({ items }: { items: WorkItem[] }) {
                 data-wave="picture"
                 className="absolute inset-0 opacity-0 transition-opacity duration-500 data-active:opacity-100"
               >
-                <Image src={item.image} alt="" fill sizes="(min-width: 1100px) 33vw, 100vw" className="object-cover" />
+                <Image src={item.image} alt="" fill sizes="(min-width: 1024px) 33vw, 100vw" className="object-cover" />
                 {/* Кейс з анімацією: полотно поверх обкладинки; поки кадри вантажаться, видно обкладинку. */}
                 {item.sequence && (
                   <canvas data-wave="sequence" data-index={index} className="absolute inset-0 size-full" />

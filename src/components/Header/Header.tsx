@@ -19,6 +19,8 @@ export interface HeaderProps {
   onLangChange?: (lang: Lang) => void;
   /** Адреси сторінки кожною мовою: вибір у перемикачі переходить на них. */
   langHrefs?: Partial<Record<Lang, string>>;
+  /** Перемикач мови веде на ту саму сторінку іншою мовою (адреса з браузера). Має перевагу над `langHrefs`. */
+  langSamePage?: boolean;
   /** Назва перемикача мови для скрінрідера. */
   langLabel?: string;
   /** Підписи меню й бургера для скрінрідера. */
@@ -38,7 +40,7 @@ export interface HeaderProps {
 
 /**
  * Шапка сайту: логотип, меню, перемикач мови й кнопка «Розповісти про проєкт».
- * Прилипає до верху при прокрутці. Від `desk` (1100px) стоїть на сітці першого екрана:
+ * Прилипає до верху при прокрутці. Від `desk` (1024px) стоїть на сітці першого екрана:
  * меню починається над кейсами, перемикач — біля правого краю, як у старому макеті.
  * На телефоні меню ховається в бургер, а кнопка запиту переїжджає в низ відкритого меню.
  * При завантаженні з'являється знизу (`animate-rise`), якщо анімації не вимкнено.
@@ -50,6 +52,7 @@ export function Header({
   defaultLang = "uk",
   onLangChange,
   langHrefs,
+  langSamePage = false,
   langLabel = "Мова сайту",
   navLabels = defaultNavLabels,
   ctaLabel = "Розповісти про проєкт",
@@ -92,7 +95,7 @@ export function Header({
             revealAfterId={ctaRevealAfterId}
             className="shrink-0"
             langSwitch={
-              <LangSwitch defaultValue={defaultLang} onChange={onLangChange} hrefs={langHrefs} label={langLabel} className="order-1 shrink-0 desk:order-none" />
+              <LangSwitch defaultValue={defaultLang} onChange={onLangChange} hrefs={langHrefs} samePage={langSamePage} label={langLabel} className="order-1 shrink-0 desk:order-none" />
             }
           />
         </div>
