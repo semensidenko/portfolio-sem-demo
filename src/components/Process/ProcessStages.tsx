@@ -12,6 +12,8 @@ const LEVELS = 12;
 /** Найбільша щільність пікселів полотна: номерів і пилу без WebGL / пилу на WebGL. */
 const MAX_DPR = 1.25;
 const MAX_DPR_GL = 2;
+/** Швидкість, з якою показаний етап наздоганяє прокрутку (1/с): ~3 — перетікання за ~1 с. */
+const STAGE_EASE = 3;
 /** Площина фокуса (глибина фігури, де пил найрізкіший): трохи ближче до глядача за центр. */
 const FOCUS = -0.15;
 /** Радіус «вітру» курсора, px. */
@@ -240,8 +242,8 @@ export function ProcessStages({ className }: { className?: string }) {
     const vx = new Float32Array(COUNT);
     const vy = new Float32Array(COUNT);
     // Кожна пилинка переходить у свій момент — фігура перетікає, а не перемикається.
-    // Затримка старту пилинки в переході (частка шляху між кроками): стартують поступово, у перших 25% шляху.
-    const delay = new Float32Array(COUNT).map(() => rnd() * 0.25);
+    // Затримка старту пилинки в переході (частка шляху між кроками): стартують поступово, у перших 35% шляху.
+    const delay = new Float32Array(COUNT).map(() => rnd() * 0.35);
     const grain = new Float32Array(COUNT).map(() => 0.85 + rnd() * 0.3);
     const size = new Float32Array(COUNT);
     const buckets = Array.from({ length: LEVELS }, () => new Uint16Array(COUNT));
@@ -305,6 +307,9 @@ export function ProcessStages({ className }: { className?: string }) {
     };
 
     let time = 0, last = performance.now(), frame = 0, visible = false, rotY = 0, rotX = 0;
+    // Етап, який показуємо: плавно наздоганяє етап прокрутки, тож перетікання з фігури у фігуру видно
+    // навіть за швидкої прокрутки (≈1 с), а не проскакує за кадр.
+    let shown = -1;
 
     const tick = (now: number) => {
       const k = Math.min(now - last, 50) / (1000 / 60); // 1 = один кадр при 60 к/с
@@ -329,7 +334,11 @@ export function ProcessStages({ className }: { className?: string }) {
       rotX += (-0.3 + pointer.tiltY - rotX) * 0.04 * k;
       const cY = Math.cos(rotY), sY = Math.sin(rotY), cX = Math.cos(rotX), sX = Math.sin(rotX);
 
-      const stage = Math.min(SHAPES.length - 1, Math.max(0, parseFloat(track?.dataset.stage ?? "0") || 0));
+      const target = Math.min(SHAPES.length - 1, Math.max(0, parseFloat(track?.dataset.stage ?? "0") || 0));
+      if (shown < 0) shown = target;
+      shown += (target - shown) * (1 - Math.exp(-STAGE_EASE * (k / 60)));
+      if (Math.abs(target - shown) < 0.0005) shown = target;
+      const stage = shown;
       const a = Math.floor(stage), b = Math.min(SHAPES.length - 1, a + 1), f = stage - a;
       for (const s of a === b ? [a] : [a, b]) {
         SHAPES[s].motions.forEach((motion, j) => {
@@ -347,8 +356,9 @@ export function ProcessStages({ className }: { className?: string }) {
       let drawn = 0;
       const wind2 = WIND_RADIUS * WIND_RADIUS;
       for (let i = 0; i < COUNT; i++) {
-        // Кожна пилинка летить 0,45 шляху м'якою кривою (плавний старт і зупинка): фігура збирається поступово, до 0,7 шляху.
-        const m = soft(Math.max(0, Math.min(1, (f - delay[i]) / 0.45)));
+        // Кожна пилинка летить 0,55 шляху м'якою кривою (плавний старт і зупинка): перетікання триває майже
+        // весь шлях між кроками, фігура готова на 0,9 шляху.
+        const m = soft(Math.max(0, Math.min(1, (f - delay[i]) / 0.55)));
         place(a, i, from);
         if (m > 0) place(b, i, to);
         else to.set(from);
