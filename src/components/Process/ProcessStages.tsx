@@ -17,9 +17,9 @@ const FOCUS = -0.15;
 /** Радіус «вітру» курсора, px. */
 const WIND_RADIUS = 140;
 /** Відстань камери (у розмірах фігури): менше — сильніша перспектива. */
-const CAMERA = 2.4;
+const CAMERA = 2.9;
 /** Глибина фігури для перспективи: більше — ближні частини сильніше «виходять» з екрана. */
-const DEPTH = 1.3;
+const DEPTH = 1.1;
 /** Вільних пилинок довкола фігури (лише з WebGL): великі розмиті перед нею й дрібні далеко позаду. */
 const FIELD = 260;
 
@@ -285,8 +285,8 @@ export function ProcessStages({ className }: { className?: string }) {
       pointer.vy += y - pointer.y;
       pointer.x = x;
       pointer.y = y;
-      pointer.tiltX = (x / width - 0.3) * 1.1;
-      pointer.tiltY = (y / height - 0.5) * 0.7;
+      pointer.tiltX = (x / width - 0.3) * 0.8;
+      pointer.tiltY = (y / height - 0.5) * 0.5;
       // Над номером — курсор-рука, як над посиланням.
       section.style.cursor = hitNumber(e) ? "pointer" : "";
     };
@@ -320,7 +320,7 @@ export function ProcessStages({ className }: { className?: string }) {
       const cy = Math.max(top + scale * 1.15, Math.min(height - scale * 1.15, visibleMid));
 
       // Повільне похитування й нахил за курсором — видно, що фігура об'ємна.
-      rotY += (Math.sin(time * 0.35) * 0.65 + pointer.tiltX - rotY) * 0.04 * k;
+      rotY += (Math.sin(time * 0.35) * 0.4 + pointer.tiltX - rotY) * 0.04 * k;
       rotX += (-0.3 + pointer.tiltY - rotX) * 0.04 * k;
       const cY = Math.cos(rotY), sY = Math.sin(rotY), cX = Math.cos(rotX), sX = Math.sin(rotX);
 
