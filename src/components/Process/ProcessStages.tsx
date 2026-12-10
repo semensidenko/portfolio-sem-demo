@@ -393,16 +393,19 @@ export function ProcessStages({ className }: { className?: string }) {
         const depth = Math.max(0.45, Math.min(1, 1.15 - z1 * 0.5));
         const alpha = Math.min(1, (0.06 + 0.62 * diffuse + 0.9 * shine + 0.38 * rim) * front * depth * grain[i]);
         if (dust) {
-          if (alpha < 0.02) continue;
+          // Без різких порогів: пилинка на краю фігури плавно тьмяніє, переходячи на задній бік, а у відблиску
+          // плавно більшає. Інакше, коли фігура повертається, пилинки «блимають» і край ніби тремтить.
+          const frontSoft = 0.14 + 0.86 * smooth(Math.max(0, Math.min(1, (0.35 - uz) / 0.4)));
+          const glint = 1 + 0.3 * smooth(Math.max(0, Math.min(1, (shine - 0.2) / 0.4)));
           // Глибина різкості: що далі від площини фокуса, то більша й м'якша пилинка.
           const blur = Math.max(0, Math.min(1, (Math.abs(z1 - FOCUS) - 0.25) * 0.7));
           const o = drawn++ * STRIDE;
           data[o] = px[i];
           data[o + 1] = py[i];
           // Пилинки у фокусі дрібні й чіткі; розмір трохи різний, як у справжнього пилу.
-          data[o + 2] = (1.7 + persp * 0.9) * (0.8 + grain[i] * 0.35) * (shine > 0.4 ? 1.3 : 1);
+          data[o + 2] = (1.7 + persp * 0.9) * (0.8 + grain[i] * 0.35) * glint;
           // Яскравіше, ніж на 2D-полотні, і з невеликою основою: на чорному тлі видно й тіньовий бік.
-          data[o + 3] = Math.min(1, (0.05 + 0.55 * diffuse + 0.5 * shine + 0.22 * rim) * front * depth * grain[i] * 1.45 + 0.05);
+          data[o + 3] = Math.min(1, (0.05 + 0.55 * diffuse + 0.5 * shine + 0.22 * rim) * frontSoft * depth * grain[i] * 1.45 + 0.05);
           data[o + 4] = blur;
           continue;
         }
