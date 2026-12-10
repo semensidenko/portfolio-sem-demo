@@ -17,7 +17,11 @@ const FOCUS = -0.15;
 /** Радіус «вітру» курсора, px. */
 const WIND_RADIUS = 140;
 /** Відстань камери (у розмірах фігури): менше — сильніша перспектива. */
-const CAMERA = 3.2;
+const CAMERA = 2.4;
+/** Глибина фігури для перспективи: більше — ближні частини сильніше «виходять» з екрана. */
+const DEPTH = 1.3;
+/** Вільних пилинок довкола фігури (лише з WebGL): великі розмиті перед нею й дрібні далеко позаду. */
+const FIELD = 260;
 
 const TAU = Math.PI * 2;
 const rnd = Math.random;
@@ -191,7 +195,16 @@ export function ProcessStages({ className }: { className?: string }) {
     const dustColor = getComputedStyle(canvas).getPropertyValue("--color-line").trim() || color;
     const dust = glRef.current ? createDustGL(glRef.current, dustColor) : null;
     const COUNT = dust ? COUNT_GL : COUNT_2D;
-    const data = new Float32Array(COUNT * STRIDE);
+    const data = new Float32Array((COUNT + FIELD) * STRIDE);
+    // Вільний пил для глибини: x, y, z і фаза дрейфу. 70% — перед фігурою (ближче до глядача), решта — далеко позаду.
+    const field = new Float32Array(FIELD * 4);
+    for (let j = 0; j < FIELD; j++) {
+      const near = rnd() < 0.7;
+      field[j * 4] = (rnd() * 2 - 1) * (near ? 2.4 : 3);
+      field[j * 4 + 1] = (rnd() * 2 - 1) * (near ? 1.6 : 2);
+      field[j * 4 + 2] = near ? -0.7 - rnd() * 0.9 : 1.2 + rnd() * 2;
+      field[j * 4 + 3] = rnd() * TAU;
+    }
     const font = getComputedStyle(canvas).fontFamily;
     const track = section.closest<HTMLElement>("[data-process-track]");
     const heading = section.querySelector("h2");
@@ -272,8 +285,8 @@ export function ProcessStages({ className }: { className?: string }) {
       pointer.vy += y - pointer.y;
       pointer.x = x;
       pointer.y = y;
-      pointer.tiltX = (x / width - 0.3) * 0.8;
-      pointer.tiltY = (y / height - 0.5) * 0.5;
+      pointer.tiltX = (x / width - 0.3) * 1.1;
+      pointer.tiltY = (y / height - 0.5) * 0.7;
       // Над номером — курсор-рука, як над посиланням.
       section.style.cursor = hitNumber(e) ? "pointer" : "";
     };
@@ -307,7 +320,7 @@ export function ProcessStages({ className }: { className?: string }) {
       const cy = Math.max(top + scale * 1.15, Math.min(height - scale * 1.15, visibleMid));
 
       // Повільне похитування й нахил за курсором — видно, що фігура об'ємна.
-      rotY += (Math.sin(time * 0.35) * 0.5 + pointer.tiltX - rotY) * 0.04 * k;
+      rotY += (Math.sin(time * 0.35) * 0.65 + pointer.tiltX - rotY) * 0.04 * k;
       rotX += (-0.3 + pointer.tiltY - rotX) * 0.04 * k;
       const cY = Math.cos(rotY), sY = Math.sin(rotY), cX = Math.cos(rotX), sX = Math.sin(rotX);
 
@@ -350,7 +363,8 @@ export function ProcessStages({ className }: { className?: string }) {
         let n3 = -nx * sY + nz * cY;
         const n2 = ny * cX - n3 * sX;
         n3 = ny * sX + n3 * cX;
-        const persp = CAMERA / (CAMERA + z1);
+        // Сильна перспектива: ближні частини помітно більші, ніби виходять з екрана.
+        const persp = CAMERA / Math.max(CAMERA * 0.35, CAMERA + z1 * DEPTH);
         const X = cx + x1 * scale * persp, Y = cy + y1 * scale * persp;
 
         if (px[i] < -1e3) {
@@ -397,7 +411,33 @@ export function ProcessStages({ className }: { className?: string }) {
       }
 
       ctx.clearRect(0, 0, width, height);
-      if (dust) dust.draw(data, drawn);
+      if (dust) {
+        // Вільний пил: перед фігурою — великі розмиті плями (як світло на фото з малою глибиною різкості),
+        // позаду — дрібний розмитий пил. Повільно дрейфує й повертається разом зі сценою.
+        for (let j = 0; j < FIELD; j++) {
+          const q = j * 4;
+          const x = field[q] + Math.sin(time * 0.12 + field[q + 3]) * 0.12;
+          const y = field[q + 1] + Math.cos(time * 0.09 + field[q + 3] * 1.7) * 0.08;
+          const z = field[q + 2];
+          const x1 = x * cY + z * sY;
+          let z1 = -x * sY + z * cY;
+          const y1 = y * cX - z1 * sX;
+          z1 = y * sX + z1 * cX;
+          const zz = CAMERA + z1 * DEPTH;
+          if (zz < CAMERA * 0.25) continue;
+          const persp = CAMERA / zz;
+          const X = cx + x1 * scale * persp, Y = cy + y1 * scale * persp;
+          if (X < -80 || X > width + 80 || Y < -80 || Y > height + 80) continue;
+          const near = z1 < 0;
+          const o = drawn++ * STRIDE;
+          data[o] = X;
+          data[o + 1] = Y;
+          data[o + 2] = near ? 2.2 * persp : 1.2 * persp + 0.6;
+          data[o + 3] = near ? 0.6 : 0.22;
+          data[o + 4] = near ? 1 : 0.7;
+        }
+        dust.draw(data, drawn);
+      }
       ctx.fillStyle = color;
       for (let level = 1; level < LEVELS; level++) {
         const n = counts[level];
