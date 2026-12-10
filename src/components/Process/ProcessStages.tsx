@@ -12,6 +12,8 @@ const LEVELS = 12;
 /** Найбільша щільність пікселів полотна: номерів і пилу без WebGL / пилу на WebGL. */
 const MAX_DPR = 1.25;
 const MAX_DPR_GL = 2;
+/** Наскільки фігура повертається за курсором (радіани при курсорі на краю): ~0,9 — помітно, але без перекидання. */
+const TURN = 0.9;
 /** Швидкість, з якою показаний етап наздоганяє прокрутку (1/с): ~3 — перетікання за ~1 с. */
 const STAGE_EASE = 3;
 /** Площина фокуса (глибина фігури, де пил найрізкіший): трохи ближче до глядача за центр. */
@@ -284,6 +286,8 @@ export function ProcessStages({ className }: { className?: string }) {
 
     // Курсор: вітер для пилу й легкий нахил фігури.
     const pointer = { x: -1e4, y: -1e4, vx: 0, vy: 0, tiltX: 0, tiltY: 0 };
+    // Де фігура на полотні (оновлюється щокадру): центр і радіус — щоб знати, чи курсор на ній.
+    const figure = { x: 0, y: 0, r: 0 };
     const onMove = (e: PointerEvent) => {
       const r = canvas.getBoundingClientRect();
       const x = e.clientX - r.left, y = e.clientY - r.top;
@@ -291,8 +295,15 @@ export function ProcessStages({ className }: { className?: string }) {
       pointer.vy += y - pointer.y;
       pointer.x = x;
       pointer.y = y;
-      pointer.tiltX = (x / width - 0.3) * 0.8;
-      pointer.tiltY = (y / height - 0.5) * 0.5;
+      // Фігура повертається туди, де курсор. Коли курсор на самій фігурі — поворот не змінюється,
+      // там курсор лише розвіює пил.
+      const fx = x - figure.x, fy = y - figure.y;
+      if (fx * fx + fy * fy > figure.r * figure.r) {
+        const clamp1 = (v: number) => Math.max(-1, Math.min(1, v));
+        // Знак мінус: так передній бік фігури повертається до курсора, а не від нього.
+        pointer.tiltX = -clamp1(fx / (width * 0.45)) * TURN;
+        pointer.tiltY = clamp1(fy / (height * 0.45)) * TURN * 0.6;
+      }
       // Над номером — курсор-рука, як над посиланням.
       section.style.cursor = hitNumber(e) ? "pointer" : "";
     };
@@ -327,10 +338,13 @@ export function ProcessStages({ className }: { className?: string }) {
       const visibleMid = (Math.max(0, -box.top) + Math.min(height, window.innerHeight - box.top)) / 2 + (height - top) * 0.08;
       const cx = column * 0.6;
       const cy = Math.max(top + scale * 1.15, Math.min(height - scale * 1.15, visibleMid));
+      figure.x = cx;
+      figure.y = cy;
+      figure.r = scale * 1.25;
 
       // Повільне похитування й нахил за курсором — видно, що фігура об'ємна.
       // Повільне похитування (видно, що фігура об'ємна) і нахил за курсором.
-      rotY += (0.25 + Math.sin(time * 0.3) * 0.3 + pointer.tiltX - rotY) * 0.04 * k;
+      rotY += (0.25 + Math.sin(time * 0.3) * 0.15 + pointer.tiltX - rotY) * 0.04 * k;
       rotX += (-0.3 + pointer.tiltY - rotX) * 0.04 * k;
       const cY = Math.cos(rotY), sY = Math.sin(rotY), cX = Math.cos(rotX), sX = Math.sin(rotX);
 
