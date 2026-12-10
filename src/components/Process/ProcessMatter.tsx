@@ -60,7 +60,7 @@ interface Trail {
  * прокруткою розплутується: нитки лягають рівними дугами між сусідніми вузлами, вусики втягуються,
  * пил осідає на кулю. Клубок м'яко доганяє точку прокрутки, як рідина, на швидкості витягується, а
  * позаду лишає слід, що поволі гасне.
- * Пройдена частина лінії біліє, крок біля клубка яскравий (`data-on`), пройдені — `data-done`.
+ * Пройдена частина лінії біліє, крок біля клубка яскравий (`data-on`), пройдені (`data-done`) і наступні однаково приглушені, щоб виділявся лише поточний.
  * З вимкненими анімаціями клубка немає, усі кроки однаково яскраві.
  */
 export function ProcessMatter({ steps }: { steps: string[] }) {
@@ -363,7 +363,7 @@ export function ProcessMatter({ steps }: { steps: string[] }) {
         {steps.map((step, i) => (
           <li
             key={step}
-            className="group relative grid grid-cols-6 gap-4 py-6 pl-4 opacity-25 transition-opacity duration-500 motion-reduce:opacity-100 motion-reduce:transition-none data-done:opacity-60 data-on:opacity-100 desk:flex-1 desk:content-center desk:py-2"
+            className="group relative grid grid-cols-6 gap-4 py-6 pl-4 opacity-20 transition-opacity duration-500 motion-reduce:opacity-100 motion-reduce:transition-none data-on:opacity-100 desk:flex-1 desk:content-center desk:py-2"
           >
             {/* Точка кроку на лінії (-left-6: від краю пункту назад до лінії, 32 − 8px; `pl-4` пункту
                 відсуває сам текст ще на 16px, щоб він не прилипав до лінії): згусток «запалює»
