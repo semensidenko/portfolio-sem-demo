@@ -1,6 +1,6 @@
 /**
- * Малювання пилу на відеокарті (WebGL): кожна пилинка — м'який круглий диск. Пилинки складаються
- * додаванням світла, тож де пил густий, він легко сяє. Дальні й ближні пилинки (поза «фокусом»)
+ * Малювання пилу на відеокарті (WebGL): кожна пилинка — м'який круглий диск. Пилинки змішуються
+ * «екранно», як світло на фото: де пил густий, він сяє, але плавно, без білих перепалених плям. Дальні й ближні пилинки (поза «фокусом»)
  * більші й розмиті, а їхня яскравість розтікається по площі — як у знімку з малою глибиною різкості.
  * Дані пилинок рахує процесор: позиція на полотні (px), розмір (px), яскравість і розмиття (0…1).
  */
@@ -38,8 +38,9 @@ void main() {
   float r2 = dot(d, d) * 4.0;
   if (r2 > 1.0) discard;
   // Різка пилинка — тугий диск, розмита — м'яка пляма.
-  float a = exp(-r2 * mix(5.0, 2.2, vBlur));
-  gl_FragColor = vec4(uColor, a * vAlpha);
+  float a = clamp(exp(-r2 * mix(5.0, 2.2, vBlur)) * vAlpha, 0.0, 1.0);
+  // Колір помножений на прозорість (premultiplied) — для «екранного» змішування нижче.
+  gl_FragColor = vec4(uColor * a, a);
 }
 `;
 
@@ -53,7 +54,7 @@ export interface DustGL {
 
 /** Створює малювання пилу на полотні або повертає null, якщо WebGL недоступний. */
 export function createDustGL(canvas: HTMLCanvasElement, color: string): DustGL | null {
-  const gl = canvas.getContext("webgl", { alpha: true, antialias: false, premultipliedAlpha: false });
+  const gl = canvas.getContext("webgl", { alpha: true, antialias: false, premultipliedAlpha: true });
   if (!gl) return null;
 
   const compile = (type: number, source: string) => {
@@ -96,9 +97,10 @@ export function createDustGL(canvas: HTMLCanvasElement, color: string): DustGL |
   const rgb = [0, 2, 4].map((i) => parseInt(full.slice(i, i + 2), 16) / 255);
   gl.uniform3f(uColor, rgb[0] || 1, rgb[1] || 1, rgb[2] || 1);
 
-  // Світло додається: густий пил сяє. Прозорість полотна теж накопичується, щоб воно лягало на чорне тло.
+  // «Екранне» змішування (screen): світло накопичується, але наближається до кольору пилу плавно,
+  // не перепалюючись. Прозорість полотна теж накопичується, щоб воно лягало на чорне тло.
   gl.enable(gl.BLEND);
-  gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE, gl.ONE, gl.ONE);
+  gl.blendFuncSeparate(gl.ONE, gl.ONE_MINUS_SRC_COLOR, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   gl.clearColor(0, 0, 0, 0);
 
   let capacity = 0;

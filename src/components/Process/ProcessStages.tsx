@@ -187,7 +187,9 @@ export function ProcessStages({ className }: { className?: string }) {
 
     const color = getComputedStyle(canvas).getPropertyValue("--color-canvas").trim();
     // Пил — на відеокарті (м'які круглі пилинки, глибина різкості, сяйво); без WebGL — на цьому полотні.
-    const dust = glRef.current ? createDustGL(glRef.current, color) : null;
+    // Колір пилу — світло-сірий `line`, не чисто білий: м'якше на чорному тлі.
+    const dustColor = getComputedStyle(canvas).getPropertyValue("--color-line").trim() || color;
+    const dust = glRef.current ? createDustGL(glRef.current, dustColor) : null;
     const COUNT = dust ? COUNT_GL : COUNT_2D;
     const data = new Float32Array(COUNT * STRIDE);
     const font = getComputedStyle(canvas).fontFamily;
@@ -382,9 +384,10 @@ export function ProcessStages({ className }: { className?: string }) {
           const o = drawn++ * STRIDE;
           data[o] = px[i];
           data[o + 1] = py[i];
-          data[o + 2] = (2.2 + persp * 1.2) * (shine > 0.4 ? 1.4 : 1);
+          // Пилинки у фокусі дрібні й чіткі; розмір трохи різний, як у справжнього пилу.
+          data[o + 2] = (1.7 + persp * 0.9) * (0.8 + grain[i] * 0.35) * (shine > 0.4 ? 1.3 : 1);
           // Яскравіше, ніж на 2D-полотні, і з невеликою основою: на чорному тлі видно й тіньовий бік.
-          data[o + 3] = Math.min(1, alpha * 1.5 + 0.06);
+          data[o + 3] = Math.min(1, (0.05 + 0.55 * diffuse + 0.5 * shine + 0.22 * rim) * front * depth * grain[i] * 1.45 + 0.05);
           data[o + 4] = blur;
           continue;
         }
