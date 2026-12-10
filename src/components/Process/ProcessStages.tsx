@@ -382,8 +382,9 @@ export function ProcessStages({ className }: { className?: string }) {
           const o = drawn++ * STRIDE;
           data[o] = px[i];
           data[o + 1] = py[i];
-          data[o + 2] = (1.8 + persp * 1.1) * (shine > 0.4 ? 1.4 : 1);
-          data[o + 3] = Math.min(1, alpha * 0.95);
+          data[o + 2] = (2.2 + persp * 1.2) * (shine > 0.4 ? 1.4 : 1);
+          // Яскравіше, ніж на 2D-полотні, і з невеликою основою: на чорному тлі видно й тіньовий бік.
+          data[o + 3] = Math.min(1, alpha * 1.5 + 0.06);
           data[o + 4] = blur;
           continue;
         }

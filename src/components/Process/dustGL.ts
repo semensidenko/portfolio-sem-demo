@@ -22,8 +22,8 @@ void main() {
   gl_Position = vec4(clip.x, -clip.y, 0.0, 1.0);
   float grow = 1.0 + aBlur * 4.0;
   gl_PointSize = aSize * grow * uDpr;
-  // Розмита пилинка більша, тож її світло ділиться на площу: загальна яскравість та сама.
-  vAlpha = aAlpha / (grow * grow) * (1.0 + aBlur * 1.5);
+  // Розмита пилинка більша, тож її світло трохи розтікається по площі (але не зовсім, щоб не гаснути).
+  vAlpha = aAlpha / grow;
   vBlur = aBlur;
 }
 `;
