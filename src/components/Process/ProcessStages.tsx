@@ -233,7 +233,7 @@ export function ProcessStages({ className }: { className?: string }) {
     // Поточні рухи частин: cos і sin кута, зсув x, y, z.
     const motionNow = SHAPES.map((shape) => shape.motions.map(() => new Float32Array(5)));
 
-    const px = new Float32Array(COUNT).fill(-1e4);
+    const px = new Float32Array(COUNT);
     const py = new Float32Array(COUNT);
     const vx = new Float32Array(COUNT);
     const vy = new Float32Array(COUNT);
@@ -370,21 +370,19 @@ export function ProcessStages({ className }: { className?: string }) {
         const persp = CAMERA / Math.max(CAMERA * 0.35, CAMERA + z1 * DEPTH);
         const X = cx + x1 * scale * persp, Y = cy + y1 * scale * persp;
 
-        if (px[i] < -1e3) {
-          px[i] = X;
-          py[i] = Y;
-        }
-        let ax = (X - px[i]) * 0.13, ay = (Y - py[i]) * 0.13;
-        const mx = px[i] - pointer.x, my = py[i] - pointer.y, m2 = mx * mx + my * my;
+        // Пил тримає форму жорстко, як тверде тіло (без «желе»): позиція — точка фігури плюс зсув від
+        // вітру курсора (vx, vy). Зсув плавно згасає без коливань: розвіяний пил просто повертається.
+        const mx = X + vx[i] - pointer.x, my = Y + vy[i] - pointer.y, m2 = mx * mx + my * my;
         if (m2 < wind2) {
           const md = Math.sqrt(m2) || 1, q = (1 - md / WIND_RADIUS) ** 2;
-          ax += (pointer.vx * 0.5 + (mx / md) * 7) * q;
-          ay += (pointer.vy * 0.5 + (my / md) * 7) * q;
+          vx[i] += (pointer.vx * 0.35 + (mx / md) * 4) * q * k;
+          vy[i] += (pointer.vy * 0.35 + (my / md) * 4) * q * k;
         }
-        vx[i] = (vx[i] + ax * k) * 0.82;
-        vy[i] = (vy[i] + ay * k) * 0.82;
-        px[i] += vx[i] * k;
-        py[i] += vy[i] * k;
+        const settle = Math.pow(0.9, k);
+        vx[i] *= settle;
+        vy[i] *= settle;
+        px[i] = X + vx[i];
+        py[i] = Y + vy[i];
 
         // Світло: розсіяне, блиск, світлий контур по краю; задній бік ледь видно, дальнє тьмяніше.
         const nl = Math.hypot(n1, n2, n3) || 1, ux = n1 / nl, uy = n2 / nl, uz = n3 / nl;
