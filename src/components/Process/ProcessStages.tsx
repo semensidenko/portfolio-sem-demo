@@ -208,7 +208,8 @@ export function ProcessStages({ className }: { className?: string }) {
     const vx = new Float32Array(COUNT);
     const vy = new Float32Array(COUNT);
     // Кожна пилинка переходить у свій момент — фігура перетікає, а не перемикається.
-    const delay = new Float32Array(COUNT).map(() => rnd() * 0.35);
+    // Затримка старту пилинки в переході (частка шляху між кроками): усі стартують у перших 12% шляху.
+    const delay = new Float32Array(COUNT).map(() => rnd() * 0.12);
     const grain = new Float32Array(COUNT).map(() => 0.85 + rnd() * 0.3);
     const size = new Float32Array(COUNT);
     const buckets = Array.from({ length: LEVELS }, () => new Uint16Array(COUNT));
@@ -311,7 +312,8 @@ export function ProcessStages({ className }: { className?: string }) {
       counts.fill(0);
       const wind2 = WIND_RADIUS * WIND_RADIUS;
       for (let i = 0; i < COUNT; i++) {
-        const m = smooth(Math.max(0, Math.min(1, (f - delay[i]) / 0.65)));
+        // Кожна пилинка долітає за 0,28 шляху: нова фігура зібрана вже на 0,4 шляху між кроками.
+        const m = smooth(Math.max(0, Math.min(1, (f - delay[i]) / 0.28)));
         place(a, i, from);
         if (m > 0) place(b, i, to);
         else to.set(from);
@@ -338,7 +340,7 @@ export function ProcessStages({ className }: { className?: string }) {
           px[i] = X;
           py[i] = Y;
         }
-        let ax = (X - px[i]) * 0.08, ay = (Y - py[i]) * 0.08;
+        let ax = (X - px[i]) * 0.13, ay = (Y - py[i]) * 0.13;
         const mx = px[i] - pointer.x, my = py[i] - pointer.y, m2 = mx * mx + my * my;
         if (m2 < wind2) {
           const md = Math.sqrt(m2) || 1, q = (1 - md / WIND_RADIUS) ** 2;
