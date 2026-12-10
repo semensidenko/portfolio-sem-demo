@@ -1,14 +1,19 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { createDustGL, STRIDE } from "./dustGL";
 import { scrollToStep } from "./scrollToStep";
 
-/** Пилинок у фігурі. */
-const COUNT = 8000;
+/** Пилинок у фігурі (з WebGL; без нього — менше, бо малює процесор). */
+const COUNT_GL = 11000;
+const COUNT_2D = 8000;
 /** Рівнів яскравості: пилинки малюються пачками, по одній заливці на рівень. */
 const LEVELS = 12;
-/** Найбільша щільність пікселів полотна. */
+/** Найбільша щільність пікселів полотна: номерів і пилу без WebGL / пилу на WebGL. */
 const MAX_DPR = 1.25;
+const MAX_DPR_GL = 2;
+/** Площина фокуса (глибина фігури, де пил найрізкіший): трохи ближче до глядача за центр. */
+const FOCUS = -0.15;
 /** Радіус «вітру» курсора, px. */
 const WIND_RADIUS = 140;
 /** Відстань камери (у розмірах фігури): менше — сильніша перспектива. */
@@ -164,10 +169,14 @@ const smooth = (t: number) => t * t * (3 - 2 * t);
  * (батькові потрібні `relative` і `isolate`). Анімується, лише поки блок на екрані; з вимкненими
  * анімаціями прихований.
  *
- * Стан пилинок — у typed-масивах: за кадр нічого не створюється, тож збирач сміття не дає ривків.
+ * Пил малює відеокарта (dustGL.ts): м'які круглі пилинки, що сяють там, де пил густий, і глибина
+ * різкості — дальні й ближні пилинки більші й розмиті. Без WebGL пил малюється на тому самому полотні,
+ * що й номери, квадратиками. Стан пилинок — у typed-масивах: за кадр нічого не створюється, тож
+ * збирач сміття не дає ривків.
  */
 export function ProcessStages({ className }: { className?: string }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const glRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -177,6 +186,10 @@ export function ProcessStages({ className }: { className?: string }) {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     const color = getComputedStyle(canvas).getPropertyValue("--color-canvas").trim();
+    // Пил — на відеокарті (м'які круглі пилинки, глибина різкості, сяйво); без WebGL — на цьому полотні.
+    const dust = glRef.current ? createDustGL(glRef.current, color) : null;
+    const COUNT = dust ? COUNT_GL : COUNT_2D;
+    const data = new Float32Array(COUNT * STRIDE);
     const font = getComputedStyle(canvas).fontFamily;
     const track = section.closest<HTMLElement>("[data-process-track]");
     const heading = section.querySelector("h2");
@@ -237,6 +250,7 @@ export function ProcessStages({ className }: { className?: string }) {
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      dust?.resize(width, height, Math.min(window.devicePixelRatio || 1, MAX_DPR_GL));
     };
 
     // Номери на полотні — для кліку: де кожен стоїть зараз.
@@ -310,6 +324,7 @@ export function ProcessStages({ className }: { className?: string }) {
       }
 
       counts.fill(0);
+      let drawn = 0;
       const wind2 = WIND_RADIUS * WIND_RADIUS;
       for (let i = 0; i < COUNT; i++) {
         // Кожна пилинка долітає за 0,28 шляху: нова фігура зібрана вже на 0,4 шляху між кроками.
@@ -360,12 +375,25 @@ export function ProcessStages({ className }: { className?: string }) {
         const front = uz < 0.15 ? 1 : 0.14;
         const depth = Math.max(0.45, Math.min(1, 1.15 - z1 * 0.5));
         const alpha = Math.min(1, (0.06 + 0.62 * diffuse + 0.9 * shine + 0.38 * rim) * front * depth * grain[i]);
+        if (dust) {
+          if (alpha < 0.02) continue;
+          // Глибина різкості: що далі від площини фокуса, то більша й м'якша пилинка.
+          const blur = Math.max(0, Math.min(1, (Math.abs(z1 - FOCUS) - 0.25) * 0.7));
+          const o = drawn++ * STRIDE;
+          data[o] = px[i];
+          data[o + 1] = py[i];
+          data[o + 2] = (1.8 + persp * 1.1) * (shine > 0.4 ? 1.4 : 1);
+          data[o + 3] = Math.min(1, alpha * 0.95);
+          data[o + 4] = blur;
+          continue;
+        }
         const level = Math.min(LEVELS - 1, Math.floor(alpha * LEVELS));
         size[i] = (0.9 + persp * 0.55) * (shine > 0.4 ? 1.35 : 1);
         if (level > 0) buckets[level][counts[level]++] = i;
       }
 
       ctx.clearRect(0, 0, width, height);
+      if (dust) dust.draw(data, drawn);
       ctx.fillStyle = color;
       for (let level = 1; level < LEVELS; level++) {
         const n = counts[level];
@@ -428,14 +456,16 @@ export function ProcessStages({ className }: { className?: string }) {
       section.removeEventListener("pointerleave", onLeave);
       section.removeEventListener("click", onClick);
       section.style.cursor = "";
+      dust?.dispose();
     };
   }, []);
 
+  const layer = ["pointer-events-none absolute inset-0 -z-10 size-full", className].filter(Boolean).join(" ");
   return (
-    <canvas
-      ref={canvasRef}
-      aria-hidden="true"
-      className={["pointer-events-none absolute inset-0 -z-10 size-full", className].filter(Boolean).join(" ")}
-    />
+    <>
+      {/* Пил (WebGL) — під номерами. */}
+      <canvas ref={glRef} aria-hidden="true" className={layer} />
+      <canvas ref={canvasRef} aria-hidden="true" className={layer} />
+    </>
   );
 }
