@@ -163,6 +163,8 @@ const norm = (v: number[]) => {
 const LIGHT = norm([-0.55, -0.75, -0.7]);
 const SHINE = norm([LIGHT[0], LIGHT[1], LIGHT[2] - 1]);
 const smooth = (t: number) => t * t * (3 - 2 * t);
+/** М'якша крива (smootherstep): ще плавніший старт і зупинка — для перельоту пилу між фігурами. */
+const soft = (t: number) => t * t * t * (t * (t * 6 - 15) + 10);
 
 /**
  * Декоративний шар блоку «Процес» (`aria-hidden`, лише від `desk`): ліворуч під заголовком —
@@ -238,8 +240,8 @@ export function ProcessStages({ className }: { className?: string }) {
     const vx = new Float32Array(COUNT);
     const vy = new Float32Array(COUNT);
     // Кожна пилинка переходить у свій момент — фігура перетікає, а не перемикається.
-    // Затримка старту пилинки в переході (частка шляху між кроками): усі стартують у перших 12% шляху.
-    const delay = new Float32Array(COUNT).map(() => rnd() * 0.12);
+    // Затримка старту пилинки в переході (частка шляху між кроками): стартують поступово, у перших 25% шляху.
+    const delay = new Float32Array(COUNT).map(() => rnd() * 0.25);
     const grain = new Float32Array(COUNT).map(() => 0.85 + rnd() * 0.3);
     const size = new Float32Array(COUNT);
     const buckets = Array.from({ length: LEVELS }, () => new Uint16Array(COUNT));
@@ -345,8 +347,8 @@ export function ProcessStages({ className }: { className?: string }) {
       let drawn = 0;
       const wind2 = WIND_RADIUS * WIND_RADIUS;
       for (let i = 0; i < COUNT; i++) {
-        // Кожна пилинка долітає за 0,28 шляху: нова фігура зібрана вже на 0,4 шляху між кроками.
-        const m = smooth(Math.max(0, Math.min(1, (f - delay[i]) / 0.28)));
+        // Кожна пилинка летить 0,45 шляху м'якою кривою (плавний старт і зупинка): фігура збирається поступово, до 0,7 шляху.
+        const m = soft(Math.max(0, Math.min(1, (f - delay[i]) / 0.45)));
         place(a, i, from);
         if (m > 0) place(b, i, to);
         else to.set(from);
