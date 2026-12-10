@@ -93,8 +93,8 @@ const torus = (cx: number, cy: number, cz: number, R: number, r: number, plane: 
 ];
 
 const still: Motion = () => [0, 0, 0, 0];
-/** Підстрибування частин вимкнено (BOB = 0): фігури стоять спокійно, лише обертаються. */
-const BOB = 0;
+/** Сила погойдування частин фігур (1 — як задумано в SHAPES): трохи м'якше, щоб рух був спокійним. */
+const BOB = 0.7;
 const bob = (amp: number, speed: number, phase: number): Motion => (t) => [0, 0, Math.sin(t * speed + phase) * amp * BOB, 0];
 const orbit = (speed: number, phase: number): Motion => (t) => [t * speed + phase, 0, Math.sin(t * speed * 2 + phase) * 0.03, 0];
 const spin = (speed: number): Motion => (t) => [t * speed, 0, 0, 0];
@@ -322,8 +322,8 @@ export function ProcessStages({ className }: { className?: string }) {
       const cy = Math.max(top + scale * 1.15, Math.min(height - scale * 1.15, visibleMid));
 
       // Повільне похитування й нахил за курсором — видно, що фігура об'ємна.
-      // Без похитування: сталий легкий поворот (видно об'єм) і нахил за курсором.
-      rotY += (0.3 + pointer.tiltX - rotY) * 0.04 * k;
+      // Повільне похитування (видно, що фігура об'ємна) і нахил за курсором.
+      rotY += (0.25 + Math.sin(time * 0.3) * 0.3 + pointer.tiltX - rotY) * 0.04 * k;
       rotX += (-0.3 + pointer.tiltY - rotX) * 0.04 * k;
       const cY = Math.cos(rotY), sY = Math.sin(rotY), cX = Math.cos(rotX), sX = Math.sin(rotX);
 
