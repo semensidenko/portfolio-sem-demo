@@ -3,20 +3,23 @@
  * еліптичні крила «чайкою», ліхтар кабіни, гвинт із трьох лопатей, шасі в обтічниках, розтяжки, хвіст.
  * Осі: x — уперед (ніс), y — униз, z — убік. Довжина близько 2, розмах близько 2,2.
  *
- * Кожна поверхня — сітка чотирикутників. Лінії сітки малює шейдер (aircraftGL.ts) за координатами
- * `uv`: цілі значення — ребра чотирикутників.
+ * На сайті літак складений із пилу: `sample` дає точки поверхні, а самі трикутники невидимі й лише
+ * закривають пил позаду (aircraftGL.ts).
  */
 
 export type Vec3 = [number, number, number];
 
-/** Чисел на вершину: позиція (3), нормаль (3), uv сітки (2), темність (1), гвинт (1). */
-export const VERTEX_STRIDE = 10;
+/** Чисел на вершину: позиція (3), нормаль (3), темність (1), гвинт (1). */
+export const VERTEX_STRIDE = 8;
+
+/** Частина літака, з якої беремо пил: обшивка, дрібні темні деталі (шви, розтяжки, колеса), гвинт. */
+export type AircraftPart = "body" | "detail" | "prop";
 
 export interface AircraftModel {
   vertices: Float32Array;
   indices: Uint16Array;
-  /** Випадкова точка поверхні (позиція й нормаль у `out` з місця `o`) — звідси пил збирається в літак. */
-  sample(out: Float32Array, o: number): void;
+  /** Випадкова точка поверхні: VERTEX_STRIDE чисел, як у вершини, у `out` з місця `o`. */
+  sample(out: Float32Array, o: number, part: AircraftPart): void;
 }
 
 /** Хвіст і кінчики крил: звідси сходить слід. */
@@ -38,12 +41,10 @@ const curve = (points: number[], u: number) => {
 };
 
 interface Surface {
-  /** Наскільки поверхня темна: 0 — папір із сіткою, 1 — суцільне чорнило (колеса, розтяжки, шви). */
+  /** Наскільки пил поверхні темніший: 0 — обшивка, 1 — колеса, розтяжки, шви. */
   dark?: number;
   /** Обертається разом із гвинтом. */
   prop?: boolean;
-  /** Лінія сітки через кожні стільки відрізків (уздовж, упоперек): форма гладка, а сітка рідша. */
-  every?: [number, number];
 }
 
 /** Висота крила («чайка»): від кореня трохи вниз, далі плавно вгору до кінчика. */
@@ -80,11 +81,11 @@ const bodyPoint = (u: number, a: number, grow = 0): Vec3 => {
 export function buildAircraft(): AircraftModel {
   const vertices: number[] = [];
   const indices: number[] = [];
-  /** Трикутники, з яких беремо точки для пилу (без гвинта й дрібних темних деталей). */
-  const dusty: number[] = [];
+  /** Трикутники кожної частини — з них беремо точки для пилу. */
+  const dusty: Record<AircraftPart, number[]> = { body: [], detail: [], prop: [] };
 
   /** Поверхня f(u, v) сіткою nu × nv. */
-  const surface = (nu: number, nv: number, f: (u: number, v: number) => Vec3, { dark = 0, prop = false, every = [2, 2] }: Surface = {}) => {
+  const surface = (nu: number, nv: number, f: (u: number, v: number) => Vec3, { dark = 0, prop = false }: Surface = {}) => {
     const base = vertices.length / VERTEX_STRIDE;
     const e = 1e-3;
     for (let i = 0; i <= nu; i++) {
@@ -97,13 +98,23 @@ export function buildAircraft(): AircraftModel {
         const s: Vec3 = [a[0] - b[0], a[1] - b[1], a[2] - b[2]], t: Vec3 = [c[0] - d[0], c[1] - d[1], c[2] - d[2]];
         const n: Vec3 = [s[1] * t[2] - s[2] * t[1], s[2] * t[0] - s[0] * t[2], s[0] * t[1] - s[1] * t[0]];
         const m = Math.hypot(...n) || 1;
-        vertices.push(p[0], p[1], p[2], n[0] / m, n[1] / m, n[2] / m, i / every[0], j / every[1], dark, prop ? 1 : 0);
+        vertices.push(p[0], p[1], p[2], n[0] / m, n[1] / m, n[2] / m, dark, prop ? 1 : 0);
       }
+    }
+    // Нормалі — назовні: порівнюємо з напрямом від середини кожного поперечного кільця.
+    let outward = 0;
+    for (let i = 0; i <= nu; i++) {
+      const ring = Array.from({ length: nv }, (_, j) => (base + i * (nv + 1) + j) * VERTEX_STRIDE);
+      const middle = [0, 1, 2].map((k) => ring.reduce((sum, o) => sum + vertices[o + k], 0) / nv);
+      for (const o of ring) for (let k = 0; k < 3; k++) outward += (vertices[o + k] - middle[k]) * vertices[o + 3 + k];
+    }
+    if (outward < 0) {
+      for (let o = base * VERTEX_STRIDE; o < vertices.length; o += VERTEX_STRIDE) for (let k = 3; k < 6; k++) vertices[o + k] *= -1;
     }
     for (let i = 0; i < nu; i++) {
       for (let j = 0; j < nv; j++) {
         const k = base + i * (nv + 1) + j, q = k + nv + 1;
-        if (!prop && dark === 0) dusty.push(indices.length, indices.length + 3);
+        dusty[prop ? "prop" : dark > 0.5 ? "detail" : "body"].push(indices.length, indices.length + 3);
         indices.push(k, q, k + 1, k + 1, q, q + 1);
       }
     }
@@ -139,7 +150,7 @@ export function buildAircraft(): AircraftModel {
     }, { dark: 0.92 });
 
   // Корпус, капот і кок.
-  surface(60, 40, (u, v) => bodyPoint(u, v * TAU), { every: [1.5, 2] });
+  surface(60, 40, (u, v) => bodyPoint(u, v * TAU));
   surface(10, 24, (u, v) => {
     const r = 0.078 * Math.sqrt(Math.max(0, 1 - Math.pow(u, 1.7)));
     return [0.795 + 0.2 * u, Math.sin(v * TAU) * r, Math.cos(v * TAU) * r];
@@ -167,8 +178,8 @@ export function buildAircraft(): AircraftModel {
   }
 
   for (const side of [-1, 1]) {
-    // Крило: частіше сітка до кінчика.
-    surface(36, 36, (u, v) => wingPoint(side, 1 - Math.pow(1 - clamp(u), 1.5), v * TAU), { every: [1.5, 2] });
+    // Крило: дрібніші відрізки до кінчика.
+    surface(36, 36, (u, v) => wingPoint(side, 1 - Math.pow(1 - clamp(u), 1.5), v * TAU));
     surface(16, 20, (u, v) => tailPoint(side, 1 - Math.pow(1 - clamp(u), 1.5), v * TAU));
     // Шви елеронів і рулів висоти — зверху (кут до π) і знизу.
     for (const a of [0.66 * Math.PI, 1.34 * Math.PI]) {
@@ -209,21 +220,26 @@ export function buildAircraft(): AircraftModel {
   wheel(-0.87, 0.085, 0, 0.018, 0.011);
 
   const V = new Float32Array(vertices), I = new Uint16Array(indices);
-  // Накопичені площі трикутників: більша грань — більше пилу.
-  const sums = new Float32Array(dusty.length);
-  let total = 0;
-  dusty.forEach((t, i) => {
-    const [a, b, c] = [I[t], I[t + 1], I[t + 2]].map((k) => k * VERTEX_STRIDE);
-    const ux = V[b] - V[a], uy = V[b + 1] - V[a + 1], uz = V[b + 2] - V[a + 2];
-    const wx = V[c] - V[a], wy = V[c + 1] - V[a + 1], wz = V[c + 2] - V[a + 2];
-    total += Math.hypot(uy * wz - uz * wy, uz * wx - ux * wz, ux * wy - uy * wx) / 2;
-    sums[i] = total;
-  });
+  // Накопичені площі трикутників кожної частини: більша грань — більше пилу.
+  const areas = (triangles: number[]) => {
+    const sums = new Float32Array(triangles.length);
+    let total = 0;
+    triangles.forEach((t, i) => {
+      const [a, b, c] = [I[t], I[t + 1], I[t + 2]].map((k) => k * VERTEX_STRIDE);
+      const ux = V[b] - V[a], uy = V[b + 1] - V[a + 1], uz = V[b + 2] - V[a + 2];
+      const wx = V[c] - V[a], wy = V[c + 1] - V[a + 1], wz = V[c + 2] - V[a + 2];
+      total += Math.hypot(uy * wz - uz * wy, uz * wx - ux * wz, ux * wy - uy * wx) / 2;
+      sums[i] = total;
+    });
+    return { triangles, sums, total };
+  };
+  const parts = { body: areas(dusty.body), detail: areas(dusty.detail), prop: areas(dusty.prop) };
 
   return {
     vertices: V,
     indices: I,
-    sample(out, o) {
+    sample(out, o, part) {
+      const { triangles, sums, total } = parts[part];
       const want = Math.random() * total;
       let lo = 0, hi = sums.length - 1;
       while (lo < hi) {
@@ -231,14 +247,14 @@ export function buildAircraft(): AircraftModel {
         if (sums[mid] < want) lo = mid + 1;
         else hi = mid;
       }
-      const t = dusty[lo];
+      const t = triangles[lo];
       let u = Math.random(), v = Math.random();
       if (u + v > 1) {
         u = 1 - u;
         v = 1 - v;
       }
       const a = I[t] * VERTEX_STRIDE, b = I[t + 1] * VERTEX_STRIDE, c = I[t + 2] * VERTEX_STRIDE;
-      for (let k = 0; k < 6; k++) out[o + k] = V[a + k] + (V[b + k] - V[a + k]) * u + (V[c + k] - V[a + k]) * v;
+      for (let k = 0; k < VERTEX_STRIDE; k++) out[o + k] = V[a + k] + (V[b + k] - V[a + k]) * u + (V[c + k] - V[a + k]) * v;
     },
   };
 }

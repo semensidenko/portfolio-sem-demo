@@ -3,12 +3,20 @@ import { VERTEX_STRIDE } from "./aircraftModel";
 import type { AircraftModel, Vec3 } from "./aircraftModel";
 
 /**
- * Малює літак тонкою сіткою, як креслення 3D-моделі: поверхні залиті кольором тла, тож невидимі лінії
- * сховані, а ребра сітки — згладжені лінії чорнилом однакової товщини на будь-якій відстані. Де сітка надто
- * густа (далеко чи під гострим кутом), лінії плавно зливаються в рівний тон, без мерехтіння.
+ * Малює літак із пилу, як фігури «Процесу»: десятки тисяч м'яких пилинок на поверхні моделі, тінь і
+ * світло — густиною й темрявою пилу, краї чіткіші, далекі частини розмиті. Місце кожної пилинки рахує
+ * відеокарта. Сама модель невидима: вона лише закриває пил позаду себе (буфер глибини), тож літак не
+ * просвічує.
  */
 
-/** Усе, що потрібно на кадр. Поворот сцени й перспектива — ті самі, що для пилу в ContactFigure. */
+/** Пилинок на корпусі, на дрібних деталях (шви, розтяжки, колеса) і на гвинті. */
+const BODY = 30000;
+const DETAIL = 9000;
+const PROP = 3500;
+/** Чисел на пилинку: позиція (3), нормаль (3), темність, гвинт, випадкові: старт x, y, затримка, зерно. */
+const DUST_STRIDE = 12;
+
+/** Усе, що потрібно на кадр. Поворот сцени й перспектива — ті самі, що для решти пилу в ContactFigure. */
 export interface AircraftFrame {
   /** Місце літака й осі (уперед, униз, убік), розмір. */
   pos: Vec3;
@@ -18,185 +26,243 @@ export interface AircraftFrame {
   size: number;
   /** Поворот сцени: cos і sin навколо Y, cos і sin навколо X. */
   camera: [number, number, number, number];
-  /** Відстань камери, центр сцени й масштаб, px. */
+  /** Відстань камери, площина фокуса, центр сцени й масштаб, px. */
   distance: number;
+  focus: number;
   origin: [number, number];
   scale: number;
   /** Кут гвинта, радіани. */
   spin: number;
-  /** Наскільки сітка проступила (0–1): від носа до хвоста, клітинка за клітинкою. */
-  reveal: number;
+  /** Збирання: 0 — пил розкиданий по блоку, 1 — літак зібраний. */
+  gather: number;
+  /** Вітер курсора: місце, сила (px) і рух курсора. */
+  wind: [number, number, number];
+  gust: [number, number];
 }
 
-const VERTEX = `
-attribute vec3 aPos;
-attribute vec3 aNormal;
-attribute vec2 aGrid;
-attribute float aDark;
-attribute float aProp;
+/** Спільне для моделі й пилинок: місце точки літака в сцені. */
+const PLACE = `
 uniform vec3 uPos, uForward, uDown, uRight;
 uniform vec4 uCamera;
 uniform vec2 uRes, uOrigin;
 uniform float uSize, uScale, uDistance, uSpin;
-varying vec3 vNormal;
-varying vec2 vGrid;
-varying float vDark;
-varying float vAlong;
-varying float vDepth;
 vec3 turn(vec3 p) {
   float x = p.x * uCamera.x + p.z * uCamera.y;
   float z = -p.x * uCamera.y + p.z * uCamera.x;
   return vec3(x, p.y * uCamera.z - z * uCamera.w, p.y * uCamera.w + z * uCamera.z);
 }
-void main() {
-  vec3 p = aPos, n = aNormal;
-  if (aProp > 0.5) {
-    float c = cos(uSpin), s = sin(uSpin);
-    p.yz = vec2(p.y * c - p.z * s, p.y * s + p.z * c);
-    n.yz = vec2(n.y * c - n.z * s, n.y * s + n.z * c);
-  }
-  mat3 axes = mat3(uForward, uDown, uRight);
-  vec3 q = turn(uPos + axes * p * uSize);
-  float w = uDistance + q.z;
-  vec2 centre = uOrigin / uRes * 2.0 - 1.0;
-  vec2 xy = centre * w + q.xy * uScale * uDistance * 2.0 / uRes;
-  gl_Position = vec4(xy.x, -xy.y, (w / (uDistance * 1.5) - 1.0) * w, w);
-  vNormal = turn(axes * n);
-  vGrid = aGrid;
-  vDark = aDark;
-  vAlong = (1.0 - aPos.x) * 0.5;
-  vDepth = w / uDistance;
+vec3 prop(vec3 p, float on) {
+  if (on < 0.5) return p;
+  float c = cos(uSpin), s = sin(uSpin);
+  return vec3(p.x, p.y * c - p.z * s, p.y * s + p.z * c);
 }
+vec3 axes(vec3 p) { return uForward * p.x + uDown * p.y + uRight * p.z; }
 `;
 
-const FRAGMENT = `
-#extension GL_OES_standard_derivatives : enable
-precision highp float;
-uniform vec3 uInk, uPaper;
-uniform float uDpr, uReveal;
-varying vec3 vNormal;
-varying vec2 vGrid;
-varying float vDark;
-varying float vAlong;
-varying float vDepth;
+const SOLID_VERTEX = `
+attribute vec3 aPos;
+attribute float aProp;
+${PLACE}
 void main() {
-  // Проступає від носа до хвоста; у кожної клітинки — своя мить.
-  vec2 cell = floor(vGrid);
-  float own = fract(sin(dot(cell, vec2(12.9898, 78.233))) * 43758.5453);
-  if (uReveal < 1.0 && vAlong * 0.75 + own * 0.25 > uReveal) discard;
+  vec3 q = turn(uPos + axes(prop(aPos, aProp)) * uSize);
+  float w = uDistance + q.z;
+  vec2 xy = (uOrigin / uRes * 2.0 - 1.0) * w + q.xy * uScale * uDistance * 2.0 / uRes;
+  gl_Position = vec4(xy.x, -xy.y, (w / (uDistance * 1.5) - 1.0) * w, w);
+}
+`;
+const SOLID_FRAGMENT = `
+precision mediump float;
+void main() { gl_FragColor = vec4(0.0); }
+`;
 
-  vec3 n = normalize(vNormal);
-  if (n.z > 0.0) n = -n;
-  float lit = max(0.0, dot(n, normalize(vec3(-0.45, -0.8, -0.5))));
-  float rim = pow(1.0 - abs(n.z), 3.0);
+const DUST_VERTEX = `
+attribute vec3 aPos;
+attribute vec3 aNormal;
+attribute float aDark;
+attribute float aProp;
+attribute vec4 aSeed;
+${PLACE}
+uniform float uFocus, uGather, uDpr;
+uniform vec3 uWind;
+uniform vec2 uGust;
+varying float vAlpha;
+varying float vBlur;
+void main() {
+  vec3 q = turn(uPos + axes(prop(aPos, aProp)) * uSize);
+  vec3 n = normalize(turn(axes(prop(aNormal, aProp))));
+  float w = max(uDistance * 0.35, uDistance + q.z);
+  float persp = uDistance / w;
+  vec2 target = uOrigin + q.xy * uScale * persp;
 
-  // Лінії сітки сталої товщини; надто густі — рівний тон.
-  vec2 dens = max(fwidth(vGrid), 1e-5);
-  vec2 far = abs(fract(vGrid - 0.5) - 0.5) / dens;
-  float half_ = 0.34 * uDpr * mix(1.0, 0.7, smoothstep(0.8, 1.35, vDepth));
-  vec2 sharp = 1.0 - smoothstep(half_ - 0.5, half_ + 0.75, far);
-  vec2 tone = clamp(dens * half_ * 2.0, 0.0, 1.0);
-  vec2 wires = mix(sharp, tone, smoothstep(0.22, 0.5, dens));
-  float wire = max(wires.x, wires.y);
+  // Злітається у свій момент, легкою дугою, з плавним стартом і зупинкою.
+  float t = clamp((uGather - aSeed.z * 0.36) / 0.4, 0.0, 1.0);
+  float m = t * t * t * (t * (t * 6.0 - 15.0) + 10.0);
+  float arc = sin(m * 3.14159) * (aSeed.w - 0.5) * 70.0;
+  vec2 at = mix(aSeed.xy * uRes, target, m) + vec2(arc, -abs(arc) * 0.5);
 
-  // Легкий тон тіні під сіткою дає об'єм; далекі частини блідіші.
-  float shade = (1.0 - lit) * 0.055 + rim * 0.16;
-  float air = mix(1.0, 0.72, smoothstep(0.9, 1.4, vDepth));
-  float amount = clamp(shade + wire * (0.58 + 0.3 * rim) * air, 0.0, 1.0);
-  amount = mix(amount, clamp(0.98 - lit * 0.3 * (1.0 - wire), 0.0, 1.0), vDark);
-  gl_FragColor = vec4(mix(uPaper, uInk, amount), 1.0);
+  // Вітер курсора розсуває пил; що далі від курсора, то слабше.
+  vec2 off = at - uWind.xy;
+  float d = length(off);
+  float q2 = max(0.0, 1.0 - d / 150.0);
+  q2 *= q2;
+  at += (off / max(d, 1.0) * uWind.z * (0.5 + aSeed.w) + uGust) * q2;
+
+  // Світло: темний пил на світлому тлі — де світла менше, там густіше; край фігури чіткіший.
+  float whole = smoothstep(0.74, 0.86, uGather);
+  float front = smoothstep(0.12, -0.1, n.z);
+  float lit = max(0.0, dot(n, normalize(vec3(-0.5, -0.8, -0.6))));
+  float edge = 1.0 - abs(n.z);
+  float tone = 0.1 + 0.85 * pow(1.0 - lit, 1.5) + 0.75 * pow(edge, 2.6) + aDark * 0.7;
+  float face = mix(mix(0.22, 1.0, front), front, whole);
+  vAlpha = min(1.0, tone * face * (0.65 + aSeed.w * 0.6)) * (0.3 + 0.7 * m);
+
+  float blur = clamp((abs(q.z - uFocus) - 0.35) * 0.32, 0.0, 1.0);
+  float grow = 1.0 + blur * 4.0;
+  vBlur = blur;
+  vAlpha /= grow;
+  gl_PointSize = (1.15 + persp * 0.75) * (0.75 + aSeed.w * 0.5) * grow * uDpr;
+
+  vec2 clip = at / uRes * 2.0 - 1.0;
+  // Трохи ближче за поверхню, на якій лежить, щоб вона сама себе не закривала.
+  gl_Position = vec4(clip.x, -clip.y, (uDistance + q.z) / (uDistance * 1.5) - 1.0 - 0.004, 1.0);
+}
+`;
+const DUST_FRAGMENT = `
+precision mediump float;
+uniform vec3 uInk;
+varying float vAlpha;
+varying float vBlur;
+void main() {
+  vec2 d = gl_PointCoord - 0.5;
+  float r2 = dot(d, d) * 4.0;
+  if (r2 > 1.0) discard;
+  float a = exp(-r2 * mix(5.0, 2.2, vBlur)) * vAlpha;
+  gl_FragColor = vec4(uInk * a, a);
 }
 `;
 
 export interface AircraftGL {
+  /** Закрити собою пил, що позаду: пише лише глибину, нічого не малює. */
+  mask(frame: AircraftFrame): void;
+  /** Намалювати літак із пилу. */
   draw(frame: AircraftFrame): void;
   resize(width: number, height: number, dpr: number): void;
   dispose(): void;
 }
 
 /** Створює малювання літака на полотні пилу (той самий контекст) або null, якщо відеокарта цього не вміє. */
-export function createAircraftGL(canvas: HTMLCanvasElement, model: AircraftModel, ink: string, paper: string): AircraftGL | null {
+export function createAircraftGL(canvas: HTMLCanvasElement, model: AircraftModel, ink: string): AircraftGL | null {
   const gl = canvas.getContext("webgl");
-  if (!gl || !gl.getExtension("OES_standard_derivatives")) return null;
+  if (!gl) return null;
 
-  const compile = (type: number, source: string) => {
-    const shader = gl.createShader(type);
-    if (!shader) return null;
-    gl.shaderSource(shader, source.trim());
-    gl.compileShader(shader);
-    if (gl.getShaderParameter(shader, gl.COMPILE_STATUS)) return shader;
-    console.warn("Літак: шейдер не зібрався", gl.getShaderInfoLog(shader));
-    return null;
+  const build = (vertex: string, fragment: string) => {
+    const program = gl.createProgram();
+    if (!program) return null;
+    const shaders = [gl.createShader(gl.VERTEX_SHADER), gl.createShader(gl.FRAGMENT_SHADER)];
+    for (const [i, shader] of shaders.entries()) {
+      if (!shader) return null;
+      gl.shaderSource(shader, i ? fragment : vertex);
+      gl.compileShader(shader);
+      if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+        console.warn("Літак: шейдер не зібрався", gl.getShaderInfoLog(shader));
+        return null;
+      }
+      gl.attachShader(program, shader);
+    }
+    gl.linkProgram(program);
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return null;
+    const names = new Map<string, WebGLUniformLocation | null>();
+    const at = (name: string) => {
+      if (!names.has(name)) names.set(name, gl.getUniformLocation(program, name));
+      return names.get(name) ?? null;
+    };
+    const dispose = () => {
+      shaders.forEach((shader) => gl.deleteShader(shader));
+      gl.deleteProgram(program);
+    };
+    return { program, at, dispose };
   };
-  const vs = compile(gl.VERTEX_SHADER, VERTEX), fs = compile(gl.FRAGMENT_SHADER, FRAGMENT), program = gl.createProgram();
-  if (!vs || !fs || !program) return null;
-  gl.attachShader(program, vs);
-  gl.attachShader(program, fs);
-  gl.linkProgram(program);
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return null;
+  type Built = NonNullable<ReturnType<typeof build>>;
+  const solid = build(SOLID_VERTEX, SOLID_FRAGMENT), dust = build(DUST_VERTEX, DUST_FRAGMENT);
+  if (!solid || !dust) return null;
 
-  const vertexBuffer = gl.createBuffer(), indexBuffer = gl.createBuffer();
+  const COUNT = BODY + DETAIL + PROP;
+  const specks = new Float32Array(COUNT * DUST_STRIDE);
+  for (let i = 0; i < COUNT; i++) {
+    const o = i * DUST_STRIDE;
+    model.sample(specks, o, i < BODY ? "body" : i < BODY + DETAIL ? "detail" : "prop");
+    for (let k = 8; k < 12; k++) specks[o + k] = Math.random();
+  }
+
+  const vertexBuffer = gl.createBuffer(), indexBuffer = gl.createBuffer(), dustBuffer = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, vertexBuffer);
   gl.bufferData(gl.ARRAY_BUFFER, model.vertices, gl.STATIC_DRAW);
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, indexBuffer);
   gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, model.indices, gl.STATIC_DRAW);
+  gl.bindBuffer(gl.ARRAY_BUFFER, dustBuffer);
+  gl.bufferData(gl.ARRAY_BUFFER, specks, gl.STATIC_DRAW);
 
-  const attributes = (
-    [
-      ["aPos", 3, 0],
-      ["aNormal", 3, 3],
-      ["aGrid", 2, 6],
-      ["aDark", 1, 8],
-      ["aProp", 1, 9],
-    ] as const
-  ).map(([name, size, offset]) => ({ at: gl.getAttribLocation(program, name), size, offset }));
-  const u = (name: string) => gl.getUniformLocation(program, name);
-  const at = {
-    pos: u("uPos"), forward: u("uForward"), down: u("uDown"), right: u("uRight"), camera: u("uCamera"), res: u("uRes"), origin: u("uOrigin"),
-    size: u("uSize"), scale: u("uScale"), distance: u("uDistance"), spin: u("uSpin"), dpr: u("uDpr"), reveal: u("uReveal"), ink: u("uInk"), paper: u("uPaper"),
+  gl.useProgram(dust.program);
+  gl.uniform3fv(dust.at("uInk"), hexToRgb(ink));
+
+  /** Вмикає атрибути програми, малює й вимикає: на полотні малює ще решта пилу. */
+  const run = (built: Built, buffer: WebGLBuffer | null, stride: number, layout: [string, number, number][], f: AircraftFrame, paint: () => void) => {
+    const { program, at } = built;
+    gl.useProgram(program);
+    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+    const used = layout.map(([name, size, offset]) => {
+      const a = gl.getAttribLocation(program, name);
+      gl.enableVertexAttribArray(a);
+      gl.vertexAttribPointer(a, size, gl.FLOAT, false, stride * 4, offset * 4);
+      return a;
+    });
+    gl.uniform3fv(at("uPos"), f.pos);
+    gl.uniform3fv(at("uForward"), f.forward);
+    gl.uniform3fv(at("uDown"), f.down);
+    gl.uniform3fv(at("uRight"), f.right);
+    gl.uniform4fv(at("uCamera"), f.camera);
+    gl.uniform2fv(at("uOrigin"), f.origin);
+    gl.uniform1f(at("uSize"), f.size);
+    gl.uniform1f(at("uScale"), f.scale);
+    gl.uniform1f(at("uDistance"), f.distance);
+    gl.uniform1f(at("uSpin"), f.spin);
+    gl.enable(gl.DEPTH_TEST);
+    paint();
+    gl.disable(gl.DEPTH_TEST);
+    used.forEach((a) => gl.disableVertexAttribArray(a));
   };
-  gl.useProgram(program);
-  gl.uniform3fv(at.ink, hexToRgb(ink));
-  gl.uniform3fv(at.paper, hexToRgb(paper));
 
   return {
     resize(width, height, dpr) {
-      gl.useProgram(program);
-      gl.uniform2f(at.res, width, height);
-      gl.uniform1f(at.dpr, dpr);
+      for (const { program, at } of [solid, dust]) {
+        gl.useProgram(program);
+        gl.uniform2f(at("uRes"), width, height);
+      }
+      gl.uniform1f(dust.at("uDpr"), dpr);
+    },
+    mask(f) {
+      run(solid, vertexBuffer, VERTEX_STRIDE, [["aPos", 3, 0], ["aProp", 1, 7]], f, () => {
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, indexBuffer);
+        gl.colorMask(false, false, false, false);
+        gl.drawElements(gl.TRIANGLES, model.indices.length, gl.UNSIGNED_SHORT, 0);
+        gl.colorMask(true, true, true, true);
+      });
     },
     draw(f) {
-      gl.useProgram(program);
-      gl.bindBuffer(gl.ARRAY_BUFFER, vertexBuffer);
-      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, indexBuffer);
-      for (const a of attributes) {
-        gl.enableVertexAttribArray(a.at);
-        gl.vertexAttribPointer(a.at, a.size, gl.FLOAT, false, VERTEX_STRIDE * 4, a.offset * 4);
-      }
-      gl.uniform3fv(at.pos, f.pos);
-      gl.uniform3fv(at.forward, f.forward);
-      gl.uniform3fv(at.down, f.down);
-      gl.uniform3fv(at.right, f.right);
-      gl.uniform4fv(at.camera, f.camera);
-      gl.uniform2fv(at.origin, f.origin);
-      gl.uniform1f(at.size, f.size);
-      gl.uniform1f(at.scale, f.scale);
-      gl.uniform1f(at.distance, f.distance);
-      gl.uniform1f(at.spin, f.spin);
-      gl.uniform1f(at.reveal, f.reveal);
-      gl.disable(gl.BLEND);
-      gl.enable(gl.DEPTH_TEST);
-      gl.drawElements(gl.TRIANGLES, model.indices.length, gl.UNSIGNED_SHORT, 0);
-      gl.disable(gl.DEPTH_TEST);
-      gl.enable(gl.BLEND);
-      for (const a of attributes) gl.disableVertexAttribArray(a.at);
+      run(dust, dustBuffer, DUST_STRIDE, [["aPos", 3, 0], ["aNormal", 3, 3], ["aDark", 1, 6], ["aProp", 1, 7], ["aSeed", 4, 8]], f, () => {
+        gl.uniform1f(dust.at("uFocus"), f.focus);
+        gl.uniform1f(dust.at("uGather"), f.gather);
+        gl.uniform3fv(dust.at("uWind"), f.wind);
+        gl.uniform2fv(dust.at("uGust"), f.gust);
+        gl.depthMask(false);
+        gl.drawArrays(gl.POINTS, 0, COUNT);
+        gl.depthMask(true);
+      });
     },
     dispose() {
-      gl.deleteBuffer(vertexBuffer);
-      gl.deleteBuffer(indexBuffer);
-      gl.deleteProgram(program);
-      gl.deleteShader(vs);
-      gl.deleteShader(fs);
+      [vertexBuffer, indexBuffer, dustBuffer].forEach((b) => gl.deleteBuffer(b));
+      solid.dispose();
+      dust.dispose();
     },
   };
 }

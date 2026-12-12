@@ -5,21 +5,22 @@
  * Дані пилинок рахує процесор: позиція на полотні (px), розмір (px), яскравість і розмиття (0…1).
  */
 
-/** Чисел на пилинку: x, y, розмір, яскравість, розмиття. */
-export const STRIDE = 5;
+/** Чисел на пилинку: x, y, розмір, яскравість, розмиття, глибина (−1…1, потрібна лише з моделлю на полотні). */
+export const STRIDE = 6;
 
 const VERTEX = `
 attribute vec2 aPos;
 attribute float aSize;
 attribute float aAlpha;
 attribute float aBlur;
+attribute float aDepth;
 uniform vec2 uRes;
 uniform float uDpr;
 varying float vAlpha;
 varying float vBlur;
 void main() {
   vec2 clip = aPos / uRes * 2.0 - 1.0;
-  gl_Position = vec4(clip.x, -clip.y, 0.0, 1.0);
+  gl_Position = vec4(clip.x, -clip.y, aDepth, 1.0);
   float grow = 1.0 + aBlur * 4.0;
   gl_PointSize = aSize * grow * uDpr;
   // Розмита пилинка більша, тож її світло трохи розтікається по площі (але не зовсім, щоб не гаснути).
@@ -54,21 +55,18 @@ export const hexToRgb = (color: string): [number, number, number] => {
 
 export interface DustGL {
   /**
-   * Намалювати n пилинок з масиву data (по STRIDE чисел). Полотно спершу очищується; `keep` — домалювати
-   * поверх намальованого (наприклад, пил перед літаком у «Контактах»).
+   * Намалювати n пилинок з масиву data (по STRIDE чисел). Полотно спершу очищується. `mask` — намалювати
+   * перед цим невидиму модель у буфер глибини: пил позаду неї сховається (літак у «Контактах»).
    */
-  draw(data: Float32Array, n: number, keep?: boolean): void;
+  draw(data: Float32Array, n: number, mask?: () => void): void;
   /** Новий розмір полотна (CSS px) і щільність пікселів. */
   resize(width: number, height: number, dpr: number): void;
   dispose(): void;
 }
 
-/**
- * Створює малювання пилу на полотні або повертає null, якщо WebGL недоступний. `antialias` — згладжені краї
- * для 3D-моделі на тому самому полотні (самому пилу не потрібні).
- */
-export function createDustGL(canvas: HTMLCanvasElement, color: string, antialias = false): DustGL | null {
-  const gl = canvas.getContext("webgl", { alpha: true, antialias, premultipliedAlpha: true });
+/** Створює малювання пилу на полотні або повертає null, якщо WebGL недоступний. */
+export function createDustGL(canvas: HTMLCanvasElement, color: string): DustGL | null {
+  const gl = canvas.getContext("webgl", { alpha: true, antialias: false, premultipliedAlpha: true });
   if (!gl) return null;
 
   const compile = (type: number, source: string) => {
@@ -97,6 +95,7 @@ export function createDustGL(canvas: HTMLCanvasElement, color: string, antialias
       ["aSize", 1, 2],
       ["aAlpha", 1, 3],
       ["aBlur", 1, 4],
+      ["aDepth", 1, 5],
     ] as const
   ).map(([name, size, offset]) => ({ at: gl.getAttribLocation(program, name), size, offset }));
   /** Повертає контексту стан пилу: на полотні може малювати ще хтось. */
@@ -134,8 +133,9 @@ export function createDustGL(canvas: HTMLCanvasElement, color: string, antialias
       gl.uniform2f(uRes, width, height);
       gl.uniform1f(uDpr, dpr);
     },
-    draw(data, n, keep = false) {
-      if (!keep) gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    draw(data, n, mask) {
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      mask?.();
       bind();
       if (data.length > capacity) {
         capacity = data.length;
@@ -143,7 +143,15 @@ export function createDustGL(canvas: HTMLCanvasElement, color: string, antialias
       } else {
         gl.bufferSubData(gl.ARRAY_BUFFER, 0, data.subarray(0, n * STRIDE));
       }
+      if (mask) {
+        gl.enable(gl.DEPTH_TEST);
+        gl.depthMask(false);
+      }
       gl.drawArrays(gl.POINTS, 0, n);
+      if (mask) {
+        gl.depthMask(true);
+        gl.disable(gl.DEPTH_TEST);
+      }
     },
     dispose() {
       gl.deleteBuffer(buffer);

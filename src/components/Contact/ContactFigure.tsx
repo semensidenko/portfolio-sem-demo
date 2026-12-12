@@ -3,11 +3,14 @@
 import { useEffect, useRef } from "react";
 import { createDustGL, STRIDE } from "../Process/dustGL";
 import { createAircraftGL } from "./aircraftGL";
+import type { AircraftFrame } from "./aircraftGL";
 import { AIRCRAFT_TAIL, AIRCRAFT_TIPS, buildAircraft } from "./aircraftModel";
 import type { AircraftModel } from "./aircraftModel";
 
 /** Пилинок у фігурі: з WebGL / без нього (тоді малює процесор). */
 const COUNT_GL = 14000;
+/** Пилинок сліду й тіні, коли саму модель малює відеокарта (aircraftGL.ts). */
+const COUNT_MODEL = 5200;
 const COUNT_2D = 7000;
 /** Рівнів щільності: пилинки малюються пачками, по одній заливці на рівень. */
 const LEVELS = 12;
@@ -68,7 +71,8 @@ interface Scene {
  * пише в `out` позицію (0–2), нормаль (3–5), вид (6) і прозорість (7, 0 — сховати).
  */
 interface Figure {
-  setup(p: Float32Array, o: number): void;
+  /** `loose` — лише слід і тінь: сам корпус із пилу малює відеокарта. */
+  setup(p: Float32Array, o: number, loose?: boolean): void;
   pose(p: Float32Array, o: number, s: Scene, out: Float32Array): void;
   /** Після надсилання фігура відлітає (інакше лишається на місці, як двоє, що злилися). */
   flies: boolean;
@@ -79,7 +83,7 @@ interface Figure {
   fly?(s: Scene): void;
   /** Непрозорі грані фігури на цей кадр (по 9 чисел на трикутник): пил за ними не просвічує. */
   faces?: Float32Array;
-  /** 3D-модель сіткою: пил збирається в неї, і проступають лінії. Місце, осі й розмір — на цей кадр. */
+  /** 3D-модель, складена з пилу (aircraftGL.ts). Місце, осі й розмір — на цей кадр. */
   mesh?: { model(): AircraftModel; pos: Vec; forward: Vec; down: Vec; right: Vec; size: number };
 }
 
@@ -271,8 +275,8 @@ const makePlane = ({ size, tail: tailAt, tips, model }: Craft): Figure => {
       aim(s.time, s);
       PLANE_TRIS.forEach((tri, i) => tri.forEach((v, j) => world(v[0], v[1], v[2], faces, i * 9 + j * 3)));
     },
-    setup(p, o) {
-      const r = rnd();
+    setup(p, o, loose) {
+      const r = loose ? rnd() * 0.4 : rnd();
       if (r < 0.3) {
         // Слід: половина з хвоста, решта — завитки з кінчиків крил.
         p[o] = rnd();
@@ -285,7 +289,7 @@ const makePlane = ({ size, tail: tailAt, tips, model }: Craft): Figure => {
       }
       if (r < 0.4) {
         // Тінь: точка літачка, покладена на підлогу, розмита.
-        if (model) model().sample(p, o);
+        if (model) model().sample(p, o, "body");
         else triPoint(pickTri(PLANE_TRIS), p, o, 0);
         p[o + 3] = (rnd() + rnd() - 1) * 0.16;
         p[o + 4] = (rnd() + rnd() - 1) * 0.16;
@@ -294,7 +298,7 @@ const makePlane = ({ size, tail: tailAt, tips, model }: Craft): Figure => {
         return;
       }
       if (model) {
-        model().sample(p, o);
+        model().sample(p, o, rnd() < 0.2 ? "detail" : "body");
         p[o + 6] = SOLID;
         p[o + 7] = 0;
         return;
@@ -348,7 +352,7 @@ const makePlane = ({ size, tail: tailAt, tips, model }: Craft): Figure => {
 const paper = makePlane({ size: 0.66, tail: [-0.85, 0, 0], tips: [[-0.8, -0.16, -0.78], [-0.8, -0.16, 0.78]] });
 
 let aircraft: AircraftModel | undefined;
-/** Гвинтовий літак тонкою сіткою (aircraftModel.ts); модель будується один раз, коли знадобилась. */
+/** Гвинтовий літак із пилу (aircraftModel.ts); модель будується один раз, коли знадобилась. */
 const plane = makePlane({ size: 0.69, tail: AIRCRAFT_TAIL, tips: AIRCRAFT_TIPS, model: () => (aircraft ??= buildAircraft()) });
 
 /** Конверт: клапан дихає — повільно відкривається й закривається, з нього визирає лист. */
@@ -527,8 +531,8 @@ const LIGHT = unit([-0.5, -0.8, -0.6]);
  * пливе, гойдається й повертається за курсором; курсор розносить пил, як вітер, і він
  * повертається. Тіні, згини й краї — густішим пилом (кольором `ink` на світлому тлі).
  *
- * Фігури (`figure`): `plane` — гвинтовий літак тонкою сіткою, як креслення 3D-моделі (aircraftModel.ts,
- * aircraftGL.ts): пил збирається в літак, і від носа до хвоста проступають лінії; літає об'ємною вісімкою:
+ * Фігури (`figure`): `plane` — гвинтовий літак із пилу (модель — aircraftModel.ts, 42 500 пилинок на
+ * відеокарті — aircraftGL.ts): пил злітається в літак, гвинт крутиться; літає об'ємною вісімкою:
  * ніс — куди летить, у поворотах крен, слід із хвоста й кінчиків крил лишається в повітрі й тане, тінь їде
  * підлогою; `paper` — паперовий літачок із пилу з тим самим польотом; `envelope` — конверт, клапан якого
  * дихає й відкривається ширше, поки людина друкує; `bubble` — бульбашка повідомлення з
@@ -558,13 +562,11 @@ export function ContactFigure({ figure = "plane", className }: { figure?: Contac
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const color = getComputedStyle(canvas).getPropertyValue("--color-ink").trim();
     const fig = FIGURES[figure] ?? plane;
-    const dust = glRef.current ? createDustGL(glRef.current, color, !!fig.mesh) : null;
-    // 3D-модель — на тому самому полотні, між пилом позаду неї й пилом перед нею.
-    const paperColor = getComputedStyle(canvas).getPropertyValue("--color-surface").trim();
-    const craft = dust && glRef.current && fig.mesh ? createAircraftGL(glRef.current, fig.mesh.model(), color, paperColor) : null;
-    const COUNT = dust ? COUNT_GL : COUNT_2D;
+    const dust = glRef.current ? createDustGL(glRef.current, color) : null;
+    // 3D-модель із пилу — на тому самому полотні.
+    const craft = dust && glRef.current && fig.mesh ? createAircraftGL(glRef.current, fig.mesh.model(), color) : null;
+    const COUNT = craft ? COUNT_MODEL : dust ? COUNT_GL : COUNT_2D;
     const data = new Float32Array((COUNT + FIELD) * STRIDE);
-    const front = craft ? new Float32Array(COUNT * STRIDE) : data;
     // Вільний пил для глибини: x, y, z і фаза дрейфу. Більшість — перед фігурою, решта — далеко позаду.
     const field = new Float32Array(FIELD * 4);
     for (let j = 0; j < FIELD; j++) {
@@ -576,7 +578,7 @@ export function ContactFigure({ figure = "plane", className }: { figure?: Contac
     }
 
     const params = new Float32Array(COUNT * P);
-    for (let i = 0; i < COUNT; i++) fig.setup(params, i * P);
+    for (let i = 0; i < COUNT; i++) fig.setup(params, i * P, !!craft);
     const out = new Float32Array(8);
     const flat = new Float32Array(fig.faces?.length ?? 0);
 
@@ -626,6 +628,8 @@ export function ContactFigure({ figure = "plane", className }: { figure?: Contac
     };
 
     const pointer = { x: -1e4, y: -1e4, vx: 0, vy: 0, tiltX: 0, tiltY: 0 };
+    // Вітер для пилу на відеокарті: плавно йде за курсором, силою й поривом стихає без коливань.
+    const wind = { x: 0, y: 0, power: 0, gx: 0, gy: 0 };
     const onMove = (e: PointerEvent) => {
       const r = canvas.getBoundingClientRect();
       const x = e.clientX - r.left, y = e.clientY - r.top;
@@ -719,16 +723,23 @@ export function ContactFigure({ figure = "plane", className }: { figure?: Contac
       }
 
       counts.fill(0);
-      let drawn = 0, ahead = 0;
-      // Модель: глибина її центра (що ближче — перед нею) і наскільки проступили лінії.
-      const mesh = craft ? fig.mesh : undefined;
-      const meshZ = mesh ? mesh.pos[1] * sX + (-mesh.pos[0] * sY + mesh.pos[2] * cY) * cX : 0;
-      const reveal = mesh ? (reduce ? 1 : clamp((gather - 0.6) / 0.4)) : 0;
+      let drawn = 0;
       const settle = Math.pow(0.9, k);
+      const mesh = craft ? fig.mesh : undefined;
+      const inside = pointer.x > -1e3;
+      if (inside && wind.power < 0.5) {
+        wind.x = pointer.x;
+        wind.y = pointer.y;
+      } else if (inside) {
+        wind.x += (pointer.x - wind.x) * Math.min(1, 0.35 * k);
+        wind.y += (pointer.y - wind.y) * Math.min(1, 0.35 * k);
+      }
+      wind.power += ((inside ? 34 : 0) - wind.power) * Math.min(1, 0.08 * k);
+      // Курсор щойно зайшов: перший стрибок координат — не порив.
+      wind.gx = (wind.gx + Math.max(-60, Math.min(60, pointer.vx)) * 0.35) * settle;
+      wind.gy = (wind.gy + Math.max(-60, Math.min(60, pointer.vy)) * 0.35) * settle;
       const wind2 = WIND_RADIUS * WIND_RADIUS;
       for (let i = 0; i < COUNT; i++) {
-        // Сітка вже проступила — пил корпусу невидимий, не рахуємо його.
-        if (mesh && reveal >= 1 && params[i * P + 6] !== LOOSE) continue;
         fig.pose(params, i * P, s, out);
         const x = out[0], y = out[1], z = out[2], kind = out[6];
         // Нахил (крен), поворот навколо Y, потім X; перспектива.
@@ -806,21 +817,15 @@ export function ContactFigure({ figure = "plane", className }: { figure?: Contac
           if (alpha <= 0 || px[i] < -20 || py[i] < -20 || px[i] > width + 20 || py[i] > height + 20) continue;
           // Глибина різкості: що далі від площини фокуса, то більша й м'якша пилинка. Тінь на підлозі — розмита.
           const shadow = !!fig.fly && kind === LOOSE && params[i * P + 7] === 3;
-          // Пил, з якого зібрався літак, зникає, щойно проступили лінії: лишається чиста сітка.
-          if (mesh && kind !== LOOSE) {
-            alpha *= 1 - smooth(reveal);
-            if (alpha < 0.01) continue;
-          }
-          const near = !!mesh && (kind !== LOOSE || (!shadow && z1 < meshZ));
-          const data_ = near ? front : data;
           const blur = shadow ? 1 : clamp((Math.abs(z1 - FOCUS) - 0.3) * 0.5);
-          const o = (near ? ahead++ : drawn++) * STRIDE;
-          data_[o] = px[i];
-          data_[o + 1] = py[i];
-          data_[o + 2] = (1.5 + persp * 0.8) * (0.7 + grain[i] * 0.35) * (kind === EDGE ? 1.12 : shadow ? 1.9 : 1);
+          const o = drawn++ * STRIDE;
+          data[o] = px[i];
+          data[o + 1] = py[i];
+          data[o + 2] = (1.5 + persp * 0.8) * (0.7 + grain[i] * 0.35) * (kind === EDGE ? 1.12 : shadow ? 1.9 : 1);
           // Поки пил розкиданий по блоку, він блідий, щоб не заважати читати форму.
-          data_[o + 3] = Math.min(1, alpha * (shadow ? (mesh ? 0.2 : 0.34) : 1.25) * (0.3 + 0.7 * m));
-          data_[o + 4] = blur;
+          data[o + 3] = Math.min(1, alpha * (shadow ? (mesh ? 0.2 : 0.34) : 1.25) * (0.3 + 0.7 * m));
+          data[o + 4] = blur;
+          data[o + 5] = (CAMERA + z1) / (CAMERA * 1.5) - 1;
           continue;
         }
         const level = Math.min(LEVELS - 1, Math.floor(alpha * LEVELS));
@@ -850,10 +855,10 @@ export function ContactFigure({ figure = "plane", className }: { figure?: Contac
           data[o + 2] = near ? 1.7 * persp : 1.2 * persp + 0.6;
           data[o + 3] = (near ? 0.34 : 0.16) * gather;
           data[o + 4] = near ? 0.9 : 0.6;
+          data[o + 5] = zz / (CAMERA * 1.5) - 1;
         }
-        dust.draw(data, drawn);
-        if (craft && mesh && reveal > 0) {
-          craft.draw({
+        if (craft && mesh) {
+          const frame: AircraftFrame = {
             pos: mesh.pos,
             forward: mesh.forward,
             down: mesh.down,
@@ -861,13 +866,22 @@ export function ContactFigure({ figure = "plane", className }: { figure?: Contac
             size: mesh.size,
             camera: [cY, sY, cX, sX],
             distance: CAMERA,
+            focus: FOCUS,
             origin: [ox, oy],
             scale,
             spin: reduce ? 0.4 : s.time * TAU * 1.3,
-            reveal,
+            gather,
+            wind: [wind.x, wind.y, wind.power],
+            gust: [wind.gx, wind.gy],
+          };
+          // Зібраний літак закриває собою слід і тінь позаду; поки пил летить — закривати нічим.
+          dust.draw(data, drawn, () => {
+            if (gather > 0.8) craft.mask(frame);
           });
+          craft.draw(frame);
+        } else {
+          dust.draw(data, drawn);
         }
-        if (craft) dust.draw(front, ahead, true);
         return;
       }
 
