@@ -158,9 +158,9 @@ const pickTri = (tris: Vec[][]) => {
 const plane: Figure = {
   flies: true,
   // Носом до глядача: сильна перспектива, літачок ніби вилітає з екрана.
-  yaw: [0.5, 0.26],
-  // Летить хвилястою траєкторією: вгору-вниз і трохи вперед-назад, з креном на поворотах.
-  path: (t) => [Math.sin(t * 0.45) * 0.3, Math.sin(t * 0.9) * 0.16, Math.cos(t * 0.9) * 0.22],
+  yaw: [0.4, 0.1],
+  // Спокійно ширяє: повільна невелика хвиля вгору-вниз і вперед-назад, ледь помітний крен.
+  path: (t) => [Math.sin(t * 0.22) * 0.12, Math.sin(t * 0.45) * 0.08, Math.cos(t * 0.45) * 0.07],
   setup(p, o) {
     const r = rnd();
     if (r < 0.2) {
@@ -194,28 +194,28 @@ const plane: Figure = {
   pose(p, o, s, out) {
     if (p[o + 6] === LOOSE && p[o + 7] === 3) {
       // Тінь лишається на підлозі: літачок пливе вгору — тінь блідне й розпливається.
-      const lift = Math.sin(s.time * 0.9) * 0.16;
+      const lift = Math.sin(s.time * 0.45) * 0.08;
       const spread = 1.05 + lift * 0.6;
       put(out, p[o] * spread + p[o + 3], 1.05 - lift, p[o + 2] * spread + p[o + 4], 0, 0, 0, LOOSE, 0.22 - lift * 0.35);
       return;
     }
     if (p[o + 6] === LOOSE && p[o + 7] === 2) {
-      // Зустрічне повітря: пилинки швидко пролітають повз літачок справа наліво — видно швидкість.
-      const t = (p[o] + s.time * 0.55 * p[o + 3]) % 1;
+      // Зустрічне повітря: пилинки повільно пропливають повз літачок справа наліво.
+      const t = (p[o] + s.time * 0.07 * p[o + 3]) % 1;
       const fade = Math.sin(t * Math.PI);
-      put(out, 2.4 - t * 4.8, p[o + 1] * 0.9, p[o + 2] * 0.9, 0, 0, 0, LOOSE, fade * 0.65);
+      put(out, 2.4 - t * 4.8, p[o + 1] * 0.9, p[o + 2] * 0.9, 0, 0, 0, LOOSE, fade * 0.4);
       return;
     }
     if (p[o + 6] === LOOSE) {
-      // Слід: пил швидко зривається з хвоста й тягнеться позаду хвилястою стрічкою, що тане.
-      const t = (p[o] + s.time * 0.35) % 1;
+      // Слід: пил повільно сходить із хвоста й тягнеться позаду м'якою стрічкою, що тане.
+      const t = (p[o] + s.time * 0.07) % 1;
       const spread = 0.04 + 0.2 * t;
-      put(out, TAIL[0] - t * 2.2, TAIL[1] + Math.sin(t * 6 - s.time * 2) * 0.08 * t + t * 0.2 + p[o + 1] * spread * 0.5, Math.sin(p[o + 1] * 9) * spread, 0, 0, 0, LOOSE, (1 - t) * 0.7);
+      put(out, TAIL[0] - t * 2.2, TAIL[1] + Math.sin(t * 4 - s.time * 0.5) * 0.06 * t + t * 0.2 + p[o + 1] * spread * 0.5, Math.sin(p[o + 1] * 9) * spread, 0, 0, 0, LOOSE, (1 - t) * 0.7);
       return;
     }
     // Крила ледь згинаються на повітрі: що далі від корпусу, то сильніше; ближче до хвоста — більше, ніж біля носа.
     const span = Math.abs(p[o + 2]) / 0.78;
-    const flex = Math.sin(s.time * 2.1 - p[o] * 1.4) * 0.07 * span * span;
+    const flex = Math.sin(s.time * 0.8 - p[o] * 1.2) * 0.025 * span * span;
     put(out, p[o], p[o + 1] + flex, p[o + 2], p[o + 3], p[o + 4], p[o + 5], p[o + 6]);
   },
 };
@@ -539,7 +539,8 @@ export function ContactFigure({ figure = "plane", className }: { figure?: Contac
           scatter();
         }
       }
-      if (!reduce) gather = Math.min(1, gather + k / 110);
+      // Збирається спокійно, ≈4 с.
+      if (!reduce) gather = Math.min(1, gather + k / 240);
       s.typing = Math.max(0, s.typing - k / 90);
       s.fill += (formFill() - s.fill) * 0.05 * k;
       const box = block.getBoundingClientRect();
@@ -547,18 +548,18 @@ export function ContactFigure({ figure = "plane", className }: { figure?: Contac
 
       // Похитування й поворот за курсором — видно, що фігура об'ємна.
       const [yaw, sway] = fig.yaw ?? [-0.5, 0.42];
-      rotY += (yaw + Math.sin(s.time * 0.4) * sway + pointer.tiltX * 0.4 - rotY) * 0.04 * k;
-      rotX += (-0.42 + Math.sin(s.time * 0.9 + 0.8) * 0.08 + pointer.tiltY * 0.3 - rotX) * 0.04 * k;
+      rotY += (yaw + Math.sin(s.time * 0.25) * sway + pointer.tiltX * 0.28 - rotY) * 0.025 * k;
+      rotX += (-0.42 + Math.sin(s.time * 0.45 + 0.8) * 0.04 + pointer.tiltY * 0.2 - rotX) * 0.04 * k;
       const [pathX, pathY, roll] = !reduce && fig.path ? fig.path(s.time) : [0, 0, 0];
       // Ніс тягнеться за курсором угору й униз.
-      nose += (pointer.tiltY * 0.28 - nose) * 0.04 * k;
-      const rotZ = Math.sin(s.time * 0.9) * 0.05 + roll * 0.5 - fly * 0.5 + nose;
+      nose += (pointer.tiltY * 0.18 - nose) * 0.025 * k;
+      const rotZ = Math.sin(s.time * 0.45) * 0.025 + roll * 0.5 - fly * 0.5 + nose;
       const cY = Math.cos(rotY), sY = Math.sin(rotY), cX = Math.cos(rotX), sX = Math.sin(rotX);
       const cZ = Math.cos(rotZ), sZ = Math.sin(rotZ);
       // Фігура пливе вгору-вниз; у польоті — розганяється праворуч угору.
       const go = fly * fly;
       const ox = cx + pathX * scale + go * width * 0.9;
-      const oy = cy + pathY * scale + Math.sin(s.time * 0.8) * scale * 0.06 - go * height * 0.7;
+      const oy = cy + pathY * scale + Math.sin(s.time * 0.4) * scale * 0.03 - go * height * 0.7;
 
       counts.fill(0);
       let drawn = 0;
@@ -578,7 +579,7 @@ export function ContactFigure({ figure = "plane", className }: { figure?: Contac
         const m = soft(clamp((gather - delay[i] * 0.6) / 0.4));
         // Зібрана фігура тверда (без пружин і «желе»): позиція — точка фігури плюс зсув від вітру курсора,
         // що плавно згасає. Летить пилинка легкою дугою.
-        const arc = Math.sin(m * Math.PI) * (grain[i] - 1) * 160;
+        const arc = Math.sin(m * Math.PI) * (grain[i] - 1) * 90;
         const bx = sx[i] + (X - sx[i]) * m + arc, by = sy[i] + (Y - sy[i]) * m - Math.abs(arc) * 0.5;
         const mx = bx + vx[i] - pointer.x, my = by + vy[i] - pointer.y, m2 = mx * mx + my * my;
         if (!reduce && m2 < wind2) {
