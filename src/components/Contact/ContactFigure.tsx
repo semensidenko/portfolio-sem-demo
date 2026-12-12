@@ -56,6 +56,8 @@ interface Scene {
   scroll: number;
   /** Підготовка до відльоту після надсилання (0–1): конверт закривається, бульбашка стискається. */
   leave: number;
+  /** Сам відліт після підготовки (0–1). */
+  fly: number;
 }
 
 /**
@@ -67,10 +69,13 @@ interface Figure {
   pose(p: Float32Array, o: number, s: Scene, out: Float32Array): void;
   /** Після надсилання фігура відлітає (інакше лишається на місці, як двоє, що злилися). */
   flies: boolean;
-  /** Поворот, у якому фігура стоїть (радіани навколо вертикалі), і розмах похитування. Без нього — −0.5 і 0.42. */
-  yaw?: [number, number];
-  /** Власний політ фігури: зсув x, y (у розмірах фігури) і крен у радіанах. */
-  path?(time: number): [number, number, number];
+  /**
+   * Фігура літає сама (літачок): раз на кадр рахує своє місце й поворот. Тоді сцена навколо неї не
+   * хитається, лише трохи повертається за курсором, а камера дивиться згори.
+   */
+  fly?(s: Scene): void;
+  /** Непрозорі грані фігури на цей кадр (по 9 чисел на трикутник): пил за ними не просвічує. */
+  faces?: Float32Array;
 }
 
 /** Точка на трикутнику; частина точок — на ребрах (вид EDGE). */
@@ -154,71 +159,172 @@ const pickTri = (tris: Vec[][]) => {
   return tris[t];
 };
 
-/** Вид вільної пилинки літачка (p[7]): 1 — слід позаду, 2 — зустрічне повітря, 3 — тінь унизу. */
-const plane: Figure = {
-  flies: true,
-  // Носом до глядача: сильна перспектива, літачок ніби вилітає з екрана.
-  yaw: [0.4, 0.1],
-  // Спокійно ширяє: повільна невелика хвиля вгору-вниз і вперед-назад, ледь помітний крен.
-  path: (t) => [Math.sin(t * 0.22) * 0.12, Math.sin(t * 0.45) * 0.08, Math.cos(t * 0.45) * 0.07],
-  setup(p, o) {
-    const r = rnd();
-    if (r < 0.2) {
-      p[o] = rnd();
-      p[o + 1] = rnd() * 2 - 1;
-      p[o + 6] = LOOSE;
-      p[o + 7] = 1;
-      return;
-    }
-    if (r < 0.36) {
-      // Тінь: точка літачка, покладена на «підлогу» під ним, трохи розмита.
-      const tri = pickTri(PLANE_TRIS);
-      triPoint(tri, p, o, 0);
-      p[o + 3] = (rnd() + rnd() - 1) * 0.3;
-      p[o + 4] = (rnd() + rnd() - 1) * 0.3;
-      p[o + 6] = LOOSE;
-      p[o + 7] = 3;
-      return;
-    }
-    if (r < 0.42) {
-      p[o] = rnd();
-      p[o + 1] = rnd() * 2 - 1;
-      p[o + 2] = rnd() * 2 - 1;
-      p[o + 3] = 0.6 + rnd() * 0.8;
-      p[o + 6] = LOOSE;
-      p[o + 7] = 2;
-      return;
-    }
-    triPoint(pickTri(PLANE_TRIS), p, o, 0.2);
-  },
-  pose(p, o, s, out) {
-    if (p[o + 6] === LOOSE && p[o + 7] === 3) {
-      // Тінь лишається на підлозі: літачок пливе вгору — тінь блідне й розпливається.
-      const lift = Math.sin(s.time * 0.45) * 0.08;
-      const spread = 1.05 + lift * 0.6;
-      put(out, p[o] * spread + p[o + 3], 1.05 - lift, p[o + 2] * spread + p[o + 4], 0, 0, 0, LOOSE, 0.22 - lift * 0.35);
-      return;
-    }
-    if (p[o + 6] === LOOSE && p[o + 7] === 2) {
-      // Зустрічне повітря: пилинки повільно пропливають повз літачок справа наліво.
-      const t = (p[o] + s.time * 0.07 * p[o + 3]) % 1;
-      const fade = Math.sin(t * Math.PI);
-      put(out, 2.4 - t * 4.8, p[o + 1] * 0.9, p[o + 2] * 0.9, 0, 0, 0, LOOSE, fade * 0.4);
-      return;
-    }
-    if (p[o + 6] === LOOSE) {
-      // Слід: пил повільно сходить із хвоста й тягнеться позаду м'якою стрічкою, що тане.
-      const t = (p[o] + s.time * 0.07) % 1;
-      const spread = 0.04 + 0.2 * t;
-      put(out, TAIL[0] - t * 2.2, TAIL[1] + Math.sin(t * 4 - s.time * 0.5) * 0.06 * t + t * 0.2 + p[o + 1] * spread * 0.5, Math.sin(p[o + 1] * 9) * spread, 0, 0, 0, LOOSE, (1 - t) * 0.7);
-      return;
-    }
-    // Крила ледь згинаються на повітрі: що далі від корпусу, то сильніше; ближче до хвоста — більше, ніж біля носа.
-    const span = Math.abs(p[o + 2]) / 0.78;
-    const flex = Math.sin(s.time * 0.8 - p[o] * 1.2) * 0.025 * span * span;
-    put(out, p[o], p[o + 1] + flex, p[o + 2], p[o + 3], p[o + 4], p[o + 5], p[o + 6]);
-  },
+/** Розмір літачка (частка розміру сцени): менший за сцену, щоб було де літати. */
+const PLANE_SIZE = 0.66;
+/** Секунд на повну вісімку. */
+const LAP = 12;
+/** Скільки секунд слід висить у повітрі, поки розтане. */
+const TRAIL = 5;
+/** Точок траєкторії позаду, за якими стелиться слід, і чисел на точку: хвіст, два кінчики крил, бік і низ. */
+const TRACK = 120;
+const TRACK_STRIDE = 15;
+/** Висота «підлоги», на яку падає тінь. */
+const FLOOR = 0.95;
+
+/** Траєкторія: об'ємна вісімка. З обох боків літачок розвертається носом до глядача, через центр летить углиб. */
+const course = (t: number, out: Vec) => {
+  const w = (t * TAU) / LAP + 1;
+  out[0] = Math.sin(w) * 0.92 - 0.08;
+  out[1] = -0.16 + Math.sin(w * 1.5 + 0.6) * 0.2;
+  out[2] = Math.sin(w * 2) * 0.72;
 };
+
+/**
+ * Літачок летить по-справжньому: ніс дивиться туди, куди він рухається, у поворотах він кладеться на
+ * крило. Пил сліду лишається в повітрі там, де літачок пролетів, і поволі тане, тому швидкість видно з
+ * самого літачка, а пил спокійний.
+ */
+const makePlane = (): Figure => {
+  // Місце літачка й осі: уперед, униз, убік.
+  const pos: Vec = [0, 0, 0], F: Vec = [1, 0, 0], D: Vec = [0, 1, 0], R: Vec = [0, 0, 1];
+  const a: Vec = [0, 0, 0], b: Vec = [0, 0, 0], c: Vec = [0, 0, 0];
+  const track = new Float32Array(TRACK * TRACK_STRIDE);
+  const faces = new Float32Array(PLANE_TRIS.length * 9);
+  const H = 0.04;
+
+  /** Місце й осі в момент t: дотична — куди летить, поперечне прискорення — наскільки кладеться на крило. */
+  const aim = (t: number, s: Scene | null) => {
+    course(t - H, a);
+    course(t, b);
+    course(t + H, c);
+    for (let k = 0; k < 3; k++) {
+      pos[k] = b[k];
+      F[k] = c[k] - a[k];
+    }
+    const ax = (a[0] + c[0] - 2 * b[0]) / (H * H), az = (a[2] + c[2] - 2 * b[2]) / (H * H);
+    let fl = Math.hypot(F[0], F[1], F[2]) || 1;
+    F[0] /= fl;
+    F[1] /= fl;
+    F[2] /= fl;
+    if (s && s.leave > 0) {
+      // Після надсилання: плавний розворот праворуч угору й до глядача, далі — розгін геть.
+      const q = smooth(s.leave), side = Math.sin(q * Math.PI) * 0.8;
+      const ex = 0.8, ey = -0.5, ez = -0.33;
+      const rx = -F[2], rz = F[0];
+      F[0] = F[0] * (1 - q) + ex * q + rx * side;
+      F[1] = F[1] * (1 - q) + ey * q;
+      F[2] = F[2] * (1 - q) + ez * q + rz * side;
+      fl = Math.hypot(F[0], F[1], F[2]) || 1;
+      F[0] /= fl;
+      F[1] /= fl;
+      F[2] /= fl;
+      const run = s.leave * s.leave * 0.35 + s.fly * s.fly * 6;
+      pos[0] += ex * run;
+      pos[1] += ey * run;
+      pos[2] += ez * run * 0.35;
+    }
+    // Убік = уперед × униз.
+    const rl = Math.hypot(F[2], F[0]) || 1;
+    const rx = -F[2] / rl, rz = F[0] / rl;
+    const dx = -rz * F[1], dy = rz * F[0] - rx * F[2], dz = rx * F[1];
+    // Крен у бік повороту.
+    const turn = ax * rx + az * rz;
+    const bank = Math.max(-0.95, Math.min(0.95, Math.atan(turn * 1.5)));
+    const cb = Math.cos(bank), sb = Math.sin(bank);
+    D[0] = dx * cb - rx * sb;
+    D[1] = dy * cb;
+    D[2] = dz * cb - rz * sb;
+    R[0] = rx * cb + dx * sb;
+    R[1] = dy * sb;
+    R[2] = rz * cb + dz * sb;
+  };
+  const world = (x: number, y: number, z: number, out: Float32Array, o: number) => {
+    for (let k = 0; k < 3; k++) out[o + k] = pos[k] + (F[k] * x + D[k] * y + R[k] * z) * PLANE_SIZE;
+  };
+
+  return {
+    flies: true,
+    faces,
+    fly(s) {
+      for (let j = 0; j < TRACK; j++) {
+        aim(s.time - (j / (TRACK - 1)) * TRAIL, null);
+        const o = j * TRACK_STRIDE;
+        world(-0.85, 0, 0, track, o);
+        world(-0.8, -0.16, -0.78, track, o + 3);
+        world(-0.8, -0.16, 0.78, track, o + 6);
+        track.set(R, o + 9);
+        track.set(D, o + 12);
+      }
+      aim(s.time, s);
+      PLANE_TRIS.forEach((tri, i) => tri.forEach((v, j) => world(v[0], v[1], v[2], faces, i * 9 + j * 3)));
+    },
+    setup(p, o) {
+      const r = rnd();
+      if (r < 0.3) {
+        // Слід: половина з хвоста, решта — завитки з кінчиків крил.
+        p[o] = rnd();
+        p[o + 1] = rnd() < 0.5 ? 0 : rnd() < 0.5 ? 1 : 2;
+        p[o + 2] = (rnd() - 0.5) * 1.6;
+        for (let k = 3; k < 6; k++) p[o + k] = rnd() + rnd() + rnd() - 1.5;
+        p[o + 6] = LOOSE;
+        p[o + 7] = 1;
+        return;
+      }
+      if (r < 0.4) {
+        // Тінь: точка літачка, покладена на підлогу, розмита.
+        triPoint(pickTri(PLANE_TRIS), p, o, 0);
+        p[o + 3] = (rnd() + rnd() - 1) * 0.16;
+        p[o + 4] = (rnd() + rnd() - 1) * 0.16;
+        p[o + 6] = LOOSE;
+        p[o + 7] = 3;
+        return;
+      }
+      const tri = pickTri(PLANE_TRIS), index = PLANE_TRIS.indexOf(tri);
+      triPoint(tri, p, o, 0.2);
+      if (index < 2 && rnd() < 0.09) {
+        // Згин на крилі: від носа до задньої кромки.
+        const u = rnd(), end = 0.5;
+        for (let k = 0; k < 3; k++) p[o + k] = tri[0][k] + (tri[1][k] + (tri[2][k] - tri[1][k]) * end - tri[0][k]) * u;
+        p[o + 6] = EDGE;
+      }
+      p[o + 7] = index;
+    },
+    pose(p, o, s, out) {
+      if (p[o + 6] === LOOSE && p[o + 7] === 1) {
+        // Пилинка сходить із літачка й лишається, де зійшла; лише поволі розходиться завитком і тане.
+        const age = (p[o] + s.time / TRAIL) % 1;
+        const at = age * (TRACK - 1), j = Math.min(TRACK - 2, Math.floor(at)), f = at - j;
+        const t0 = j * TRACK_STRIDE, t1 = t0 + TRACK_STRIDE, from = p[o + 1] * 3;
+        const tail = p[o + 1] === 0;
+        const curl = (s.time - age * TRAIL) * 5 + p[o + 2];
+        const radius = tail ? 0.02 + 0.05 * age : 0.008 + 0.075 * age;
+        const cr = Math.cos(curl) * radius, cd = Math.sin(curl) * radius, loose = 0.008 + 0.06 * age;
+        for (let k = 0; k < 3; k++) {
+          const base = track[t0 + from + k] + (track[t1 + from + k] - track[t0 + from + k]) * f;
+          out[k] = base + track[t0 + 9 + k] * cr + track[t0 + 12 + k] * cd + p[o + 3 + k] * loose;
+        }
+        out[6] = LOOSE;
+        out[7] = Math.min(1, age * 16) * Math.pow(1 - age, 1.5) * (tail ? 0.75 : 0.6) * (1 - s.leave * 0.6);
+        return;
+      }
+      world(p[o], p[o + 1], p[o + 2], out, 0);
+      if (p[o + 6] === LOOSE) {
+        // Тінь їде підлогою під літачком: що вище він, то вона блідіша й ширша.
+        const high = clamp((FLOOR - out[1]) / 1.4);
+        out[0] += p[o + 3] * (0.5 + high);
+        out[1] = FLOOR;
+        out[2] += p[o + 4] * (0.5 + high);
+        out[6] = LOOSE;
+        out[7] = 0.5 - high * 0.22;
+        return;
+      }
+      for (let k = 0; k < 3; k++) out[3 + k] = F[k] * p[o + 3] + D[k] * p[o + 4] + R[k] * p[o + 5];
+      out[6] = p[o + 6];
+      out[7] = 1;
+    },
+  };
+};
+const plane = makePlane();
 
 /** Конверт: клапан дихає — повільно відкривається й закривається, з нього визирає лист. */
 const envelope: Figure = {
@@ -396,8 +502,8 @@ const LIGHT = unit([-0.5, -0.8, -0.6]);
  * пливе, гойдається й повертається за курсором; курсор розносить пил, як вітер, і він
  * повертається. Тіні, згини й краї — густішим пилом (кольором `ink` на світлому тлі).
  *
- * Фігури (`figure`): `plane` — паперовий літачок, що летить хвилястою траєкторією з креном, зі слідом,
- * пилом «зустрічного повітря» й тінню внизу; `envelope` — конверт, клапан якого
+ * Фігури (`figure`): `plane` — паперовий літачок, що літає об'ємною вісімкою: ніс — куди летить, у
+ * поворотах крен, слід із хвоста й кінчиків крил лишається в повітрі й тане, тінь їде підлогою; `envelope` — конверт, клапан якого
  * дихає й відкривається ширше, поки людина друкує; `bubble` — бульбашка повідомлення з
  * кульками «друкує…», що біжать швидше під час введення; `pair` — дві кулі й нитка між ними, яка
  * натягується й товщає, коли форма заповнюється; `scroll` — аркуш, що розгортається з трубки,
@@ -441,6 +547,7 @@ export function ContactFigure({ figure = "plane", className }: { figure?: Contac
     const params = new Float32Array(COUNT * P);
     for (let i = 0; i < COUNT; i++) fig.setup(params, i * P);
     const out = new Float32Array(8);
+    const flat = new Float32Array(fig.faces?.length ?? 0);
 
     const px = new Float32Array(COUNT);
     const py = new Float32Array(COUNT);
@@ -506,7 +613,7 @@ export function ContactFigure({ figure = "plane", className }: { figure?: Contac
     };
 
     // Форма: друк і заповненість полів.
-    const scene: Scene = { time: 0, typing: 0, fill: 0, scroll: reduce ? 1 : 0, leave: 0 };
+    const scene: Scene = { time: 0, typing: 0, fill: 0, scroll: reduce ? 1 : 0, leave: 0, fly: 0 };
     const onInput = () => {
       scene.typing = Math.min(1, scene.typing + 0.35);
     };
@@ -518,7 +625,7 @@ export function ContactFigure({ figure = "plane", className }: { figure?: Contac
 
     // Збирання: 0 — пил розкиданий, 1 — фігура зібрана. Після надсилання: секунди від надсилання.
     let gather = reduce ? 1 : 0, sentAt = -1, sentSeen = false;
-    let last = performance.now(), frame = 0, visible = false, rotY = fig.yaw?.[0] ?? -0.5, rotX = -0.35, nose = 0;
+    let last = performance.now(), frame = 0, visible = false, rotY = fig.fly ? 0 : -0.5, rotX = fig.fly ? 0.26 : -0.35;
     const formState = () => block.querySelector<HTMLElement>("[data-contact-state]")?.dataset.contactState;
 
     const step = (k: number) => {
@@ -534,7 +641,7 @@ export function ContactFigure({ figure = "plane", className }: { figure?: Contac
         if (t > (fig.flies ? 2.1 : 3.2)) {
           // Фігура пішла — пил розлітається й збирається в нову.
           sentAt = -1;
-          s.leave = 0;
+          s.leave = fly = 0;
           gather = 0;
           scatter();
         }
@@ -546,20 +653,37 @@ export function ContactFigure({ figure = "plane", className }: { figure?: Contac
       const box = block.getBoundingClientRect();
       if (!reduce) s.scroll = clamp((window.innerHeight - box.top) / (window.innerHeight * 0.9));
 
-      // Похитування й поворот за курсором — видно, що фігура об'ємна.
-      const [yaw, sway] = fig.yaw ?? [-0.5, 0.42];
-      rotY += (yaw + Math.sin(s.time * 0.25) * sway + pointer.tiltX * 0.28 - rotY) * 0.025 * k;
-      rotX += (-0.42 + Math.sin(s.time * 0.45 + 0.8) * 0.04 + pointer.tiltY * 0.2 - rotX) * 0.04 * k;
-      const [pathX, pathY, roll] = !reduce && fig.path ? fig.path(s.time) : [0, 0, 0];
-      // Ніс тягнеться за курсором угору й униз.
-      nose += (pointer.tiltY * 0.18 - nose) * 0.025 * k;
-      const rotZ = Math.sin(s.time * 0.45) * 0.025 + roll * 0.5 - fly * 0.5 + nose;
+      s.fly = fly;
+      fig.fly?.(s);
+      // Фігура, що літає сама: камера дивиться трохи згори й повертається за курсором. Решта — похитуються
+      // на місці й повертаються за курсором, щоб було видно об'єм.
+      if (fig.fly) {
+        rotY += (pointer.tiltX * 0.22 - rotY) * 0.03 * k;
+        rotX += (0.26 + pointer.tiltY * 0.1 - rotX) * 0.03 * k;
+      } else {
+        rotY += (-0.5 + Math.sin(s.time * 0.4) * 0.42 + pointer.tiltX * 0.5 - rotY) * 0.04 * k;
+        rotX += (-0.42 + Math.sin(s.time * 0.9 + 0.8) * 0.08 + pointer.tiltY * 0.3 - rotX) * 0.04 * k;
+      }
+      const rotZ = fig.fly ? 0 : Math.sin(s.time * 0.9) * 0.05 - fly * 0.5;
       const cY = Math.cos(rotY), sY = Math.sin(rotY), cX = Math.cos(rotX), sX = Math.sin(rotX);
       const cZ = Math.cos(rotZ), sZ = Math.sin(rotZ);
       // Фігура пливе вгору-вниз; у польоті — розганяється праворуч угору.
-      const go = fly * fly;
-      const ox = cx + pathX * scale + go * width * 0.9;
-      const oy = cy + pathY * scale + Math.sin(s.time * 0.4) * scale * 0.03 - go * height * 0.7;
+      const go = fig.fly ? 0 : fly * fly;
+      const ox = cx + go * width * 0.9;
+      const oy = cy + (fig.fly ? -0.12 * scale : Math.sin(s.time * 0.8) * scale * 0.06) - go * height * 0.7;
+
+      // Непрозорі грані на полотні: x, y і 1/глибина кожної вершини.
+      const faces = fig.faces, faceCount = faces ? faces.length / 9 : 0;
+      if (faces) {
+        for (let v = 0; v < faceCount * 3; v++) {
+          const x = faces[v * 3], y = faces[v * 3 + 1], z = faces[v * 3 + 2];
+          const x1 = x * cY + z * sY, zy = -x * sY + z * cY;
+          const y1 = y * cX - zy * sX, inv = 1 / Math.max(CAMERA * 0.35, CAMERA + y * sX + zy * cX);
+          flat[v * 3] = ox + x1 * scale * CAMERA * inv;
+          flat[v * 3 + 1] = oy + y1 * scale * CAMERA * inv;
+          flat[v * 3 + 2] = inv;
+        }
+      }
 
       counts.fill(0);
       let drawn = 0;
@@ -593,8 +717,28 @@ export function ContactFigure({ figure = "plane", className }: { figure?: Contac
         py[i] = by + vy[i];
 
         let alpha = out[7];
+        // Пил за ближчою гранню не просвічує — літачок виглядає паперовим, а не прозорим.
+        if (faceCount && alpha > 0) {
+          const own = kind === LOOSE ? -1 : params[i * P + 7];
+          let hidden = 0;
+          for (let q = 0; q < faceCount; q++) {
+            if (q === own) continue;
+            const v = q * 9;
+            const ax = flat[v], ay = flat[v + 1], e1x = flat[v + 3] - ax, e1y = flat[v + 4] - ay, e2x = flat[v + 6] - ax, e2y = flat[v + 7] - ay;
+            const det = e1x * e2y - e2x * e1y;
+            if (Math.abs(det) < 1) continue;
+            const qx = X - ax, qy = Y - ay;
+            const u = (qx * e2y - e2x * qy) / det, w = (e1x * qy - qx * e1y) / det;
+            if (u < 0 || w < 0 || u + w > 1) continue;
+            const inv = flat[v + 2] * (1 - u - w) + flat[v + 5] * u + flat[v + 8] * w;
+            hidden = Math.max(hidden, clamp((CAMERA + z1 - 1 / inv - 0.012) / 0.03));
+          }
+          alpha *= 1 - 0.94 * hidden * m;
+        }
         if (kind === LOOSE) {
           alpha *= 1 - fly;
+          // Слід не заходить на текст і форму праворуч: тане біля краю місця фігури.
+          if (faceCount) alpha *= 1 - m * (1 - clamp((cx * 2 - X) / 70));
           size[i] = 1.1;
         } else if (alpha > 0) {
           // Нормаль тим самим поворотом.
@@ -627,9 +771,9 @@ export function ContactFigure({ figure = "plane", className }: { figure?: Contac
           const o = drawn++ * STRIDE;
           data[o] = px[i];
           data[o + 1] = py[i];
-          data[o + 2] = (1.5 + persp * 0.8) * (0.7 + grain[i] * 0.35) * (kind === EDGE ? 1.12 : 1);
+          data[o + 2] = (1.5 + persp * 0.8) * (0.7 + grain[i] * 0.35) * (kind === EDGE ? 1.12 : shadow ? 1.9 : 1);
           // Поки пил розкиданий по блоку, він блідий, щоб не заважати читати форму.
-          data[o + 3] = Math.min(1, alpha * (shadow ? 0.6 : 1.25) * (0.3 + 0.7 * m));
+          data[o + 3] = Math.min(1, alpha * (shadow ? 0.34 : 1.25) * (0.3 + 0.7 * m));
           data[o + 4] = blur;
           continue;
         }
