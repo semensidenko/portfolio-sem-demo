@@ -4,8 +4,8 @@ import { Footer } from "@/components/Footer/Footer";
 import { Header } from "@/components/Header/Header";
 import { defaultLocale, hasLocale, homePath, localePath, locales } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
-import { fontVariables } from "../fonts";
-import "../globals.css";
+import { fontVariables } from "@/app/fonts";
+import "@/app/globals.css";
 
 /** Обидві мови збираються заздалегідь як статичні сторінки. */
 export function generateStaticParams() {

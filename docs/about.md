@@ -1,6 +1,6 @@
 # Сторінка «Про мене» — `/about`
 
-Англійською — `/en/about`. Файл сторінки: [src/app/[lang]/about/page.tsx](../src/app/[lang]/about/page.tsx). Кожна секція — окремий компонент у [src/components/sections](../src/components/sections) з історією Storybook (`Sections/…`). Шапка й підвал — спільні, з [layout.md](layout.md). Тексти — розділ `aboutPage` у словниках [src/i18n/dictionaries](../src/i18n/dictionaries); українські дослівно з чернетки [drafts/about.md](drafts/about.md), англійські — переклад (перевіряє Семен).
+Англійською — `/en/about`. Файл сторінки: [src/app/(site)/[lang]/about/page.tsx](../src/app/(site)/[lang]/about/page.tsx). Кожна секція — окремий компонент у [src/components/sections](../src/components/sections) з історією Storybook (`Sections/…`). Шапка й підвал — спільні, з [layout.md](layout.md). Тексти — розділ `aboutPage` у словниках [src/i18n/dictionaries](../src/i18n/dictionaries); українські дослівно з чернетки [drafts/about.md](drafts/about.md), англійські — переклад (перевіряє Семен).
 
 Заголовок вкладки й опис для пошуку — `aboutPage.meta`; канонічна адреса й мовні версії (`hreflang`) — `/about` і `/en/about`.
 

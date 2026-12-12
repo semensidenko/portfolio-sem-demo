@@ -12,7 +12,7 @@ export interface ContactPageProps {
   email?: string;
   /** Примітка «відкриється в новій вкладці» для скрінрідера. */
   newTab?: string;
-  /** Серверна функція форми. На сайті — `submitContact` з `src/app/[lang]/contact-action.ts`. */
+  /** Серверна функція форми. На сайті — `submitContact` з `src/app/(site)/[lang]/contact-action.ts`. */
   action: ContactAction;
 }
 

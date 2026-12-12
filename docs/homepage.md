@@ -2,7 +2,7 @@
 
 Опис головної секціями зверху вниз: `id` (якір), зміст і поведінка на 375, 768, 1024 і 1440 px. Секції стоять на сторінці в цьому порядку; меню й кнопки ведуть лише на `id` з цього списку.
 
-Джерела: план сайту ([plan.md](plan.md), розділ «Блоки головної сторінки»), тексти — у словниках [src/i18n/dictionaries](../src/i18n/dictionaries) (українська — головна). Сторінка — [src/app/[lang]/page.tsx](../src/app/[lang]/page.tsx); шапка й підвал спільні для всіх сторінок — [layout.md](layout.md).
+Джерела: план сайту ([plan.md](plan.md), розділ «Блоки головної сторінки»), тексти — у словниках [src/i18n/dictionaries](../src/i18n/dictionaries) (українська — головна). Сторінка — [src/app/(site)/[lang]/page.tsx](../src/app/(site)/[lang]/page.tsx); шапка й підвал спільні для всіх сторінок — [layout.md](layout.md).
 
 ## Ширини
 
@@ -29,7 +29,7 @@
 
 ### 1. Навігація
 
-Спільна для всіх сторінок: опис — у [layout.md](layout.md), код — у [src/app/[lang]/layout.tsx](../src/app/[lang]/layout.tsx). На головній кнопка запиту в шапці з'являється, коли прокручено кнопку першого екрана (`id="hero-cta"`).
+Спільна для всіх сторінок: опис — у [layout.md](layout.md), код — у [src/app/(site)/[lang]/layout.tsx](../src/app/(site)/[lang]/layout.tsx). На головній кнопка запиту в шапці з'являється, коли прокручено кнопку першого екрана (`id="hero-cta"`).
 
 ### 2. Перший екран (без `id`: `#top` веде в самий верх сторінки)
 
@@ -107,7 +107,7 @@
 
 ### 8. Підвал — `#footer`
 
-Спільний для всіх сторінок: опис — у [layout.md](layout.md), код — у [src/app/[lang]/layout.tsx](../src/app/[lang]/layout.tsx).
+Спільний для всіх сторінок: опис — у [layout.md](layout.md), код — у [src/app/(site)/[lang]/layout.tsx](../src/app/(site)/[lang]/layout.tsx).
 
 ## Відкриті питання
 

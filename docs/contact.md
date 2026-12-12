@@ -1,6 +1,6 @@
 # Сторінка «Контакти» — `/contact`
 
-Англійською — `/en/contact`. Файл сторінки: [src/app/[lang]/contact/page.tsx](../src/app/[lang]/contact/page.tsx), вміст — компонент ContactPage. Шапка й підвал — спільні, з [layout.md](layout.md). Тексти — розділ `contactPage` у словниках [src/i18n/dictionaries](../src/i18n/dictionaries), форма бере тексти з `contact` (як на головній).
+Англійською — `/en/contact`. Файл сторінки: [src/app/(site)/[lang]/contact/page.tsx](../src/app/(site)/[lang]/contact/page.tsx), вміст — компонент ContactPage. Шапка й підвал — спільні, з [layout.md](layout.md). Тексти — розділ `contactPage` у словниках [src/i18n/dictionaries](../src/i18n/dictionaries), форма бере тексти з `contact` (як на головній).
 
 Заголовок вкладки й опис для пошуку — `contactPage.meta`; канонічна адреса й мовні версії (`hreflang`) — `/contact` і `/en/contact`.
 

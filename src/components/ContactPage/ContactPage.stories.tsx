@@ -48,7 +48,7 @@ const description = `
 
 **Токени:** кольори \`ink\`, \`ink-muted\`, \`line\`; текст \`text-poster\`, \`text-lead\`, \`text-heading\`; ширина \`max-w-page\`; відступи \`py-section\`, 4, 8, 7.5 (30px полів від 1024px, як у першого екрана).
 
-**Як брати в код** (\`src/app/[lang]/contact/page.tsx\`)
+**Як брати в код** (\`src/app/(site)/[lang]/contact/page.tsx\`)
 
 \`\`\`tsx
 <ContactPage texts={t.contactPage} formTexts={t.contact} email={t.footer.email} newTab={t.footer.newTab} action={submitContact} />

@@ -27,7 +27,7 @@ const description = `
 
 **Токени:** текст \`text-section\` (заголовок, \`uppercase\`, як заголовки блоків головної; не ширший за колонки до фото), \`text-label\` (ролі й підпис, \`uppercase\`), \`text-body\` \`ink-muted\` (біо); кольори \`ink\`, \`ink-muted\`, \`line\`; пропорція \`aspect-portrait\`; фото — як на першому екрані головної: рамка \`bg-line\`, те саме кадрування, без нахилу; радіус \`rounded-card\`; ширина \`max-w-page\`; відступ над секцією \`pt-section\`; проміжки 2, 3, 6, 8.
 
-**Як брати в код** (\`src/app/[lang]/about/page.tsx\`)
+**Як брати в код** (\`src/app/(site)/[lang]/about/page.tsx\`)
 
 \`\`\`tsx
 <AboutIntro title={t.aboutPage.title} roles={t.aboutPage.roles} label={t.aboutPage.label} bio={t.aboutPage.bio} photoAlt={t.aboutPage.photoAlt} />

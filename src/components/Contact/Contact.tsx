@@ -8,7 +8,7 @@ import type { ContactAction, ContactTexts } from "./ContactForm";
 export interface ContactProps {
   /** Тексти блоку й форми — розділ `contact` словника мови. */
   texts?: ContactTexts;
-  /** Серверна функція форми. На сайті — `submitContact` з `src/app/[lang]/contact-action.ts`. */
+  /** Серверна функція форми. На сайті — `submitContact` з `src/app/(site)/[lang]/contact-action.ts`. */
   action: ContactAction;
   /** Фігура з пилу ліворуч: літачок, конверт, бульбашка, двоє або аркуш (див. ContactFigure). */
   figure?: ContactFigureKind;

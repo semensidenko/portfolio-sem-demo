@@ -1,6 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Keystatic у GitHub-режимі відкриває локальну адмінку на 127.0.0.1, а не на localhost.
+  allowedDevOrigins: ["127.0.0.1"],
   // Storybook збирається в public/storybook і відкривається за адресою /storybook.
   // Next.js не віддає index.html для теки, а Storybook вантажить файли відносними шляхами,
   // тому /storybook (і /storybook/) переадресовуємо прямо на /storybook/index.html.
