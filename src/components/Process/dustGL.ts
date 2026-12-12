@@ -44,17 +44,31 @@ void main() {
 }
 `;
 
+/** Колір токена (#rgb чи #rrggbb) числами 0–1. Нерозпізнаний — білий. */
+export const hexToRgb = (color: string): [number, number, number] => {
+  const hex = color.trim().replace("#", "");
+  const full = hex.length === 3 ? hex.replace(/./g, (c) => c + c) : hex;
+  const [r, g, b] = [0, 2, 4].map((i) => parseInt(full.slice(i, i + 2), 16) / 255).map((v) => (Number.isNaN(v) ? 1 : v));
+  return [r, g, b];
+};
+
 export interface DustGL {
-  /** Перемалювати n пилинок з масиву data (по STRIDE чисел). */
-  draw(data: Float32Array, n: number): void;
+  /**
+   * Намалювати n пилинок з масиву data (по STRIDE чисел). Полотно спершу очищується; `keep` — домалювати
+   * поверх намальованого (наприклад, пил перед літаком у «Контактах»).
+   */
+  draw(data: Float32Array, n: number, keep?: boolean): void;
   /** Новий розмір полотна (CSS px) і щільність пікселів. */
   resize(width: number, height: number, dpr: number): void;
   dispose(): void;
 }
 
-/** Створює малювання пилу на полотні або повертає null, якщо WebGL недоступний. */
-export function createDustGL(canvas: HTMLCanvasElement, color: string): DustGL | null {
-  const gl = canvas.getContext("webgl", { alpha: true, antialias: false, premultipliedAlpha: true });
+/**
+ * Створює малювання пилу на полотні або повертає null, якщо WebGL недоступний. `antialias` — згладжені краї
+ * для 3D-моделі на тому самому полотні (самому пилу не потрібні).
+ */
+export function createDustGL(canvas: HTMLCanvasElement, color: string, antialias = false): DustGL | null {
+  const gl = canvas.getContext("webgl", { alpha: true, antialias, premultipliedAlpha: true });
   if (!gl) return null;
 
   const compile = (type: number, source: string) => {
@@ -77,27 +91,30 @@ export function createDustGL(canvas: HTMLCanvasElement, color: string): DustGL |
   const buffer = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
   const bytes = STRIDE * 4;
-  const attr = (name: string, size: number, offset: number) => {
-    const loc = gl.getAttribLocation(program, name);
-    gl.enableVertexAttribArray(loc);
-    gl.vertexAttribPointer(loc, size, gl.FLOAT, false, bytes, offset * 4);
+  const attributes = (
+    [
+      ["aPos", 2, 0],
+      ["aSize", 1, 2],
+      ["aAlpha", 1, 3],
+      ["aBlur", 1, 4],
+    ] as const
+  ).map(([name, size, offset]) => ({ at: gl.getAttribLocation(program, name), size, offset }));
+  /** Повертає контексту стан пилу: на полотні може малювати ще хтось. */
+  const bind = () => {
+    gl.useProgram(program);
+    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+    for (const a of attributes) {
+      gl.enableVertexAttribArray(a.at);
+      gl.vertexAttribPointer(a.at, a.size, gl.FLOAT, false, bytes, a.offset * 4);
+    }
   };
-  attr("aPos", 2, 0);
-  attr("aSize", 1, 2);
-  attr("aAlpha", 1, 3);
-  attr("aBlur", 1, 4);
+  bind();
 
   const uRes = gl.getUniformLocation(program, "uRes");
   const uDpr = gl.getUniformLocation(program, "uDpr");
   const uColor = gl.getUniformLocation(program, "uColor");
 
-  // Колір пилу з токена (#rrggbb).
-  const hex = color.replace("#", "");
-  const full = hex.length === 3 ? hex.replace(/./g, (c) => c + c) : hex;
-  const rgb = [0, 2, 4].map((i) => parseInt(full.slice(i, i + 2), 16) / 255);
-  // Нерозпізнаний колір — білий; нуль (чорний пил на світлому тлі) — справжнє значення, не помилка.
-  const [red, green, blue] = rgb.map((v) => (Number.isNaN(v) ? 1 : v));
-  gl.uniform3f(uColor, red, green, blue);
+  gl.uniform3fv(uColor, hexToRgb(color));
 
   // «Екранне» змішування (screen): світло накопичується, але наближається до кольору пилу плавно,
   // не перепалюючись. Прозорість полотна теж накопичується, щоб воно лягало на чорне тло.
@@ -113,11 +130,13 @@ export function createDustGL(canvas: HTMLCanvasElement, color: string): DustGL |
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
       gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.useProgram(program);
       gl.uniform2f(uRes, width, height);
       gl.uniform1f(uDpr, dpr);
     },
-    draw(data, n) {
-      gl.clear(gl.COLOR_BUFFER_BIT);
+    draw(data, n, keep = false) {
+      if (!keep) gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      bind();
       if (data.length > capacity) {
         capacity = data.length;
         gl.bufferData(gl.ARRAY_BUFFER, data, gl.DYNAMIC_DRAW);
