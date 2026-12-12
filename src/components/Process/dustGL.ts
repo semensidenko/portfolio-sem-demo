@@ -95,10 +95,13 @@ export function createDustGL(canvas: HTMLCanvasElement, color: string): DustGL |
   const hex = color.replace("#", "");
   const full = hex.length === 3 ? hex.replace(/./g, (c) => c + c) : hex;
   const rgb = [0, 2, 4].map((i) => parseInt(full.slice(i, i + 2), 16) / 255);
-  gl.uniform3f(uColor, rgb[0] || 1, rgb[1] || 1, rgb[2] || 1);
+  // Нерозпізнаний колір — білий; нуль (чорний пил на світлому тлі) — справжнє значення, не помилка.
+  const [red, green, blue] = rgb.map((v) => (Number.isNaN(v) ? 1 : v));
+  gl.uniform3f(uColor, red, green, blue);
 
   // «Екранне» змішування (screen): світло накопичується, але наближається до кольору пилу плавно,
   // не перепалюючись. Прозорість полотна теж накопичується, щоб воно лягало на чорне тло.
+  // Для чорного пилу це звичайне накладання: темний пил густішає на світлому тлі («Контакти»).
   gl.enable(gl.BLEND);
   gl.blendFuncSeparate(gl.ONE, gl.ONE_MINUS_SRC_COLOR, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   gl.clearColor(0, 0, 0, 0);

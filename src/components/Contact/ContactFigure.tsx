@@ -1,13 +1,21 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { createDustGL, STRIDE } from "../Process/dustGL";
 
-/** Пилинок у фігурі. */
-const COUNT = 7000;
+/** Пилинок у фігурі: з WebGL / без нього (тоді малює процесор). */
+const COUNT_GL = 14000;
+const COUNT_2D = 7000;
 /** Рівнів щільності: пилинки малюються пачками, по одній заливці на рівень. */
 const LEVELS = 12;
 /** Найбільша щільність пікселів полотна. */
 const MAX_DPR = 1.25;
+/** Те саме для полотна WebGL. */
+const MAX_DPR_GL = 2;
+/** Площина фокуса (глибина, де пил найрізкіший): корпус фігури, трохи ближче до глядача. */
+const FOCUS = -0.15;
+/** Вільних розмитих пилинок довкола фігури (лише з WebGL): перед нею й далеко позаду. */
+const FIELD = 90;
 /** Радіус «вітру» курсора, px. */
 const WIND_RADIUS = 170;
 /** Відстань камери (у розмірах фігури): менше — сильніша перспектива. */
@@ -21,6 +29,8 @@ const TAU = Math.PI * 2;
 const rnd = Math.random;
 const clamp = (x: number) => Math.max(0, Math.min(1, x));
 const smooth = (t: number) => t * t * (3 - 2 * t);
+/** М'якша крива: плавний старт і зупинка — для перельоту пилу у фігуру. */
+const soft = (t: number) => t * t * t * (t * (t * 6 - 15) + 10);
 
 type Vec = [number, number, number];
 const sub = (a: Vec, b: Vec): Vec => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
@@ -57,6 +67,8 @@ interface Figure {
   pose(p: Float32Array, o: number, s: Scene, out: Float32Array): void;
   /** Після надсилання фігура відлітає (інакше лишається на місці, як двоє, що злилися). */
   flies: boolean;
+  /** Поворот, у якому фігура стоїть (радіани навколо вертикалі), і розмах похитування. Без нього — −0.5 і 0.42. */
+  yaw?: [number, number];
   /** Власний політ фігури: зсув x, y (у розмірах фігури) і крен у радіанах. */
   path?(time: number): [number, number, number];
 }
@@ -145,6 +157,8 @@ const pickTri = (tris: Vec[][]) => {
 /** Вид вільної пилинки літачка (p[7]): 1 — слід позаду, 2 — зустрічне повітря, 3 — тінь унизу. */
 const plane: Figure = {
   flies: true,
+  // Носом до глядача: сильна перспектива, літачок ніби вилітає з екрана.
+  yaw: [0.5, 0.26],
   // Летить хвилястою траєкторією: вгору-вниз і трохи вперед-назад, з креном на поворотах.
   path: (t) => [Math.sin(t * 0.45) * 0.3, Math.sin(t * 0.9) * 0.16, Math.cos(t * 0.9) * 0.22],
   setup(p, o) {
@@ -160,8 +174,8 @@ const plane: Figure = {
       // Тінь: точка літачка, покладена на «підлогу» під ним, трохи розмита.
       const tri = pickTri(PLANE_TRIS);
       triPoint(tri, p, o, 0);
-      p[o + 3] = (rnd() - 0.5) * 0.12;
-      p[o + 4] = (rnd() - 0.5) * 0.12;
+      p[o + 3] = (rnd() + rnd() - 1) * 0.3;
+      p[o + 4] = (rnd() + rnd() - 1) * 0.3;
       p[o + 6] = LOOSE;
       p[o + 7] = 3;
       return;
@@ -199,7 +213,10 @@ const plane: Figure = {
       put(out, TAIL[0] - t * 2.2, TAIL[1] + Math.sin(t * 6 - s.time * 2) * 0.08 * t + t * 0.2 + p[o + 1] * spread * 0.5, Math.sin(p[o + 1] * 9) * spread, 0, 0, 0, LOOSE, (1 - t) * 0.7);
       return;
     }
-    put(out, p[o], p[o + 1], p[o + 2], p[o + 3], p[o + 4], p[o + 5], p[o + 6]);
+    // Крила ледь згинаються на повітрі: що далі від корпусу, то сильніше; ближче до хвоста — більше, ніж біля носа.
+    const span = Math.abs(p[o + 2]) / 0.78;
+    const flex = Math.sin(s.time * 2.1 - p[o] * 1.4) * 0.07 * span * span;
+    put(out, p[o], p[o + 1] + flex, p[o + 2], p[o + 3], p[o + 4], p[o + 5], p[o + 6]);
   },
 };
 
@@ -388,12 +405,17 @@ const LIGHT = unit([-0.5, -0.8, -0.6]);
  * готується (конверт закривається, бульбашка стискається, аркуш згортається) і відлітає праворуч
  * угору, а на її місці збирається нова; кулі `pair` натомість зливаються в одну.
  *
+ * Пил малює відеокарта (dustGL.ts зі «Процесу»): м'які темні пилинки й глибина різкості — ближні й дальні
+ * частини розмиті, довкола пливе трохи вільного розмитого пилу. Без WebGL — квадратики на 2D-полотні. Пил
+ * тримає форму щільно, без коливань; зсуває його лише вітер курсора, і цей зсув плавно згасає.
+ *
  * Полотно — на весь блок (батькові потрібні `relative` і `isolate`), фігура стоїть по центру
  * елемента з `data-matter-anchor`. Анімується, лише поки блок на екрані; з вимкненими анімаціями
  * фігура зібрана й нерухома. Стан пилинок — у typed-масивах: за кадр нічого не створюється.
  */
 export function ContactFigure({ figure = "plane", className }: { figure?: ContactFigureKind; className?: string }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const glRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -403,6 +425,18 @@ export function ContactFigure({ figure = "plane", className }: { figure?: Contac
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const color = getComputedStyle(canvas).getPropertyValue("--color-ink").trim();
     const fig = FIGURES[figure] ?? plane;
+    const dust = glRef.current ? createDustGL(glRef.current, color) : null;
+    const COUNT = dust ? COUNT_GL : COUNT_2D;
+    const data = new Float32Array((COUNT + FIELD) * STRIDE);
+    // Вільний пил для глибини: x, y, z і фаза дрейфу. Більшість — перед фігурою, решта — далеко позаду.
+    const field = new Float32Array(FIELD * 4);
+    for (let j = 0; j < FIELD; j++) {
+      const near = rnd() < 0.65;
+      field[j * 4] = (rnd() * 2 - 1) * (near ? 1.9 : 3);
+      field[j * 4 + 1] = (rnd() * 2 - 1) * (near ? 1.3 : 2);
+      field[j * 4 + 2] = near ? -0.5 - rnd() * 0.8 : 1 + rnd() * 2;
+      field[j * 4 + 3] = rnd() * TAU;
+    }
 
     const params = new Float32Array(COUNT * P);
     for (let i = 0; i < COUNT; i++) fig.setup(params, i * P);
@@ -410,6 +444,9 @@ export function ContactFigure({ figure = "plane", className }: { figure?: Contac
 
     const px = new Float32Array(COUNT);
     const py = new Float32Array(COUNT);
+    // Звідки пилинка прилітає, і її зсув від вітру курсора.
+    const sx = new Float32Array(COUNT);
+    const sy = new Float32Array(COUNT);
     const vx = new Float32Array(COUNT);
     const vy = new Float32Array(COUNT);
     // Кожна пилинка прилітає у свій момент — фігура збирається, а не з'являється.
@@ -422,8 +459,8 @@ export function ContactFigure({ figure = "plane", className }: { figure?: Contac
     let width = 0, height = 0, cx = 0, cy = 0, scale = 0;
     const scatter = () => {
       for (let i = 0; i < COUNT; i++) {
-        px[i] = rnd() * width;
-        py[i] = rnd() * height;
+        sx[i] = rnd() * width;
+        sy[i] = rnd() * height;
         vx[i] = vy[i] = 0;
       }
     };
@@ -434,6 +471,7 @@ export function ContactFigure({ figure = "plane", className }: { figure?: Contac
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      dust?.resize(width, height, Math.min(window.devicePixelRatio || 1, MAX_DPR_GL));
       const box = block.getBoundingClientRect();
       const place = block.querySelector("[data-matter-anchor]")?.getBoundingClientRect();
       if (place && place.width > 0) {
@@ -455,8 +493,12 @@ export function ContactFigure({ figure = "plane", className }: { figure?: Contac
       pointer.vy += y - pointer.y;
       pointer.x = x;
       pointer.y = y;
-      pointer.tiltX = Math.max(-1, Math.min(1, (x - cx) / (width * 0.5)));
-      pointer.tiltY = Math.max(-1, Math.min(1, (y - cy) / (height * 0.5)));
+      // Фігура тягнеться за курсором; коли він на самій фігурі — поворот тримається, курсор лише розвіює пил.
+      const fx = x - cx, fy = y - cy;
+      if (fx * fx + fy * fy > scale * scale) {
+        pointer.tiltX = Math.max(-1, Math.min(1, fx / (width * 0.5)));
+        pointer.tiltY = Math.max(-1, Math.min(1, fy / (height * 0.5)));
+      }
     };
     const onLeave = () => {
       pointer.x = pointer.y = -1e4;
@@ -476,7 +518,7 @@ export function ContactFigure({ figure = "plane", className }: { figure?: Contac
 
     // Збирання: 0 — пил розкиданий, 1 — фігура зібрана. Після надсилання: секунди від надсилання.
     let gather = reduce ? 1 : 0, sentAt = -1, sentSeen = false;
-    let last = performance.now(), frame = 0, visible = false, rotY = -0.5, rotX = -0.35;
+    let last = performance.now(), frame = 0, visible = false, rotY = fig.yaw?.[0] ?? -0.5, rotX = -0.35, nose = 0;
     const formState = () => block.querySelector<HTMLElement>("[data-contact-state]")?.dataset.contactState;
 
     const step = (k: number) => {
@@ -504,10 +546,13 @@ export function ContactFigure({ figure = "plane", className }: { figure?: Contac
       if (!reduce) s.scroll = clamp((window.innerHeight - box.top) / (window.innerHeight * 0.9));
 
       // Похитування й поворот за курсором — видно, що фігура об'ємна.
-      rotY += (-0.5 + Math.sin(s.time * 0.4) * 0.42 + pointer.tiltX * 0.5 - rotY) * 0.04 * k;
+      const [yaw, sway] = fig.yaw ?? [-0.5, 0.42];
+      rotY += (yaw + Math.sin(s.time * 0.4) * sway + pointer.tiltX * 0.4 - rotY) * 0.04 * k;
       rotX += (-0.42 + Math.sin(s.time * 0.9 + 0.8) * 0.08 + pointer.tiltY * 0.3 - rotX) * 0.04 * k;
       const [pathX, pathY, roll] = !reduce && fig.path ? fig.path(s.time) : [0, 0, 0];
-      const rotZ = Math.sin(s.time * 0.9) * 0.05 + roll * 0.5 - fly * 0.5;
+      // Ніс тягнеться за курсором угору й униз.
+      nose += (pointer.tiltY * 0.28 - nose) * 0.04 * k;
+      const rotZ = Math.sin(s.time * 0.9) * 0.05 + roll * 0.5 - fly * 0.5 + nose;
       const cY = Math.cos(rotY), sY = Math.sin(rotY), cX = Math.cos(rotX), sX = Math.sin(rotX);
       const cZ = Math.cos(rotZ), sZ = Math.sin(rotZ);
       // Фігура пливе вгору-вниз; у польоті — розганяється праворуч угору.
@@ -516,6 +561,8 @@ export function ContactFigure({ figure = "plane", className }: { figure?: Contac
       const oy = cy + pathY * scale + Math.sin(s.time * 0.8) * scale * 0.06 - go * height * 0.7;
 
       counts.fill(0);
+      let drawn = 0;
+      const settle = Math.pow(0.9, k);
       const wind2 = WIND_RADIUS * WIND_RADIUS;
       for (let i = 0; i < COUNT; i++) {
         fig.pose(params, i * P, s, out);
@@ -524,30 +571,25 @@ export function ContactFigure({ figure = "plane", className }: { figure?: Contac
         const xr = x * cZ - y * sZ, yr = x * sZ + y * cZ;
         const x1 = xr * cY + z * sY, zy = -xr * sY + z * cY;
         const y1 = yr * cX - zy * sX, z1 = yr * sX + zy * cX;
-        const persp = CAMERA / (CAMERA + z1);
+        const persp = CAMERA / Math.max(CAMERA * 0.35, CAMERA + z1);
         const X = ox + x1 * scale * persp, Y = oy + y1 * scale * persp;
 
         // Пилинка летить до свого місця: спершу ті, чия черга настала.
-        const m = smooth(clamp((gather - delay[i] * 0.6) / 0.4));
-        const pull = 0.012 + 0.07 * m;
-        let ax = (X - px[i]) * pull, ay = (Y - py[i]) * pull;
-        const mx = px[i] - pointer.x, my = py[i] - pointer.y, m2 = mx * mx + my * my;
-        if (m2 < wind2) {
+        const m = soft(clamp((gather - delay[i] * 0.6) / 0.4));
+        // Зібрана фігура тверда (без пружин і «желе»): позиція — точка фігури плюс зсув від вітру курсора,
+        // що плавно згасає. Летить пилинка легкою дугою.
+        const arc = Math.sin(m * Math.PI) * (grain[i] - 1) * 160;
+        const bx = sx[i] + (X - sx[i]) * m + arc, by = sy[i] + (Y - sy[i]) * m - Math.abs(arc) * 0.5;
+        const mx = bx + vx[i] - pointer.x, my = by + vy[i] - pointer.y, m2 = mx * mx + my * my;
+        if (!reduce && m2 < wind2) {
           const md = Math.sqrt(m2) || 1, q = (1 - md / WIND_RADIUS) ** 2;
-          ax += (pointer.vx * 0.45 + (mx / md) * 6) * q;
-          ay += (pointer.vy * 0.45 + (my / md) * 6) * q;
+          vx[i] += (pointer.vx * 0.35 + (mx / md) * 4) * q * k;
+          vy[i] += (pointer.vy * 0.35 + (my / md) * 4) * q * k;
         }
-        // Слід і зустрічне повітря швидкі: коли фігура зібрана, ставимо їх точно на місце, без пружини.
-        if (reduce || (kind === LOOSE && m > 0.99)) {
-          px[i] = X;
-          py[i] = Y;
-          vx[i] = vy[i] = 0;
-        } else {
-          vx[i] = (vx[i] + ax * k) * 0.84;
-          vy[i] = (vy[i] + ay * k) * 0.84;
-          px[i] += vx[i] * k;
-          py[i] += vy[i] * k;
-        }
+        vx[i] *= settle;
+        vy[i] *= settle;
+        px[i] = bx + vx[i];
+        py[i] = by + vy[i];
 
         let alpha = out[7];
         if (kind === LOOSE) {
@@ -576,10 +618,50 @@ export function ContactFigure({ figure = "plane", className }: { figure?: Contac
           size[i] = (0.9 + persp * 0.6) * (kind === EDGE ? 1.15 : 1);
         }
         alpha = Math.min(1, alpha * grain[i]);
+        if (dust) {
+          if (alpha <= 0 || px[i] < -20 || py[i] < -20 || px[i] > width + 20 || py[i] > height + 20) continue;
+          // Глибина різкості: що далі від площини фокуса, то більша й м'якша пилинка. Тінь на підлозі — розмита.
+          const shadow = fig === plane && kind === LOOSE && params[i * P + 7] === 3;
+          const blur = shadow ? 1 : clamp((Math.abs(z1 - FOCUS) - 0.3) * 0.5);
+          const o = drawn++ * STRIDE;
+          data[o] = px[i];
+          data[o + 1] = py[i];
+          data[o + 2] = (1.5 + persp * 0.8) * (0.7 + grain[i] * 0.35) * (kind === EDGE ? 1.12 : 1);
+          // Поки пил розкиданий по блоку, він блідий, щоб не заважати читати форму.
+          data[o + 3] = Math.min(1, alpha * (shadow ? 0.6 : 1.25) * (0.3 + 0.7 * m));
+          data[o + 4] = blur;
+          continue;
+        }
         const level = Math.min(LEVELS - 1, Math.floor(alpha * LEVELS));
         if (level > 0 && px[i] > -2 && py[i] > -2 && px[i] < width + 2 && py[i] < height + 2) {
           buckets[level][counts[level]++] = i;
         }
+      }
+
+      if (dust) {
+        // Вільний пил: проявляється разом зі збиранням фігури й повільно дрейфує.
+        for (let j = 0; j < FIELD; j++) {
+          const q = j * 4;
+          const x = field[q] + Math.sin(s.time * 0.13 + field[q + 3]) * 0.14;
+          const y = field[q + 1] + Math.cos(s.time * 0.1 + field[q + 3] * 1.7) * 0.1;
+          const z = field[q + 2];
+          const x1 = x * cY + z * sY, zy = -x * sY + z * cY;
+          const y1 = y * cX - zy * sX, z1 = y * sX + zy * cX;
+          const zz = CAMERA + z1;
+          if (zz < CAMERA * 0.3) continue;
+          const persp = CAMERA / zz;
+          const near = z1 < 0;
+          // Не заходить на форму: місце фігури симетричне навколо cx.
+          if (cx + x1 * scale * persp > cx * 2) continue;
+          const o = drawn++ * STRIDE;
+          data[o] = cx + x1 * scale * persp;
+          data[o + 1] = cy + y1 * scale * persp;
+          data[o + 2] = near ? 1.7 * persp : 1.2 * persp + 0.6;
+          data[o + 3] = (near ? 0.34 : 0.16) * gather;
+          data[o + 4] = near ? 0.9 : 0.6;
+        }
+        dust.draw(data, drawn);
+        return;
       }
 
       ctx.clearRect(0, 0, width, height);
@@ -619,7 +701,10 @@ export function ContactFigure({ figure = "plane", className }: { figure?: Contac
     ro.observe(canvas);
     if (reduce) {
       step(1);
-      return () => ro.disconnect();
+      return () => {
+        ro.disconnect();
+        dust?.dispose();
+      };
     }
 
     // Анімуємо, лише поки блок на екрані (і поки полотно не сховане на вузькому екрані).
@@ -642,14 +727,16 @@ export function ContactFigure({ figure = "plane", className }: { figure?: Contac
       block.removeEventListener("pointermove", onMove);
       block.removeEventListener("pointerleave", onLeave);
       block.removeEventListener("input", onInput);
+      dust?.dispose();
     };
   }, [figure]);
 
+  const layer = ["pointer-events-none absolute inset-0 -z-10 size-full", className].filter(Boolean).join(" ");
   return (
-    <canvas
-      ref={canvasRef}
-      aria-hidden="true"
-      className={["pointer-events-none absolute inset-0 -z-10 size-full", className].filter(Boolean).join(" ")}
-    />
+    <>
+      {/* Пил на відеокарті; друге полотно — запасне, без WebGL. */}
+      <canvas ref={glRef} aria-hidden="true" className={layer} />
+      <canvas ref={canvasRef} aria-hidden="true" className={layer} />
+    </>
   );
 }
