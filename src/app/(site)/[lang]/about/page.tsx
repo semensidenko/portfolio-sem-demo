@@ -5,26 +5,17 @@ import { AboutCta } from "@/components/sections/AboutCta/AboutCta";
 import { AboutExperience } from "@/components/sections/AboutExperience/AboutExperience";
 import { AboutIntro } from "@/components/sections/AboutIntro/AboutIntro";
 import { WORKS_HREF } from "@/content/cases";
-import { defaultLocale, hasLocale, localePath, locales } from "@/i18n/config";
+import { hasLocale, localePath } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
+import { pageMetadata } from "@/i18n/metadata";
 
 /** Заголовок, опис і мовні версії сторінки «Про мене» (замінюють значення головної з layout.tsx). */
 export async function generateMetadata({ params }: PageProps<"/[lang]/about">): Promise<Metadata> {
   const { lang } = await params;
   if (!hasLocale(lang)) return {};
-  const { aboutPage } = getDictionary(lang);
+  const { aboutPage, hero } = getDictionary(lang);
 
-  return {
-    title: aboutPage.meta.title,
-    description: aboutPage.meta.description,
-    alternates: {
-      canonical: localePath(lang, "/about"),
-      languages: {
-        ...Object.fromEntries(locales.map((l) => [l, localePath(l, "/about")])),
-        "x-default": localePath(defaultLocale, "/about"),
-      },
-    },
-  };
+  return pageMetadata({ lang, path: "/about", ...aboutPage.meta, siteName: hero.name });
 }
 
 /** Сторінка «Про мене» (docs/about.md): лише секції. Шапка, підвал і `<main>` — у layout.tsx. */

@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { CaseImage } from "@/content/caseContent";
 import { uk } from "@/i18n/dictionaries/uk";
 import { ArrowIcon } from "../../icons/ArrowIcon";
+import { TagList } from "../TagList";
 import { labelText, sectionBand, sectionContainer, sectionContent, sectionGap, sectionGrid, sectionLabel } from "../layout";
 
 export interface WorkListItem {
@@ -12,8 +13,12 @@ export interface WorkListItem {
   href: string;
   /** Формат роботи («Лендінг»). */
   format?: string;
-  /** Сфера клієнта. */
-  sphere?: string;
+  /** Роль у проєкті («UI/UX-дизайнер»). */
+  role?: string;
+  /** Рік проєкту. */
+  year?: number;
+  /** Теги. */
+  tags?: string[];
   /** Короткий опис. */
   summary?: string;
   /** Обкладинка; без неї — порожня рамка `line`. */
@@ -31,7 +36,7 @@ export interface WorkListProps {
 
 /**
  * Секція `#work-list` сторінки «Роботи»: кейси рядками на спільній сітці секцій. Кожен рядок — під тонкою
- * лінією: номер і формат, велика назва, сфера й опис — у колонках 1–3, обкладинка 4:3 — у колонках 4–6.
+ * лінією: номер і формат, велика назва, роль, рік, опис і теги — у колонках 1–3, обкладинка 4:3 — у колонках 4–6.
  * Увесь рядок веде на сторінку кейса; при наведенні кружок зі стрілкою заливається чорним, а обкладинка
  * трохи наближається. Вужче 1024px — одне під одним.
  */
@@ -63,9 +68,10 @@ export function WorkList({ title = uk.workPage.listTitle, items }: WorkListProps
                 </h3>
               </div>
               <div className="flex items-end justify-between gap-6">
-                <div className="flex min-w-0 flex-col gap-2">
-                  {item.sphere && <p className="text-heading">{item.sphere}</p>}
+                <div className="flex min-w-0 flex-col gap-3">
+                  <p className="text-heading">{[item.role, item.year].filter(Boolean).join(" · ")}</p>
                   {item.summary && <p className="text-body text-ink-muted">{item.summary}</p>}
+                  <TagList tags={item.tags ?? []} />
                 </div>
                 <span className="flex size-cta shrink-0 items-center justify-center rounded-control border border-ink-muted transition duration-200 group-hover:bg-accent group-hover:text-canvas motion-reduce:transition-none">
                   <ArrowIcon className="size-6 -rotate-45" />

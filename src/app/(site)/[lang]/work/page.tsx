@@ -4,26 +4,17 @@ import { AboutCta } from "@/components/sections/AboutCta/AboutCta";
 import { WorkIntro } from "@/components/sections/WorkIntro/WorkIntro";
 import { WorkList } from "@/components/sections/WorkList/WorkList";
 import { getWorkList } from "@/content/workReader";
-import { defaultLocale, hasLocale, localePath, locales } from "@/i18n/config";
+import { hasLocale, localePath } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
+import { pageMetadata } from "@/i18n/metadata";
 
 /** Заголовок, опис і мовні версії сторінки «Роботи». */
 export async function generateMetadata({ params }: PageProps<"/[lang]/work">): Promise<Metadata> {
   const { lang } = await params;
   if (!hasLocale(lang)) return {};
-  const { workPage } = getDictionary(lang);
+  const { workPage, hero } = getDictionary(lang);
 
-  return {
-    title: workPage.meta.title,
-    description: workPage.meta.description,
-    alternates: {
-      canonical: localePath(lang, "/work"),
-      languages: {
-        ...Object.fromEntries(locales.map((l) => [l, localePath(l, "/work")])),
-        "x-default": localePath(defaultLocale, "/work"),
-      },
-    },
-  };
+  return pageMetadata({ lang, path: "/work", ...workPage.meta, siteName: hero.name });
 }
 
 /** Сторінка «Роботи» (docs/work.md): усі опубліковані кейси з Keystatic. Шапка, підвал і `<main>` — у layout.tsx. */

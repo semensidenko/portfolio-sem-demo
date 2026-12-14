@@ -1,11 +1,19 @@
 import type { Metadata } from "next";
+import { draftMode } from "next/headers";
 import { notFound } from "next/navigation";
 import { Footer } from "@/components/Footer/Footer";
 import { Header } from "@/components/Header/Header";
-import { defaultLocale, hasLocale, homePath, localePath, locales } from "@/i18n/config";
+import { PreviewBar } from "@/components/PreviewBar/PreviewBar";
+import { hasLocale, homePath, localePath, locales } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
+import { pageMetadata } from "@/i18n/metadata";
 import { fontVariables } from "@/app/fonts";
 import "@/app/globals.css";
+
+/** Жива адреса сайту: месенджерам потрібна повна адреса картинки для шерингу. */
+const siteUrl = new URL(
+  process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000",
+);
 
 /** Обидві мови збираються заздалегідь як статичні сторінки. */
 export function generateStaticParams() {
@@ -16,19 +24,9 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Promise<Metadata> {
   const { lang } = await params;
   if (!hasLocale(lang)) return {};
-  const { meta } = getDictionary(lang);
+  const { meta, hero } = getDictionary(lang);
 
-  return {
-    title: meta.title,
-    description: meta.description,
-    alternates: {
-      canonical: homePath(lang),
-      languages: {
-        ...Object.fromEntries(locales.map((l) => [l, homePath(l)])),
-        "x-default": homePath(defaultLocale),
-      },
-    },
-  };
+  return { metadataBase: siteUrl, ...pageMetadata({ lang, path: "/", ...meta, siteName: hero.name }) };
 }
 
 /**
@@ -48,6 +46,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
   const { lang } = await params;
   if (!hasLocale(lang)) notFound();
   const t = getDictionary(lang);
+  const { isEnabled: isPreview } = await draftMode();
 
   return (
     // suppressHydrationWarning: --nav-start на <html> ставить скрипт нижче ще до React.
@@ -84,6 +83,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
           copyright={t.footer.copyright}
           toTop={t.footer.toTop}
         />
+        {isPreview && <PreviewBar label={t.preview.label} exitLabel={t.preview.exit} />}
       </body>
     </html>
   );

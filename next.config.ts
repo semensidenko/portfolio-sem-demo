@@ -10,7 +10,11 @@ const nextConfig: NextConfig = {
     return [{ source: "/storybook", destination: "/storybook/index.html", permanent: false }];
   },
   // 75 — звичайні картинки, 95 — роботи (кейси, обкладинки): на них видно дрібні тексти макетів.
-  images: { qualities: [75, 95] },
+  // raw.githubusercontent.com — лише для превʼю чернеток: картинка ще не на сайті, а вже в репозиторії.
+  images: {
+    qualities: [75, 95],
+    remotePatterns: [new URL("https://raw.githubusercontent.com/semensidenko/portfolio-sem-demo/**")],
+  },
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {

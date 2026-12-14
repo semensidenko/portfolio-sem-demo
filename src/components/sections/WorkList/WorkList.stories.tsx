@@ -10,7 +10,7 @@ const description = `
 | Пропс | Значення | За замовчуванням |
 | --- | --- | --- |
 | \`title\` | назва списку для скрінрідера (h2) | «Кейси» |
-| \`items\` | кейси: \`title\`, \`href\`, \`format\`, \`sphere\`, \`summary\`, \`cover\`, \`coverAlt\`; порожній список — секції немає | — |
+| \`items\` | кейси: \`title\`, \`href\`, \`format\`, \`role\`, \`year\`, \`tags\`, \`summary\`, \`cover\`, \`coverAlt\`; порожній список — секції немає | — |
 
 **Стани.** При наведенні на рядок кружок зі стрілкою заливається \`accent\`, обкладинка трохи наближається; фокус — контур \`accent\` навколо рядка. Без обкладинки — порожня рамка \`line\`.
 
@@ -19,7 +19,7 @@ const description = `
 - **від 1024px** (\`desk\`) — текст у колонках 1–3, обкладинка в колонках 4–6.
 - **вужче** — одне під одним.
 
-**Токени:** текст \`text-label\` (номер і формат), \`text-section\` (назва, \`uppercase\`), \`text-heading\` (сфера), \`text-body\` (опис); кольори \`ink\`, \`ink-muted\`, \`line\`, \`accent\`, \`canvas\`; пропорція \`aspect-cover\`; радіуси \`rounded-card\`, \`rounded-control\`; кружок \`size-cta\`; відступ над секцією \`pt-section\`; проміжки 2, 3, 6, 8.
+**Токени:** текст \`text-label\` (номер і формат), \`text-section\` (назва, \`uppercase\`), \`text-heading\` (роль і рік), \`text-body\` (опис, теги); кольори \`ink\`, \`ink-muted\`, \`line\`, \`accent\`, \`canvas\`; пропорція \`aspect-cover\`; радіуси \`rounded-card\`, \`rounded-control\`; кружок \`size-cta\`; відступ над секцією \`pt-section\`; проміжки 2, 3, 6, 8.
 
 **Коли використовувати.** Для повного списку робіт. На головній кейси показує CaseCarousel.
 
@@ -41,7 +41,9 @@ const meta = {
       title: work.title,
       href: `#case-${i + 1}`,
       format: work.format,
-      sphere: work.sphere,
+      role: "UI/UX-дизайнер",
+      year: 2026,
+      tags: [work.sphere, "UI/UX"],
       summary: work.description,
       cover: { src: work.image.src, width: work.image.width, height: work.image.height },
       coverAlt: work.alt,

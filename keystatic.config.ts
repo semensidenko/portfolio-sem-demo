@@ -34,6 +34,8 @@ export default config({
       // Документ по центру, решта полів збоку.
       entryLayout: "content",
       columns: ["title", "order", "draft"],
+      // Кнопка Preview в адмінці: показує й чернетку, ще до публікації.
+      previewUrl: "/api/preview/start?branch={branch}&to=/work/{slug}",
       schema: {
         title: fields.text({
           label: "Title",
@@ -51,6 +53,21 @@ export default config({
               message: "Use only lowercase English letters (a–z), numbers (0–9) and hyphens (-).",
             },
           },
+        }),
+        role: fields.text({
+          label: "Role",
+          description: "What you did on this project, e.g. “UI/UX designer”.",
+          validation: { isRequired: true },
+        }),
+        year: fields.integer({
+          label: "Year",
+          description: "The year the project was finished, four digits, e.g. 2026.",
+          validation: { isRequired: true, min: 2000, max: 2100 },
+        }),
+        tags: fields.array(fields.text({ label: "Tag", validation: { isRequired: true } }), {
+          label: "Tags",
+          description: "Two to four short words about the project, e.g. “Landing page”, “Branding”. Click Add for each tag.",
+          itemLabel: (props) => props.value,
         }),
         format: fields.text({
           label: "Format",
@@ -75,6 +92,12 @@ export default config({
           description:
             "Describe what is in the cover picture for people who can’t see it, e.g. “Homepage of the Nordic Frame website”.",
         }),
+        shareImage: fields.image({
+          label: "Share image",
+          description:
+            "The picture people see when the link is shared in a messenger. JPG or PNG only (not WebP), best 1200×630 pixels.",
+          ...workImages,
+        }),
         order: fields.integer({
           label: "Order",
           description: "Position in the list of cases: 1 comes first, then 2, and so on.",
@@ -88,6 +111,11 @@ export default config({
         // Переклад для /en. Порожнє поле — на англійській сторінці показуємо українське значення.
         en: fields.object(
           {
+            role: fields.text({ label: "Role (English)" }),
+            tags: fields.array(fields.text({ label: "Tag (English)" }), {
+              label: "Tags (English)",
+              itemLabel: (props) => props.value,
+            }),
             format: fields.text({ label: "Format (English)" }),
             sphere: fields.text({ label: "Industry (English)" }),
             summary: fields.text({ label: "Short description (English)", multiline: true }),

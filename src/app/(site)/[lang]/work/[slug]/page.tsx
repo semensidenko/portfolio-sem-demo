@@ -3,10 +3,11 @@ import { notFound } from "next/navigation";
 import { AboutCta } from "@/components/sections/AboutCta/AboutCta";
 import { CaseBody } from "@/components/sections/CaseBody/CaseBody";
 import { CaseIntro } from "@/components/sections/CaseIntro/CaseIntro";
-import { CaseNext } from "@/components/sections/CaseNext/CaseNext";
-import { getWorkCase, getWorkList } from "@/content/workReader";
-import { defaultLocale, hasLocale, localePath, locales } from "@/i18n/config";
+import { CaseOthers } from "@/components/sections/CaseOthers/CaseOthers";
+import { getPublishedWorks, getWorkCase, getWorkList } from "@/content/workReader";
+import { defaultLocale, hasLocale, localePath } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
+import { pageMetadata } from "@/i18n/metadata";
 
 /**
  * Сторінка кейса цілком статична. Для адреси, якої не було під час збірки, Next спершу чекає результату,
@@ -21,7 +22,7 @@ export const instant = false;
  * тому, поки кейсів немає, даємо адресу, якої не може бути в Keystatic: вона показує 404.
  */
 export async function generateStaticParams() {
-  const works = await getWorkList(defaultLocale);
+  const works = await getPublishedWorks(defaultLocale);
   return works.length > 0 ? works.map(({ slug }) => ({ slug })) : [{ slug: "_" }];
 }
 
@@ -31,19 +32,16 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/work/[slug
   if (!hasLocale(lang)) return {};
   const work = await getWorkCase(slug, lang);
   if (!work) return {};
-  const path = `/work/${slug}`;
+  const siteName = getDictionary(lang).hero.name;
 
-  return {
-    title: `${work.title} — ${getDictionary(lang).hero.name}`,
+  return pageMetadata({
+    lang,
+    path: `/work/${slug}`,
+    title: `${work.title} — ${siteName}`,
     description: work.summary || undefined,
-    alternates: {
-      canonical: localePath(lang, path),
-      languages: {
-        ...Object.fromEntries(locales.map((l) => [l, localePath(l, path)])),
-        "x-default": localePath(defaultLocale, path),
-      },
-    },
-  };
+    siteName,
+    image: work.shareImage,
+  });
 }
 
 /** Сторінка кейса (docs/work.md): кейс із Keystatic. Шапка, підвал і `<main>` — у layout.tsx. */
@@ -55,13 +53,17 @@ export default async function WorkPage({ params }: PageProps<"/[lang]/work/[slug
 
   const { casePage: t } = getDictionary(lang);
   const works = await getWorkList(lang);
-  // Після останнього кейса — знову перший; якщо кейс один, блоку немає.
-  const next = works[(works.findIndex((item) => item.slug === slug) + 1) % works.length];
+  // Два наступні кейси за порядком; після останнього — знову перші.
+  const index = works.findIndex((item) => item.slug === slug);
+  const others = [...works.slice(index + 1), ...works.slice(0, index)].slice(0, 2);
 
   return (
     <>
       <CaseIntro
         title={work.title}
+        role={work.role}
+        year={work.year}
+        tags={work.tags}
         format={work.format}
         sphere={work.sphere}
         summary={work.summary}
@@ -70,9 +72,17 @@ export default async function WorkPage({ params }: PageProps<"/[lang]/work/[slug
         labels={t.labels}
       />
       <CaseBody content={work.content} />
-      {next && next.slug !== slug && (
-        <CaseNext label={t.next} title={next.title} href={localePath(lang, `/work/${next.slug}`)} />
-      )}
+      <CaseOthers
+        title={t.others}
+        items={others.map((item) => ({
+          title: item.title,
+          href: localePath(lang, `/work/${item.slug}`),
+          role: item.role,
+          year: item.year,
+          cover: item.cover,
+          coverAlt: item.coverAlt || item.title,
+        }))}
+      />
       <AboutCta
         id="case-cta"
         label={t.cta.label}

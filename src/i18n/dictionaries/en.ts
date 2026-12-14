@@ -224,6 +224,7 @@ export const en: Dictionary = {
       button: "Start a project",
     },
   },
+  preview: { label: "Preview mode: drafts are visible", exit: "Exit preview" },
   workPage: {
     meta: {
       title: "Work — Semen Sidenko",
@@ -234,8 +235,8 @@ export const en: Dictionary = {
     listTitle: "Cases",
   },
   casePage: {
-    labels: { summary: "About the project", format: "Format", sphere: "Industry" },
-    next: "Next case",
+    labels: { summary: "About the project", role: "Role", year: "Year", format: "Format", sphere: "Industry", tags: "Tags" },
+    others: "Other projects",
     cta: {
       label: "Contact",
       title: "Tell me about your task, and I'll suggest how to solve it.",
