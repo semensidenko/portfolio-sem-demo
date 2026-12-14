@@ -9,6 +9,8 @@ import { HeaderCta } from "./HeaderCta";
 export interface HeaderProps {
   /** Ім'я в логотипі для скрінрідера (видимий знак — «sd.»). */
   logo?: string;
+  /** Куди веде логотип: на сайті — верх головної потрібною мовою (`/#top`, `/en#top`). */
+  logoHref?: string;
   /** Пункти меню. */
   items?: NavItem[];
   /** Адреса активного пункту меню. */
@@ -47,6 +49,7 @@ export interface HeaderProps {
  */
 export function Header({
   logo = "Семен Сіденко",
+  logoHref = "#top",
   items = defaultNavItems,
   activeHref,
   defaultLang = "uk",
@@ -66,7 +69,7 @@ export function Header({
       <div className="mx-auto flex max-w-page flex-wrap items-center gap-3 px-4 pt-4 pb-5 desk:grid desk:h-header desk:grid-cols-hero desk:items-start desk:gap-x-0 desk:px-7.5 desk:pb-0">
         {/* Висота як у кружка кнопки (56px макета): текст логотипа стоїть на одній лінії з меню й кнопкою. */}
         <a
-          href="#top"
+          href={logoHref}
           className="mr-auto text-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent desk:col-span-5 desk:col-start-1 desk:row-start-1 desk:mr-0 desk:flex desk:h-14 desk:items-center desk:justify-self-start"
         >
           <Logo name={logo} />

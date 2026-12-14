@@ -4,7 +4,8 @@ import { Contact } from "@/components/Contact/Contact";
 import { Hero } from "@/components/Hero/Hero";
 import { Packages } from "@/components/Packages/Packages";
 import { Process } from "@/components/Process/Process";
-import { getHeroCases, WORKS_HREF } from "@/content/cases";
+import { getHeroCases } from "@/content/cases";
+import { getWorkList } from "@/content/workReader";
 import { hasLocale, localePath } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { submitContact } from "./contact-action";
@@ -14,6 +15,8 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
   const { lang } = await params;
   if (!hasLocale(lang)) notFound();
   const t = getDictionary(lang);
+  // Картка каруселі веде на сторінку кейса, якщо його опубліковано в Keystatic.
+  const published = new Set((await getWorkList()).map(({ slug }) => slug));
 
   return (
     <>
@@ -23,14 +26,13 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
         name={t.hero.name}
         roleStrong={t.hero.roleStrong}
         roleRest={t.hero.roleRest}
-        // Поки блок «Роботи» відкладено — Behance у новій вкладці; з блоком стане "#works".
         worksLabel={t.hero.worksLabel}
-        worksHref={WORKS_HREF}
+        worksHref={localePath(lang, "/work")}
         newTab={t.header.navLabels.newTab}
         title={t.hero.title}
         body={t.hero.body}
         ctaLabel={t.hero.cta}
-        cases={getHeroCases(t)}
+        cases={getHeroCases(t, (slug) => (published.has(slug) ? localePath(lang, `/work/${slug}`) : undefined))}
         carouselLabel={t.hero.carousel.label}
         carouselLabels={t.hero.carousel}
       />

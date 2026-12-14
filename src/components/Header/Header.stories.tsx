@@ -13,6 +13,7 @@ const description = `
 | \`langLabel\` | назва перемикача мови для скрінрідера | «Мова сайту» |
 | \`navLabels\` | підписи меню й бургера для скрінрідера (див. Nav) | українські |
 | \`logo\` | ім'я в логотипі для скрінрідера; видимий знак — «sd.» з підписом (компонент Logo) | «Семен Сіденко» |
+| \`logoHref\` | куди веде логотип; на сайті — верх головної (\`/#top\`, англійською \`/en#top\`) | \`#top\` |
 | \`items\` | пункти меню | п'ять розділів головної |
 | \`activeHref\` | адреса активного пункту | — |
 | \`defaultLang\` | \`uk\`, \`en\` | \`uk\` |
@@ -62,6 +63,7 @@ const meta = {
   },
   argTypes: {
     logo: { control: "text" },
+    logoHref: { control: "text" },
     activeHref: { control: "select", options: [undefined, ...defaultNavItems.map((i) => i.href)] },
     defaultLang: { control: "select", options: ["uk", "en"] },
     ctaLabel: { control: "text" },

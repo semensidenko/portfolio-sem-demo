@@ -45,6 +45,7 @@ export function CaseCard({ title, format, image, alt, href, newTab = "(відк�
         fill
         sizes={sizes}
         priority={priority}
+        quality={95}
         draggable={false}
         className="object-cover transition-transform duration-600 motion-reduce:transition-none group-hover:scale-107"
       />

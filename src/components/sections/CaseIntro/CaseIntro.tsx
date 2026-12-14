@@ -1,0 +1,87 @@
+import type { CSSProperties } from "react";
+import Image from "next/image";
+import type { CaseImage } from "@/content/caseContent";
+import { uk } from "@/i18n/dictionaries/uk";
+import { labelText, sectionBand, sectionContainer, sectionContent, sectionGap, sectionGrid, sectionLabel } from "../layout";
+
+export interface CaseIntroProps {
+  /** Назва кейса (h1). */
+  title: string;
+  /** Формат роботи («Лендінг»). Порожній — не показується. */
+  format?: string;
+  /** Сфера клієнта («Нерухомість»). Порожня — не показується. */
+  sphere?: string;
+  /** Короткий опис під обкладинкою. Порожній — смуги з описом немає. */
+  summary?: string;
+  /** Обкладинка. Без неї на її місці порожньо. */
+  cover?: CaseImage | null;
+  /** Опис обкладинки для скрінрідера. */
+  coverAlt?: string;
+  /** Підписи: смуга з описом, формат, сфера. */
+  labels?: { summary: string; format: string; sphere: string };
+}
+
+/** Затримка появи блоку (змінна --delay для `animate-rise`), як на першому екрані головної. */
+const delay = (s: number) => ({ "--delay": `${s}s` }) as CSSProperties;
+
+/**
+ * Секція `#case-intro` сторінки кейса, на спільній сітці секцій: назва (h1, `text-section`, великими
+ * літерами) і під нею формат зі сферою — у колонках 1–3, обкладинка у своїх пропорціях — у колонках 4–6,
+ * з краю першого пункту меню. Нижче під тонкою лінією підпис і короткий опис (`text-lead`).
+ * Вужче 1024px — одне під одним. Блоки по черзі піднімаються знизу (`animate-rise`).
+ */
+export function CaseIntro({
+  title,
+  format,
+  sphere,
+  summary,
+  cover,
+  coverAlt = "",
+  labels = uk.casePage.labels,
+}: CaseIntroProps) {
+  const facts = [
+    { label: labels.format, value: format },
+    { label: labels.sphere, value: sphere },
+  ].filter((fact) => fact.value);
+
+  return (
+    <section id="case-intro" aria-labelledby="case-intro-title" className={`${sectionContainer} ${sectionGap} text-ink`}>
+      <div className={sectionGrid}>
+        <div className={`${sectionLabel} flex flex-col justify-between gap-8 motion-safe:animate-rise`} style={delay(0.1)}>
+          <h1 id="case-intro-title" className="text-section wrap-break-word uppercase">
+            {title}
+          </h1>
+          {facts.length > 0 && (
+            <dl className="flex flex-col gap-3">
+              {facts.map((fact) => (
+                <div key={fact.label} className="flex flex-col gap-2">
+                  <dt className={labelText}>{fact.label}</dt>
+                  <dd className="text-heading">{fact.value}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
+        </div>
+        {cover && (
+          <Image
+            src={cover.src}
+            width={cover.width}
+            height={cover.height}
+            alt={coverAlt}
+            preload
+            quality={95}
+            sizes="(min-width: 1024px) 60vw, 100vw"
+            className={`${sectionContent} h-auto w-full rounded-card bg-line motion-safe:animate-rise`}
+            style={delay(0.22)}
+          />
+        )}
+        {summary && (
+          <div className={`${sectionBand} motion-safe:animate-rise`} style={delay(0.34)}>
+            <p className={`${sectionLabel} ${labelText}`}>{labels.summary}</p>
+            <p className={`${sectionContent} text-lead whitespace-pre-line`}>{summary}</p>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}

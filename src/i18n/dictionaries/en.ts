@@ -14,8 +14,7 @@ export const en: Dictionary = {
     logo: "Semen Sidenko",
     cta: "Start a project",
     nav: [
-      // «Work»: until the block exists, it opens Behance in a new tab; with the block it becomes #works.
-      { label: "Work", href: "https://www.behance.net/semensidenko" },
+      { label: "Work", href: "/en/work" },
       // Home anchors with the page address: they work from other pages too (on the home page they just scroll).
       { label: "Packages", href: "/en#packages" },
       { label: "Process", href: "/en#process" },
@@ -221,6 +220,24 @@ export const en: Dictionary = {
     },
     cta: {
       label: "04 / Contact",
+      title: "Tell me about your task, and I'll suggest how to solve it.",
+      button: "Start a project",
+    },
+  },
+  workPage: {
+    meta: {
+      title: "Work — Semen Sidenko",
+      description: "Landing pages and multi-page websites I designed: real estate, automotive, a creative studio.",
+    },
+    title: "Work",
+    body: "Landing pages and multi-page websites for different industries: real estate, automotive, a creative studio.",
+    listTitle: "Cases",
+  },
+  casePage: {
+    labels: { summary: "About the project", format: "Format", sphere: "Industry" },
+    next: "Next case",
+    cta: {
+      label: "Contact",
       title: "Tell me about your task, and I'll suggest how to solve it.",
       button: "Start a project",
     },

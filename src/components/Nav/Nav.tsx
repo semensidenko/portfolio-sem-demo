@@ -159,7 +159,7 @@ export function Nav({ items = defaultNavItems, activeHref, defaultOpen = false, 
         <ul className="flex flex-col desk:flex-row desk:gap-14">
           {items.map((item) => {
             const active = item.href === current;
-            // Адреса з http (поки — «Роботи» на Behance) відкривається в новій вкладці.
+            // Адреса з http відкривається в новій вкладці.
             const external = item.href.startsWith("http");
             // Ключ — назва: так пункти лишаються різними, навіть якщо два ведуть на один якір.
             return (

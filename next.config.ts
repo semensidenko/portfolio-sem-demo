@@ -9,6 +9,8 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [{ source: "/storybook", destination: "/storybook/index.html", permanent: false }];
   },
+  // 75 — звичайні картинки, 95 — роботи (кейси, обкладинки): на них видно дрібні тексти макетів.
+  images: { qualities: [75, 95] },
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {

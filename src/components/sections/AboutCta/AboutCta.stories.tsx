@@ -8,6 +8,7 @@ const description = `
 
 | Пропс | Значення | За замовчуванням |
 | --- | --- | --- |
+| \`id\` | якір секції; на сторінках кейсів — \`case-cta\` | \`about-cta\` |
 | \`label\` | підпис з номером, як підписи блоків головної | «04 / Контакти» |
 | \`title\` | заклик (h2) | «Розкажіть про свою задачу, і я запропоную, як її вирішити.» |
 | \`buttonLabel\` | текст кнопки | «Розповісти про проєкт» |
@@ -36,6 +37,7 @@ const meta = {
     docs: { description: { component: description } },
   },
   argTypes: {
+    id: { control: "text" },
     label: { control: "text" },
     title: { control: "text" },
     buttonLabel: { control: "text" },

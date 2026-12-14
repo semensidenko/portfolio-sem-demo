@@ -1,0 +1,55 @@
+import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { works } from "@/content/cases";
+import { WorkList } from "./WorkList";
+
+const description = `
+**Що це.** Список кейсів сторінки «Роботи» (якір \`#work-list\`). Кейси — з Keystatic, за полем Order. Повний опис сторінки — \`docs/work.md\`.
+
+**Параметри (пропси)**
+
+| Пропс | Значення | За замовчуванням |
+| --- | --- | --- |
+| \`title\` | назва списку для скрінрідера (h2) | «Кейси» |
+| \`items\` | кейси: \`title\`, \`href\`, \`format\`, \`sphere\`, \`summary\`, \`cover\`, \`coverAlt\`; порожній список — секції немає | — |
+
+**Стани.** При наведенні на рядок кружок зі стрілкою заливається \`accent\`, обкладинка трохи наближається; фокус — контур \`accent\` навколо рядка. Без обкладинки — порожня рамка \`line\`.
+
+**Ширина**
+
+- **від 1024px** (\`desk\`) — текст у колонках 1–3, обкладинка в колонках 4–6.
+- **вужче** — одне під одним.
+
+**Токени:** текст \`text-label\` (номер і формат), \`text-section\` (назва, \`uppercase\`), \`text-heading\` (сфера), \`text-body\` (опис); кольори \`ink\`, \`ink-muted\`, \`line\`, \`accent\`, \`canvas\`; пропорція \`aspect-cover\`; радіуси \`rounded-card\`, \`rounded-control\`; кружок \`size-cta\`; відступ над секцією \`pt-section\`; проміжки 2, 3, 6, 8.
+
+**Коли використовувати.** Для повного списку робіт. На головній кейси показує CaseCarousel.
+
+**Як брати в код**
+
+\`\`\`tsx
+<WorkList title={t.workPage.listTitle} items={items} />
+\`\`\`
+`;
+
+const meta = {
+  title: "Sections/WorkList",
+  component: WorkList,
+  tags: ["autodocs"],
+  parameters: { layout: "fullscreen", docs: { description: { component: description } } },
+  argTypes: { title: { control: "text" }, items: { control: "object" } },
+  args: {
+    items: works.map((work, i) => ({
+      title: work.title,
+      href: `#case-${i + 1}`,
+      format: work.format,
+      sphere: work.sphere,
+      summary: work.description,
+      cover: { src: work.image.src, width: work.image.width, height: work.image.height },
+      coverAlt: work.alt,
+    })),
+  },
+} satisfies Meta<typeof WorkList>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const Playground: Story = {};

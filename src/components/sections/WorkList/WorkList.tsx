@@ -1,0 +1,93 @@
+import Image from "next/image";
+import Link from "next/link";
+import type { CaseImage } from "@/content/caseContent";
+import { uk } from "@/i18n/dictionaries/uk";
+import { ArrowIcon } from "../../icons/ArrowIcon";
+import { labelText, sectionBand, sectionContainer, sectionContent, sectionGap, sectionGrid, sectionLabel } from "../layout";
+
+export interface WorkListItem {
+  /** Назва кейса. */
+  title: string;
+  /** Адреса сторінки кейса потрібною мовою. */
+  href: string;
+  /** Формат роботи («Лендінг»). */
+  format?: string;
+  /** Сфера клієнта. */
+  sphere?: string;
+  /** Короткий опис. */
+  summary?: string;
+  /** Обкладинка; без неї — порожня рамка `line`. */
+  cover?: CaseImage | null;
+  /** Опис обкладинки для скрінрідера. */
+  coverAlt?: string;
+}
+
+export interface WorkListProps {
+  /** Назва списку для скрінрідера (h2). */
+  title?: string;
+  /** Кейси в порядку показу. */
+  items: WorkListItem[];
+}
+
+/**
+ * Секція `#work-list` сторінки «Роботи»: кейси рядками на спільній сітці секцій. Кожен рядок — під тонкою
+ * лінією: номер і формат, велика назва, сфера й опис — у колонках 1–3, обкладинка 4:3 — у колонках 4–6.
+ * Увесь рядок веде на сторінку кейса; при наведенні кружок зі стрілкою заливається чорним, а обкладинка
+ * трохи наближається. Вужче 1024px — одне під одним.
+ */
+export function WorkList({ title = uk.workPage.listTitle, items }: WorkListProps) {
+  if (items.length === 0) return null;
+
+  return (
+    <section id="work-list" aria-labelledby="work-list-title" className={`${sectionContainer} ${sectionGap} text-ink`}>
+      <h2 id="work-list-title" className="sr-only">
+        {title}
+      </h2>
+      <ul className={sectionGrid}>
+        {items.map((item, i) => (
+          <li key={item.href} className={`${sectionBand} group relative`}>
+            <div className={`${sectionLabel} flex min-w-0 flex-col justify-between gap-8`}>
+              <div className="flex flex-col gap-8">
+                <p className={labelText}>
+                  {String(i + 1).padStart(2, "0")}
+                  {item.format && ` / ${item.format}`}
+                </p>
+                <h3 className="text-section wrap-break-word uppercase">
+                  {/* Посилання розтягнуто на весь рядок, а скрінрідер читає лише назву. */}
+                  <Link
+                    href={item.href}
+                    className="after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-4 focus-visible:after:outline-accent"
+                  >
+                    {item.title}
+                  </Link>
+                </h3>
+              </div>
+              <div className="flex items-end justify-between gap-6">
+                <div className="flex min-w-0 flex-col gap-2">
+                  {item.sphere && <p className="text-heading">{item.sphere}</p>}
+                  {item.summary && <p className="text-body text-ink-muted">{item.summary}</p>}
+                </div>
+                <span className="flex size-cta shrink-0 items-center justify-center rounded-control border border-ink-muted transition duration-200 group-hover:bg-accent group-hover:text-canvas motion-reduce:transition-none">
+                  <ArrowIcon className="size-6 -rotate-45" />
+                </span>
+              </div>
+            </div>
+            <div className={`${sectionContent} relative aspect-cover overflow-hidden rounded-card bg-line`}>
+              {item.cover && (
+                <Image
+                  src={item.cover.src}
+                  alt={item.coverAlt ?? ""}
+                  fill
+                  quality={95}
+                  preload={i === 0}
+                  sizes="(min-width: 1024px) 60vw, 100vw"
+                  className="object-cover transition-transform duration-700 ease-soft group-hover:scale-105 motion-reduce:transition-none"
+                />
+              )}
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}

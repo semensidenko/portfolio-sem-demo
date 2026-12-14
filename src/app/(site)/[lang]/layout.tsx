@@ -55,6 +55,8 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
       <body className="min-h-full font-sans">
         <Header
           logo={t.header.logo}
+          // З будь-якої сторінки — на головну, а на самій головній — лише прокрутка вгору.
+          logoHref={`${homePath(lang)}#top`}
           items={t.header.nav}
           navLabels={t.header.navLabels}
           defaultLang={lang}
