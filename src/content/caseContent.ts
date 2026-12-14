@@ -56,6 +56,25 @@ const heading: Schema = {
 export const getImageSources = (node: Node): string[] =>
   [...node.walk()].filter((child) => child.type === "image").map((child) => child.attributes.src);
 
+/**
+ * Переклад кейса: текст перекладу, а за ним усі картинки основного тексту.
+ * Описи картинок в адмінці — мовою основного тексту, тому для скрінрідера даємо назву кейса й номер.
+ */
+export function translateCaseContent(
+  content: RenderableTreeNode[],
+  translation: RenderableTreeNode[],
+  title: string,
+): RenderableTreeNode[] {
+  const figures = content.flatMap((node) => (Markdoc.Tag.isTag(node) && isFigure(node) ? [node] : []));
+  return [
+    ...translation,
+    ...figures.map((figure, i) => ({
+      ...figure,
+      attributes: { ...figure.attributes, alt: `${title} — ${i + 1}`, caption: undefined },
+    })),
+  ];
+}
+
 /** Текст кейса (Markdoc з Keystatic) → просте дерево тегів для CaseBody. Лише дані, тому його можна кешувати. */
 export function toCaseContent(node: Node, imageSizes: CaseImageSizes): RenderableTreeNode[] {
   const config: Config = { nodes: { image, paragraph, heading }, variables: { imageSizes } };

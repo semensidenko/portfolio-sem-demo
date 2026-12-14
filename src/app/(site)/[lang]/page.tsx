@@ -16,7 +16,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
   if (!hasLocale(lang)) notFound();
   const t = getDictionary(lang);
   // Картка каруселі веде на сторінку кейса, якщо його опубліковано в Keystatic.
-  const published = new Set((await getWorkList()).map(({ slug }) => slug));
+  const published = new Set((await getWorkList(lang)).map(({ slug }) => slug));
 
   return (
     <>

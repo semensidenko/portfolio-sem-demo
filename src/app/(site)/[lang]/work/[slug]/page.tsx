@@ -21,7 +21,7 @@ export const instant = false;
  * тому, поки кейсів немає, даємо адресу, якої не може бути в Keystatic: вона показує 404.
  */
 export async function generateStaticParams() {
-  const works = await getWorkList();
+  const works = await getWorkList(defaultLocale);
   return works.length > 0 ? works.map(({ slug }) => ({ slug })) : [{ slug: "_" }];
 }
 
@@ -29,7 +29,7 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/[lang]/work/[slug]">): Promise<Metadata> {
   const { lang, slug } = await params;
   if (!hasLocale(lang)) return {};
-  const work = await getWorkCase(slug);
+  const work = await getWorkCase(slug, lang);
   if (!work) return {};
   const path = `/work/${slug}`;
 
@@ -50,11 +50,11 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/work/[slug
 export default async function WorkPage({ params }: PageProps<"/[lang]/work/[slug]">) {
   const { lang, slug } = await params;
   if (!hasLocale(lang)) notFound();
-  const work = await getWorkCase(slug);
+  const work = await getWorkCase(slug, lang);
   if (!work) notFound();
 
   const { casePage: t } = getDictionary(lang);
-  const works = await getWorkList();
+  const works = await getWorkList(lang);
   // Після останнього кейса — знову перший; якщо кейс один, блоку немає.
   const next = works[(works.findIndex((item) => item.slug === slug) + 1) % works.length];
 

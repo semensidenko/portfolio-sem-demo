@@ -4,7 +4,8 @@ import type { RenderableTreeNode } from "@markdoc/markdoc";
 import { imageSizeFromFile } from "image-size/fromFile";
 import { cacheLife } from "next/cache";
 import keystaticConfig from "../../keystatic.config";
-import { getImageSources, toCaseContent } from "./caseContent";
+import type { Locale } from "@/i18n/config";
+import { getImageSources, toCaseContent, translateCaseContent } from "./caseContent";
 import type { CaseImage, CaseImageSizes } from "./caseContent";
 
 /** Кейс у списку: усе, крім тексту. */
@@ -52,19 +53,22 @@ async function readImage(src: string): Promise<CaseImage | null> {
 
 type WorkEntry = NonNullable<Awaited<ReturnType<typeof reader.collections.work.read>>>;
 
-/** Поля кейса без тексту, з розміром обкладинки. */
-const toSummary = async (slug: string, entry: WorkEntry): Promise<WorkSummary> => ({
-  slug,
-  title: entry.title,
-  format: entry.format,
-  sphere: entry.sphere,
-  summary: entry.summary,
-  cover: entry.cover ? await readImage(entry.cover) : null,
-  coverAlt: entry.coverAlt,
-});
+/** Поля кейса без тексту, з розміром обкладинки. Чого не перекладено, те показуємо українською. */
+async function toSummary(slug: string, entry: WorkEntry, lang: Locale): Promise<WorkSummary> {
+  const translation = lang === "en" ? entry.en : null;
+  return {
+    slug,
+    title: entry.title,
+    format: translation?.format || entry.format,
+    sphere: translation?.sphere || entry.sphere,
+    summary: translation?.summary || entry.summary,
+    cover: entry.cover ? await readImage(entry.cover) : null,
+    coverAlt: translation?.coverAlt || entry.coverAlt,
+  };
+}
 
-/** Опубліковані кейси (без чернеток) за полем Order. */
-export async function getWorkList(): Promise<WorkSummary[]> {
+/** Опубліковані кейси (без чернеток) за полем Order, потрібною мовою. */
+export async function getWorkList(lang: Locale): Promise<WorkSummary[]> {
   "use cache";
   cacheLife(caseLife);
   const entries = await reader.collections.work.all();
@@ -72,12 +76,12 @@ export async function getWorkList(): Promise<WorkSummary[]> {
     entries
       .filter(({ entry }) => !entry.draft)
       .sort((a, b) => a.entry.order - b.entry.order || a.slug.localeCompare(b.slug))
-      .map(({ slug, entry }) => toSummary(slug, entry)),
+      .map(({ slug, entry }) => toSummary(slug, entry, lang)),
   );
 }
 
-/** Кейс за адресою; null, якщо такого немає або це чернетка. */
-export async function getWorkCase(slug: string): Promise<WorkCase | null> {
+/** Кейс за адресою потрібною мовою; null, якщо такого немає або це чернетка. */
+export async function getWorkCase(slug: string, lang: Locale): Promise<WorkCase | null> {
   "use cache";
   cacheLife(caseLife);
   // Адресу звіряємо зі списком файлів, а не підставляємо в шлях.
@@ -89,5 +93,11 @@ export async function getWorkCase(slug: string): Promise<WorkCase | null> {
   const images = await Promise.all(getImageSources(node).map(readImage));
   const sizes: CaseImageSizes = Object.fromEntries(images.flatMap((image) => (image ? [[image.src, image]] : [])));
 
-  return { ...(await toSummary(slug, entry)), content: toCaseContent(node, sizes) };
+  let content = toCaseContent(node, sizes);
+  if (lang === "en") {
+    const translation = toCaseContent((await entry.en.content()).node, {});
+    if (translation.length > 0) content = translateCaseContent(content, translation, entry.title);
+  }
+
+  return { ...(await toSummary(slug, entry, lang)), content };
 }

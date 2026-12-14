@@ -85,6 +85,25 @@ export default config({
           description: "While this is ticked, the case is hidden from the site.",
           defaultValue: false,
         }),
+        // Переклад для /en. Порожнє поле — на англійській сторінці показуємо українське значення.
+        en: fields.object(
+          {
+            format: fields.text({ label: "Format (English)" }),
+            sphere: fields.text({ label: "Industry (English)" }),
+            summary: fields.text({ label: "Short description (English)", multiline: true }),
+            coverAlt: fields.text({ label: "Cover image description (English)" }),
+            // Без картинок: їх англійська сторінка бере з основного тексту, щоб не додавати двічі.
+            content: fields.markdoc({
+              label: "Case text (English)",
+              description: "Text only. Pictures are taken from the main case text and shown after this text.",
+              options: { image: false },
+            }),
+          },
+          {
+            label: "English version",
+            description: "Shown on the English site (/en). Anything left empty falls back to the main version.",
+          },
+        ),
         content: fields.markdoc({
           label: "Case text",
           description: "The story of the project. Mix text and pictures freely.",
