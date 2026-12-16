@@ -63,12 +63,13 @@ export function CaseIntro({
           <h1 id="case-intro-title" className="text-section wrap-break-word uppercase">
             {title}
           </h1>
+          {/* До 480px факти одне під одним: довге значення («Багатосторінковий сайт») не вміщується в пів ширини телефона. */}
           {facts.length + tags.length > 0 && (
-            <dl className="grid grid-cols-2 gap-x-6 gap-y-4">
+            <dl className="grid grid-cols-1 gap-x-6 gap-y-4 phone:grid-cols-2">
               {facts.map((fact) => (
-                <div key={fact.label} className="flex flex-col gap-2">
+                <div key={fact.label} className="flex min-w-0 flex-col gap-2">
                   <dt className={labelText}>{fact.label}</dt>
-                  <dd className="text-heading">{fact.value}</dd>
+                  <dd className="text-heading wrap-break-word">{fact.value}</dd>
                 </div>
               ))}
               {tags.length > 0 && (
