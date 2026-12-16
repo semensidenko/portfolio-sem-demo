@@ -17,6 +17,8 @@ const STRANDS = 5;
 const TENDRILS = 8;
 /** Пилинок усередині клубка. */
 const DUST = 140;
+/** Яку частку шляху між кроками стрічка стоїть на кроці (на початку й у кінці переходу). */
+const SNAP = 0.25;
 
 type Vec = [number, number, number];
 
@@ -61,17 +63,20 @@ interface Trail {
  * пил осідає на кулю. Клубок м'яко доганяє точку прокрутки, як рідина, на швидкості витягується, а
  * позаду лишає слід, що поволі гасне.
  * Пройдена частина лінії біліє, крок біля клубка яскравий (`data-on`), пройдені (`data-done`) і наступні однаково приглушені, щоб виділявся лише поточний.
+ * Закріплений блок (від `desk`): клубок стоїть посередині колонки, а список кроків сам їде вгору за
+ * прокруткою, як стрічка, тож поточний крок завжди проходить через центр, а сусідні видно вище й нижче.
  * З вимкненими анімаціями клубка немає, усі кроки однаково яскраві.
  */
 export function ProcessMatter({ steps }: { steps: string[] }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const fillRef = useRef<HTMLSpanElement>(null);
+  const listRef = useRef<HTMLOListElement>(null);
 
   useEffect(() => {
-    const root = rootRef.current, canvas = canvasRef.current, fill = fillRef.current;
+    const root = rootRef.current, canvas = canvasRef.current, fill = fillRef.current, list = listRef.current;
     const ctx = canvas?.getContext("2d");
-    if (!root || !canvas || !fill || !ctx) return;
+    if (!root || !canvas || !fill || !list || !ctx) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     const color = getComputedStyle(canvas).getPropertyValue("--color-canvas").trim();
@@ -80,6 +85,8 @@ export function ProcessMatter({ steps }: { steps: string[] }) {
     const items = [...root.querySelectorAll<HTMLElement>("li")];
     const half = BAND / 2;
     let height = 0, y = 0, vy = 0, target = 0, frame = 0, visible = false;
+    /** Блок закріплений: список їде, а клубок стоїть посередині колонки. */
+    let pinned = false;
 
     const rnd = Math.random;
     // Вузли рівномірно по кулі (спіраль Фібоначчі) з легким розкидом — клубок не ідеально круглий.
@@ -168,25 +175,39 @@ export function ProcessMatter({ steps }: { steps: string[] }) {
         const centres = items.map((li) => li.offsetTop + li.offsetHeight / 2);
         const at = p * (centres.length - 1);
         const i = Math.min(centres.length - 2, Math.floor(at));
-        target = centres[i] + (centres[i + 1] - centres[i]) * (at - i);
+        // Стрічка «защіпається» на кроці: першу й останню чверть шляху між кроками стоїть, а
+        // посередині плавно переїжджає до наступного. Так клубок не зависає між двома кроками.
+        const f = Math.min(1, Math.max(0, (at - i - SNAP) / (1 - 2 * SNAP)));
+        target = centres[i] + (centres[i + 1] - centres[i]) * f * f * (3 - 2 * f);
         orderTarget = p;
+        pinned = true;
         // Прогрес кроків (0…4) — для декоративних шарів блоку, що йдуть за кроками.
         track.dataset.stage = at.toFixed(3);
         return;
       }
+      pinned = false;
+      list.style.transform = "";
       target = Math.min(root.offsetHeight, Math.max(0, window.innerHeight / 2 - box.top));
       orderTarget = root.offsetHeight ? target / root.offsetHeight : 0;
     };
 
+    /**
+     * Де стоїть клубок у колонці. Закріплений блок: посередині, а список зсувається так, щоб точка
+     * прокрутки (`y` у координатах списку) опинилася саме там. Інакше клубок їде лінією сам.
+     */
+    const ball = () => (pinned ? root.offsetHeight / 2 : y);
+
     /** Підсвітка кроків і залита лінія — за самим згустком, а не за прокруткою. */
     const mark = () => {
-      fill.style.height = `${y}px`;
+      const at = ball();
+      if (pinned) list.style.transform = `translateY(${at - y}px)`;
+      fill.style.height = `${at}px`;
       const top = root.getBoundingClientRect().top;
       for (const li of items) {
         const box = li.getBoundingClientRect();
         const centre = box.top + box.height / 2 - top;
-        li.toggleAttribute("data-on", Math.abs(centre - y) < box.height / 2);
-        li.toggleAttribute("data-done", centre < y - box.height / 2);
+        li.toggleAttribute("data-on", Math.abs(centre - at) < box.height / 2);
+        li.toggleAttribute("data-done", centre < at - box.height / 2);
       }
     };
 
@@ -195,7 +216,7 @@ export function ProcessMatter({ steps }: { steps: string[] }) {
       vy = (vy + (target - y) * 0.08) * 0.72;
       y += vy;
       mark();
-      const cy = y + half;
+      const cy = ball() + half;
       ctx.clearRect(0, 0, BAND, height);
       ctx.fillStyle = color;
 
@@ -208,6 +229,8 @@ export function ProcessMatter({ steps }: { steps: string[] }) {
       }
       for (let i = trail.length - 1; i >= 0; i--) {
         const p = trail[i];
+        // Закріплений блок: клубок стоїть, а повз нього їде список — слід пливе разом зі списком.
+        if (pinned) p.y -= vy;
         p.life -= 0.012;
         p.x += (half - p.x) * 0.02;
         if (p.life <= 0) { trail.splice(i, 1); continue; }
@@ -347,10 +370,13 @@ export function ProcessMatter({ steps }: { steps: string[] }) {
   }, []);
 
   return (
-    <div ref={rootRef} className="relative pl-8 desk:h-full">
+    <div ref={rootRef} className="relative pl-8 desk:h-full desk:overflow-y-clip">
       {/* Лінія, її пройдена частина й полотно зі згустком — декоративні. */}
-      <span aria-hidden="true" className="absolute inset-y-0 left-2 w-px bg-ink-muted" />
-      <span ref={fillRef} aria-hidden="true" className="absolute top-0 left-2 h-0 w-px bg-canvas motion-reduce:hidden" />
+      {/* Лінія згори й знизу м'яко тане в тло (маска), щоб не обривалася різко. Клубок — поза маскою. */}
+      <span aria-hidden="true" className="absolute inset-y-0 left-2 w-px mask-y-from-70%">
+        <span className="absolute inset-0 bg-ink-muted" />
+        <span ref={fillRef} className="absolute top-0 left-0 h-0 w-full bg-canvas motion-reduce:hidden" />
+      </span>
       <canvas
         ref={canvasRef}
         aria-hidden="true"
@@ -358,15 +384,23 @@ export function ProcessMatter({ steps }: { steps: string[] }) {
         // Полотно — смуга шириною BAND з центром на лінії (left-2 = 8px) і запасом згори.
         style={{ left: 8 - BAND / 2, top: -BAND / 2, width: BAND }}
       />
-      {/* Від desk кроки ділять висоту блоку (екран під шапкою) порівну — блок уміщається в екран. */}
-      <ol className="desk:flex desk:h-full desk:flex-col">
+      {/*
+        Від desk кожен крок заввишки з чверть колонки: на екрані поточний посередині й сусідні
+        вище й нижче. Список зсуває скрипт (`transform`), колонка обрізає його згори й знизу.
+      */}
+      {/*
+        Згасання згори й знизу — лише для кроків і їхніх точок: обгортка заходить ліворуч на лінію
+        (`-ml-8 pl-8`), щоб точки не зрізалися. Клубок і лінія лежать поза нею, тож маска їх не обрізає.
+      */}
+      <div className="desk:-ml-8 desk:h-full desk:pl-8 desk:motion-safe:mask-y-from-75%">
+      <ol ref={listRef} className="will-change-transform desk:flex desk:h-full desk:flex-col">
         {steps.map((step, i) => (
           <li
             key={step}
-            className="group relative grid grid-cols-6 gap-4 py-6 pl-4 opacity-20 transition-opacity duration-500 motion-reduce:opacity-100 motion-reduce:transition-none data-on:opacity-100 desk:flex-1 desk:content-center desk:py-2"
+            className="group relative grid grid-cols-6 gap-4 py-6 pl-4 desk:pl-8 opacity-20 transition-opacity duration-500 motion-reduce:opacity-100 motion-reduce:transition-none data-on:opacity-100 desk:h-1/4 desk:flex-none desk:content-center desk:py-2"
           >
-            {/* Точка кроку на лінії (-left-6: від краю пункту назад до лінії, 32 − 8px; `pl-4` пункту
-                відсуває сам текст ще на 16px, щоб він не прилипав до лінії): згусток «запалює»
+            {/* Точка кроку на лінії (-left-6: від краю пункту назад до лінії, 32 − 8px; `pl-4` пункту (від desk — `pl-8`, щоб клубок
+                з вусиками не торкався тексту) відсуває сам текст від лінії: згусток «запалює»
                 її — поточна більша й біла, пройдені білі, наступні тьмяні. */}
             <span
               aria-hidden="true"
@@ -381,13 +415,14 @@ export function ProcessMatter({ steps }: { steps: string[] }) {
             <button
               type="button"
               onClick={(e) => scrollToStep(e.currentTarget, i)}
-              className="col-span-5 tap-target cursor-pointer text-left text-heading text-canvas focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-canvas desk:col-span-6 desk:text-step"
+              className="col-span-5 tap-target cursor-pointer text-left text-heading text-canvas focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-canvas desk:col-span-6 desk:text-card"
             >
               {step}
             </button>
           </li>
         ))}
       </ol>
+      </div>
     </div>
   );
 }
