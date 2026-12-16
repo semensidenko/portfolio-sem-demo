@@ -24,6 +24,6 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Не чіпаємо службові файли Next.js, Storybook, адмінку Keystatic і будь-які файли з розширенням (картинки, favicon).
-  matcher: ["/((?!_next|storybook|keystatic|api|.*\\..*).*)"],
+  // Не чіпаємо службові файли Next.js, Storybook, адмінку Keystatic, іконки сайту (icon, apple-icon) і будь-які файли з розширенням.
+  matcher: ["/((?!_next|storybook|keystatic|api|icon|apple-icon|.*\\..*).*)"],
 };

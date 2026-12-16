@@ -64,6 +64,8 @@
 - **WorkIntro**, **WorkList** — секції сторінки «Роботи» `/work` (`#work-intro`, `#work-list`; остання — AboutCta з `id="work-cta"`): заголовок і список усіх опублікованих кейсів рядками, увесь рядок веде на сторінку кейса. Тексти — `workPage` у словниках. Опис — [docs/work.md](docs/work.md).
 - **CaseIntro**, **CaseBody**, **CaseOthers** — секції сторінки кейса `/work/<slug>` (`#case-intro`, `#case-content`, `#case-others` — «Інші роботи», два наступні кейси); остання секція — AboutCta з `id="case-cta"`. Дані — з Keystatic, підписи — `casePage` у словниках. Опис — [docs/work.md](docs/work.md).
 
+Іконка сайту (вкладка, закладки, головний екран iPhone) — знак «sd.» шрифтом Urbanist білим на чорному: [src/app/icon.tsx](src/app/icon.tsx) і [apple-icon.tsx](src/app/apple-icon.tsx) малюють її через [brandIcon.tsx](src/app/brandIcon.tsx) під час збірки; [src/proxy.ts](src/proxy.ts) ці адреси не чіпає.
+
 Спільне: іконки — [src/components/icons](src/components/icons) (стрілка ArrowIcon, TelegramIcon, BehanceIcon: суцільна заливка `currentColor`, поле 24×24); дані кейсів — [src/content/cases.ts](src/content/cases.ts); картинки — `src/assets` (імпортуються в код).
 
 ## Мови
