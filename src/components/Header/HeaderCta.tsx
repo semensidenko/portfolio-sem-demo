@@ -50,36 +50,64 @@ export function HeaderCta({
     return () => observer.disconnect();
   }, [revealAfterId]);
 
+  /*
+   * Перемикач і кнопка стоять в одному місці праворуч, яке завжди притиснуте до краю (`ml-auto`).
+   * Усередині вони лише плавно змінюють ширину й прозорість, а меню зсувається слідом. Раніше
+   * `ml-auto` перескакував з одного на інший: відступ «до краю» не анімується, тож перемикач
+   * миттєво наїжджав на останній пункт меню й від нього лишалася смужка. На телефоні обгортка
+   * «прозора» (`contents`): перемикач стоїть у рядку шапки, кнопка — у мобільному меню.
+   */
   return (
-    <>
+    <div className="contents desk:ml-auto desk:flex desk:shrink-0 desk:items-center">
+      {/*
+        Ширина міняється 0,5 с, а прозорість — у вкладеному блоці: те, що ховається, зникає за 0,15 с,
+        а те, що з'являється, проявляється з затримкою 0,2 с, коли вже майже розгорнулося. Інакше
+        посередині видно обрізаний шматок перемикача чи кнопки.
+      */}
       {langSwitch && (
         <div
           className={`contents transition-all duration-500 ease-soft motion-reduce:transition-none desk:block desk:shrink-0 desk:overflow-hidden ${
             visible === null
-              ? "desk:invisible desk:-ml-8 desk:w-0 desk:opacity-0 hero-page:desk:visible hero-page:desk:ml-auto hero-page:desk:w-auto hero-page:desk:opacity-100"
+              ? "desk:invisible desk:w-0 hero-page:desk:visible hero-page:desk:w-auto"
               : visible
-                ? "desk:invisible desk:-ml-8 desk:w-0 desk:opacity-0"
-                : "desk:ml-auto desk:w-auto desk:opacity-100"
+                ? "desk:invisible desk:w-0"
+                : "desk:w-auto"
           }`}
         >
-          {langSwitch}
+          <div
+            className={`contents ease-soft motion-reduce:transition-none desk:block desk:transition-opacity ${
+              visible === null
+                ? "desk:opacity-0 hero-page:desk:opacity-100"
+                : visible
+                  ? "desk:opacity-0 desk:duration-150"
+                  : "desk:opacity-100 desk:delay-200 desk:duration-300"
+            }`}
+          >
+            {langSwitch}
+          </div>
         </div>
       )}
       <div
         inert={visible === false}
         data-cta-on={visible || undefined}
         // Запас 8px зверху, знизу й праворуч (з від'ємним відступом, тож розкладка не змінюється):
-      // кружок при наведенні збільшується й не обрізається краєм обгортки.
-      className={`hidden -my-2 -mr-2 overflow-hidden py-2 pr-2 transition-all duration-500 ease-soft motion-reduce:transition-none desk:block ${
-          visible === null
-            ? "ml-auto w-auto opacity-100 hero-page:-ml-8 hero-page:w-0 hero-page:opacity-0"
-            : visible
-              ? "ml-auto w-auto opacity-100"
-              : "-ml-8 w-0 opacity-0"
+        // кружок при наведенні збільшується й не обрізається краєм обгортки.
+        className={`hidden -my-2 -mr-2 overflow-hidden py-2 pr-2 transition-all duration-500 ease-soft motion-reduce:transition-none desk:block ${
+          visible === null ? "w-auto hero-page:w-0" : visible ? "w-auto" : "w-0"
         } ${className ?? ""}`}
       >
-        <Button href={href}>{label}</Button>
+        <div
+          className={`transition-opacity ease-soft motion-reduce:transition-none ${
+            visible === null
+              ? "opacity-100 hero-page:opacity-0"
+              : visible
+                ? "opacity-100 delay-200 duration-300"
+                : "opacity-0 duration-150"
+          }`}
+        >
+          <Button href={href}>{label}</Button>
+        </div>
       </div>
-    </>
+    </div>
   );
 }
