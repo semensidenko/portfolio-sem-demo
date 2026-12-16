@@ -63,7 +63,7 @@ export const en: Dictionary = {
         title: "Landing page",
         description: "For a single product, a launch or an ad campaign",
         facts: ["1 page", "1–2 weeks", "Figma"],
-        href: "#contact",
+        href: "#package-landing",
       },
       {
         number: "02",
@@ -71,7 +71,7 @@ export const en: Dictionary = {
         title: "Website",
         description: "For a company with several services, business lines or a catalog",
         facts: ["up to 8 pages", "3–5 weeks", "Figma"],
-        href: "#contact",
+        href: "#package-site",
       },
       {
         number: "03",
@@ -79,7 +79,7 @@ export const en: Dictionary = {
         title: "Tell me about\nyour project",
         description: "I'll recommend a format and an estimated timeline",
         facts: ["Reply", "Advice", "Proposal"],
-        href: "#contact",
+        href: "#package-unsure",
         tone: "dark" as const,
       },
     ],
@@ -132,6 +132,15 @@ export const en: Dictionary = {
       message: "Message",
     },
     messageHint: "Up to 1000 characters",
+    // Вибір пакета над полями; картки «Пакетів» ведуть на свій варіант (#package-…) і вмикають його.
+    package: {
+      legend: "What do you need",
+      options: {
+        landing: "Landing page",
+        site: "Website",
+        unsure: "Not sure yet",
+      },
+    },
     submit: "Send",
     sending: "Sending…",
     replyTime: "I'll reply within a day.",

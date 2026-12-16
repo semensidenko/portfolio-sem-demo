@@ -3,11 +3,14 @@
 import { useActionState, useEffect, useRef, useState } from "react";
 import type { FormEvent, MouseEvent } from "react";
 import {
+  PACKAGE_FIELD,
   TRAP_FIELD,
   contactFields,
   emptyContactValues,
   hasErrors,
   initialContactState,
+  packageChoices,
+  toPackageChoice,
   trimContactValues,
   validateContact,
 } from "@/content/contact";
@@ -16,6 +19,7 @@ import type {
   ContactField,
   ContactState,
   ContactValues,
+  PackageChoice,
 } from "@/content/contact";
 import { uk } from "@/i18n/dictionaries/uk";
 import { Button } from "../Button/Button";
@@ -64,6 +68,21 @@ export function ContactForm({ texts = uk.contact, action }: ContactFormProps) {
   // Заявка вже пішла, відповіді ще немає. На відміну від `pending`, ref змінюється одразу,
   // без перемальовування, тож швидкий подвійний клік не встигне надіслати заявку двічі.
   const sendingRef = useRef(false);
+  // Вибраний пакет (необов'язково). Картка «Пакетів» веде на #package-<варіант> — вмикаємо його.
+  const [choice, setChoice] = useState<PackageChoice | "">("");
+
+  useEffect(() => {
+    const fromHash = () => {
+      const picked = toPackageChoice(window.location.hash.replace(/^#package-/, ""));
+      if (!picked) return;
+      setChoice(picked);
+      // Браузер прокрутив до самого варіанта, і заголовок блоку сховався під шапкою: показуємо блок цілим.
+      document.getElementById(`package-${picked}`)?.closest("section")?.scrollIntoView();
+    };
+    fromHash();
+    window.addEventListener("hashchange", fromHash);
+    return () => window.removeEventListener("hashchange", fromHash);
+  }, []);
 
   const errors: ContactErrors =
     clientErrors ?? (state.status === "error" ? state.errors : {});
@@ -169,6 +188,33 @@ export function ContactForm({ texts = uk.contact, action }: ContactFormProps) {
               </ul>
             </div>
           )}
+
+          {/*
+            Вибір пакета: звичайні радіокнопки (стрілки, Tab, скрінрідер), намальовані таблетками.
+            На підписі — id `package-<варіант>`: туди ведуть картки «Пакетів».
+          */}
+          <fieldset className="flex flex-col gap-3">
+            <legend className="mb-3 text-body text-ink">{texts.package.legend}</legend>
+            <div className="flex flex-wrap gap-3">
+              {packageChoices.map((option) => (
+                <label
+                  key={option}
+                  id={`package-${option}`}
+                  className="tap-target scroll-mt-header cursor-pointer rounded-control border border-ink-muted px-6 py-3 text-body text-ink transition-colors duration-300 hover:border-ink has-checked:border-accent has-checked:bg-accent has-checked:text-canvas has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent motion-reduce:transition-none"
+                >
+                  <input
+                    type="radio"
+                    name={PACKAGE_FIELD}
+                    value={option}
+                    checked={choice === option}
+                    onChange={() => setChoice(option)}
+                    className="sr-only"
+                  />
+                  {texts.package.options[option]}
+                </label>
+              ))}
+            </div>
+          </fieldset>
 
           {/* Ім'я й пошта: на комп'ютері в один ряд, як у референсі. */}
           <div className="grid items-start gap-6 desk:grid-cols-2">

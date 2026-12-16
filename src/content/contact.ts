@@ -38,6 +38,19 @@ export const initialContactState: ContactState = {
 /** Порядок полів у формі: у такому ж порядку йдуть помилки у зведенні. */
 export const contactFields: ContactField[] = ["name", "email", "message"];
 
+/**
+ * Вибір пакета у формі (необов'язковий): назва поля й варіанти. Картки «Пакетів» ведуть на
+ * `#package-<варіант>`, і форма сама вмикає цей варіант.
+ */
+export const PACKAGE_FIELD = "package";
+export const packageChoices = ["landing", "site", "unsure"] as const;
+export type PackageChoice = (typeof packageChoices)[number];
+
+/** Значення з форми або адреси — варіант пакета; усе інше — порожньо. */
+export function toPackageChoice(value: string): PackageChoice | "" {
+  return (packageChoices as readonly string[]).includes(value) ? (value as PackageChoice) : "";
+}
+
 /** Назва прихованого поля-пастки для ботів. Нейтральна, щоб браузер не заповнив її сам. */
 export const TRAP_FIELD = "kp_check";
 

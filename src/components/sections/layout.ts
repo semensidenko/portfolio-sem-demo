@@ -27,7 +27,7 @@ export const sectionLabel = "col-span-full desk:col-span-3";
  */
 export const labelText = "text-label text-ink-muted uppercase";
 
-/** Відстань між секціями сторінки: `py-section` (96px), відступ над кожною секцією. */
+/** Відстань між секціями сторінки: `py-section` (128px; від desk 160px макета), відступ над кожною секцією. */
 export const sectionGap = "pt-section";
 
 /** Остання секція сторінки: відступ і над нею, і під нею. */

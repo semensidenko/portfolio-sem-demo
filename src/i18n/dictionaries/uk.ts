@@ -62,7 +62,7 @@ export const uk = {
         title: "Лендінг",
         description: "Для одного продукту, запуску чи рекламної кампанії",
         facts: ["1 сторінка", "1–2 тижні", "Figma"],
-        href: "#contact",
+        href: "#package-landing",
       },
       {
         number: "02",
@@ -70,7 +70,7 @@ export const uk = {
         title: "Сайт",
         description: "Для компанії з кількома послугами, напрямами чи каталогом",
         facts: ["до 8 сторінок", "3–5 тижнів", "Figma"],
-        href: "#contact",
+        href: "#package-site",
       },
       {
         number: "03",
@@ -78,7 +78,7 @@ export const uk = {
         title: "Опишіть\nзадачу",
         description: "Підкажу формат і орієнтовний термін",
         facts: ["Відповідь", "Розбір", "Пропозиція"],
-        href: "#contact",
+        href: "#package-unsure",
         tone: "dark" as const,
       },
     ],
@@ -133,6 +133,15 @@ export const uk = {
       message: "Повідомлення",
     },
     messageHint: "До 1000 символів",
+    // Вибір пакета над полями; картки «Пакетів» ведуть на свій варіант (#package-…) і вмикають його.
+    package: {
+      legend: "Що потрібно",
+      options: {
+        landing: "Лендінг",
+        site: "Сайт",
+        unsure: "Ще не знаю",
+      },
+    },
     submit: "Надіслати",
     sending: "Надсилаю…",
     replyTime: "Відповім протягом доби.",

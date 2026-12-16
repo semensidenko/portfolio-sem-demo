@@ -1,13 +1,16 @@
 "use server";
 
 import { Resend } from "resend";
+import { uk } from "@/i18n/dictionaries/uk";
 import {
+  PACKAGE_FIELD,
   TRAP_FIELD,
   hasErrors,
   trimContactValues,
+  toPackageChoice,
   validateContact,
 } from "@/content/contact";
-import type { ContactState, ContactValues } from "@/content/contact";
+import type { ContactState, ContactValues, PackageChoice } from "@/content/contact";
 
 /** Від кого лист: тестова адреса Resend, доки не підключено власний домен. */
 const FROM = "Портфоліо <onboarding@resend.dev>";
@@ -21,7 +24,7 @@ const DEFAULT_TO = "semensidenko1998@gmail.com";
  * виняток чи `error` у відповіді — однаково дає false,
  * а сама помилка йде в console.error (термінал dev-сервера, логи Vercel). Ключ у лог не потрапляє.
  */
-async function sendRequest(values: ContactValues): Promise<boolean> {
+async function sendRequest(values: ContactValues, choice: PackageChoice | ""): Promise<boolean> {
   const apiKey = process.env.RESEND_API_KEY;
   const to = process.env.CONTACT_EMAIL || DEFAULT_TO;
   if (!apiKey) {
@@ -38,7 +41,7 @@ async function sendRequest(values: ContactValues): Promise<boolean> {
       // «Відповісти» в пошті одразу пише відвідувачу.
       replyTo: values.email,
       subject: `Заявка з сайту від ${values.name}`,
-      text: `Ім'я: ${values.name}\nПошта: ${values.email}\n\nПовідомлення:\n${values.message}`,
+      text: `Ім'я: ${values.name}\nПошта: ${values.email}\nПакет: ${choice ? uk.contact.package.options[choice] : "не вибрано"}\n\nПовідомлення:\n${values.message}`,
     });
     if (error) {
       console.error("[contact] Resend повернув помилку:", error.name, error.message);
@@ -75,7 +78,7 @@ export async function submitContact(prev: ContactState, formData: FormData): Pro
     return { status: "error", values, errors, attempt: prev.attempt + 1 };
   }
 
-  const sent = await sendRequest(values);
+  const sent = await sendRequest(values, toPackageChoice(text(PACKAGE_FIELD)));
   if (!sent) {
     return { status: "failed", values, errors: {}, attempt: prev.attempt };
   }
