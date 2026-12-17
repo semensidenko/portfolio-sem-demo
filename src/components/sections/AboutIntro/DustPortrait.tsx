@@ -193,7 +193,8 @@ export function DustPortrait({
           src={photo}
           alt={alt}
           sizes={sizes}
-          className={`absolute top-1/30 -left-2/9 h-auto w-11/8 max-w-none transition-opacity duration-450 ease-soft motion-reduce:transition-none ${
+          quality={95}
+          className={`absolute inset-0 size-full object-cover object-bottom transition-opacity duration-450 ease-soft motion-reduce:transition-none ${
             shown ? "opacity-100" : "motion-safe:opacity-0"
           }`}
         />

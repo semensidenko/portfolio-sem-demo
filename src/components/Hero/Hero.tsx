@@ -59,7 +59,7 @@ const delay = (s: number) => ({ "--delay": `${s}s` }) as CSSProperties;
  */
 export function Hero({
   name = "Семен Сіденко",
-  roleStrong = "UI/UX-дизайнер, 2+",
+  roleStrong = "UI/UX-дизайнер, 3",
   roleRest = "роки досвіду",
   worksLabel = "Дивитися роботи",
   worksHref,

@@ -26,7 +26,7 @@ export const en: Dictionary = {
   },
   hero: {
     name: "Semen Sidenko",
-    roleStrong: "UI/UX designer, 2+",
+    roleStrong: "UI/UX designer, 3",
     roleRest: "years of experience",
     worksLabel: "View projects",
     title: "Website design for business",
@@ -101,7 +101,7 @@ export const en: Dictionary = {
     title: "About me",
     phrase: "I design landing pages and websites that earn a business trust from the very first screen.",
     facts: [
-      { label: "Experience", value: "2+ years" },
+      { label: "Experience", value: "3 years" },
       { label: "Industries", value: "Real estate, automotive, studios" },
       { label: "Tool", value: "Figma" },
       { label: "Format", value: "Project-based work" },
@@ -198,7 +198,7 @@ export const en: Dictionary = {
     experience: {
       label: "02 / Experience",
       title: "Experience",
-      body: "For over two years I've been designing web projects and mobile apps. I've taken projects from the first idea to the finished result, both in a team and for clients. You can see my work on Behance.",
+      body: "For three years I've been designing web projects and mobile apps. I've taken projects from the first idea to the finished result, both in a team and for clients. You can see my work on Behance.",
       link: "See my work on Behance →",
     },
     approach: {

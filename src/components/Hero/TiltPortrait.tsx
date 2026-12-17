@@ -61,13 +61,14 @@ export function TiltPortrait({
         .filter(Boolean)
         .join(" ")}
     >
-      {/* Кадрування як у старому макеті: фото збільшене й зсунуте ліворуч і трохи вниз. */}
+      {/* Фото цілим, як в оригіналі: файл уже в пропорціях рамки (зверху запас тла), тож нічого не обрізається. */}
       <Image
         src={image}
         alt={alt}
         priority
+        quality={95}
         sizes="(min-width: 1024px) 17vw, 70vw"
-        className="absolute top-1/30 -left-2/9 h-auto w-11/8 max-w-none"
+        className="absolute inset-0 size-full object-cover object-bottom"
       />
     </figure>
   );
