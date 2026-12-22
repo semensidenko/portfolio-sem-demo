@@ -45,3 +45,6 @@ storybook-static
 
 # storybook build (збирається під час npm run build)
 /public/storybook
+
+# посилання на скіли GSAP (самі скіли — в .agents/skills)
+/.claude/skills/gsap-*
