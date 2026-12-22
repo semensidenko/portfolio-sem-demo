@@ -322,18 +322,42 @@ export function ProcessStages({ className }: { className?: string }) {
     // навіть за швидкої прокрутки (≈1 с), а не проскакує за кадр.
     let shown = -1;
 
+    /**
+     * Розмітка сцени. Міряємо її не щокадру, а лише коли вона могла змінитися (прокрутка, зміна розміру):
+     * читання розмітки в кадрі одразу після чужих змін стилів (стрічка кроків) змушує браузер
+     * перераховувати сторінку посеред кадру — на слабших комп'ютерах це й дає ривки.
+     */
+    let boxTop = 0, column = 0, numberX = 0, textBottom = -1, stepCount = steps().length;
+    const layout = () => {
+      const box = section.getBoundingClientRect();
+      const text = (heading?.nextElementSibling ?? heading)?.getBoundingClientRect();
+      const list = steps();
+      stepCount = list.length;
+      boxTop = box.top;
+      column = (list[0]?.getBoundingClientRect().left ?? box.left + width / 2) - box.left;
+      numberX = (heading?.getBoundingClientRect().left ?? box.left) - box.left;
+      textBottom = text ? text.bottom - box.top : -1;
+    };
+    const onScroll = () => {
+      boxTop = section.getBoundingClientRect().top;
+    };
+
+    /**
+     * Скільки пилинок рахуємо. Якщо кадр рахується довго (слабкий комп'ютер, батарея), пилу менше —
+     * рівномірно по всій фігурі, бо порядок пилинок випадковий; щойно стає легше, пил повертається.
+     */
+    let active = COUNT, cost = 0;
+
     const tick = (now: number) => {
+      const started = performance.now();
       const k = Math.min(now - last, 50) / (1000 / 60); // 1 = один кадр при 60 к/с
       last = now;
       time += k / 60;
 
       // Сцена — ліва колонка під текстом, посередині видимої частини блоку.
-      const box = section.getBoundingClientRect();
-      const text = (heading?.nextElementSibling ?? heading)?.getBoundingClientRect();
-      const list = steps();
-      const column = (list[0]?.getBoundingClientRect().left ?? box.left + width / 2) - box.left;
-      const numberX = (heading?.getBoundingClientRect().left ?? box.left) - box.left;
-      const top = (text ? text.bottom - box.top : height * 0.25) + 40;
+      const box = { top: boxTop };
+      const list = { length: stepCount };
+      const top = (textBottom >= 0 ? textBottom : height * 0.25) + 40;
       const scale = Math.min(column * 0.26, (height - top) * 0.32, 210);
       const visibleMid = (Math.max(0, -box.top) + Math.min(height, window.innerHeight - box.top)) / 2 + (height - top) * 0.08;
       const cx = column * 0.6;
@@ -373,7 +397,8 @@ export function ProcessStages({ className }: { className?: string }) {
       counts.fill(0);
       let drawn = 0;
       const wind2 = WIND_RADIUS * WIND_RADIUS;
-      for (let i = 0; i < COUNT; i++) {
+      const settle = Math.pow(0.9, k);
+      for (let i = 0; i < active; i++) {
         // Кожна пилинка летить 0,55 шляху м'якою кривою (плавний старт і зупинка): перетікання триває майже
         // весь шлях між кроками, фігура готова на 0,9 шляху.
         const m = soft(Math.max(0, Math.min(1, (f - delay[i]) / 0.55)));
@@ -408,17 +433,20 @@ export function ProcessStages({ className }: { className?: string }) {
           vx[i] += (pointer.vx * 0.35 + (mx / md) * 4) * q * k;
           vy[i] += (pointer.vy * 0.35 + (my / md) * 4) * q * k;
         }
-        const settle = Math.pow(0.9, k);
         vx[i] *= settle;
         vy[i] *= settle;
         px[i] = X + vx[i];
         py[i] = Y + vy[i];
 
         // Світло: розсіяне, блиск, світлий контур по краю; задній бік ледь видно, дальнє тьмяніше.
-        const nl = Math.hypot(n1, n2, n3) || 1, ux = n1 / nl, uy = n2 / nl, uz = n3 / nl;
+        const nl = Math.sqrt(n1 * n1 + n2 * n2 + n3 * n3) || 1, ux = n1 / nl, uy = n2 / nl, uz = n3 / nl;
         const diffuse = Math.max(0, ux * LIGHT[0] + uy * LIGHT[1] + uz * LIGHT[2]);
-        const shine = Math.pow(Math.max(0, ux * SHINE[0] + uy * SHINE[1] + uz * SHINE[2]), 22);
-        const rim = Math.pow(1 - Math.abs(uz), 3);
+        // Степені множенням, а не Math.pow: у циклі на 11 000 пилинок це помітно швидше.
+        const s1 = Math.max(0, ux * SHINE[0] + uy * SHINE[1] + uz * SHINE[2]);
+        const s2 = s1 * s1, s4 = s2 * s2, s16 = s4 * s4 * s4 * s4;
+        const shine = s16 * s4 * s2;
+        const r1 = 1 - Math.abs(uz);
+        const rim = r1 * r1 * r1;
         const front = uz < 0.15 ? 1 : 0.14;
         const depth = Math.max(0.45, Math.min(1, 1.15 - z1 * 0.5));
         const alpha = Math.min(1, (0.06 + 0.62 * diffuse + 0.9 * shine + 0.38 * rim) * front * depth * grain[i]);
@@ -507,12 +535,25 @@ export function ProcessStages({ className }: { className?: string }) {
       // Вітер швидко стихає, коли миша зупиняється.
       pointer.vx *= 0.5;
       pointer.vy *= 0.5;
+
+      // Середній час кадру: довше 7 мс — менше пилу, коротше 3,5 мс — більше (не менше 40%).
+      cost = cost * 0.9 + (performance.now() - started) * 0.1;
+      if (cost > 7 && active > COUNT * 0.4) active = Math.max(Math.round(COUNT * 0.4), Math.round(active * 0.92));
+      else if (cost < 3.5 && active < COUNT) active = Math.min(COUNT, Math.round(active * 1.03) + 1);
       frame = visible ? requestAnimationFrame(tick) : 0;
     };
 
     resize();
-    const ro = new ResizeObserver(resize);
+    layout();
+    const ro = new ResizeObserver(() => {
+      resize();
+      layout();
+    });
     ro.observe(canvas);
+    ro.observe(section);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    // Шрифт заголовка може довантажитися пізніше — тоді текст змінює висоту.
+    document.fonts?.ready.then(layout);
     // Анімуємо, лише поки блок на екрані (і поки полотно не сховане на вузькому екрані).
     const io = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting && canvas.clientWidth > 0;
@@ -528,6 +569,7 @@ export function ProcessStages({ className }: { className?: string }) {
 
     return () => {
       cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", onScroll);
       ro.disconnect();
       io.disconnect();
       section.removeEventListener("pointermove", onMove);

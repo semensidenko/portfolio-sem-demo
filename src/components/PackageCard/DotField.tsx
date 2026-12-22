@@ -80,7 +80,8 @@ export function DotField({ className }: { className?: string }) {
     };
 
     const resize = () => {
-      const dpr = window.devicePixelRatio || 1;
+      // Не вище 2×: дрібний пил на 3× не видно краще, а малювати втричі важче.
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
       width = canvas.clientWidth;
       height = canvas.clientHeight;
       canvas.width = Math.round(width * dpr);

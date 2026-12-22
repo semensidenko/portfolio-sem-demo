@@ -148,6 +148,13 @@ export function ProcessMatter({ steps }: { steps: string[] }) {
     /** Наскільки клубок розплутаний: 0 — на першому кроці, 1 — на останньому (за прокруткою). */
     let order = 0, orderTarget = 0;
 
+    /** Центри й висоти кроків у координатах списку (без зсуву стрічки) — міряємо при зміні розміру й прокрутці. */
+    let centres: number[] = [], halves: number[] = [];
+    const remember = () => {
+      centres = items.map((li) => li.offsetTop + li.offsetHeight / 2);
+      halves = items.map((li) => li.offsetHeight / 2);
+    };
+
     const resize = () => {
       // Клубок дрібний і з тонких ниток — малюємо з запасом щільності (не менше 3×), інакше він пікселізований.
       const dpr = Math.min(Math.max(3, window.devicePixelRatio || 1), 4);
@@ -156,6 +163,7 @@ export function ProcessMatter({ steps }: { steps: string[] }) {
       canvas.width = BAND * dpr;
       canvas.height = Math.round(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      remember();
     };
 
     const track = root.closest<HTMLElement>("[data-process-track]");
@@ -172,7 +180,7 @@ export function ProcessMatter({ steps }: { steps: string[] }) {
       if (track && section && run > 1) {
         const pinTop = parseFloat(getComputedStyle(section).top) || 0;
         const p = Math.min(1, Math.max(0, (pinTop - track.getBoundingClientRect().top) / run));
-        const centres = items.map((li) => li.offsetTop + li.offsetHeight / 2);
+        remember();
         const at = p * (centres.length - 1);
         const i = Math.min(centres.length - 2, Math.floor(at));
         // Стрічка «защіпається» на кроці: першу й останню чверть шляху між кроками стоїть, а
@@ -202,13 +210,14 @@ export function ProcessMatter({ steps }: { steps: string[] }) {
       const at = ball();
       if (pinned) list.style.transform = `translateY(${at - y}px)`;
       fill.style.height = `${at}px`;
-      const top = root.getBoundingClientRect().top;
-      for (const li of items) {
-        const box = li.getBoundingClientRect();
-        const centre = box.top + box.height / 2 - top;
-        li.toggleAttribute("data-on", Math.abs(centre - at) < box.height / 2);
-        li.toggleAttribute("data-done", centre < at - box.height / 2);
-      }
+      // Без getBoundingClientRect у кадрі: центр кроку — збережений центр плюс зсув стрічки.
+      if (!centres.length) remember();
+      const shift = pinned ? at - y : 0;
+      items.forEach((li, i) => {
+        const centre = centres[i] + shift, half = halves[i];
+        li.toggleAttribute("data-on", Math.abs(centre - at) < half);
+        li.toggleAttribute("data-done", centre < at - half);
+      });
     };
 
     const tick = () => {

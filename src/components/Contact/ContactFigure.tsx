@@ -597,6 +597,10 @@ export function ContactFigure({ figure = "plane", className }: { figure?: Contac
     const counts = new Uint16Array(LEVELS);
 
     let width = 0, height = 0, cx = 0, cy = 0, scale = 0;
+    let blockTop = block.getBoundingClientRect().top;
+    const onScroll = () => {
+      blockTop = block.getBoundingClientRect().top;
+    };
     const scatter = () => {
       for (let i = 0; i < COUNT; i++) {
         sx[i] = rnd() * width;
@@ -687,8 +691,8 @@ export function ContactFigure({ figure = "plane", className }: { figure?: Contac
       if (!reduce) gather = Math.min(1, gather + k / 240);
       s.typing = Math.max(0, s.typing - k / 90);
       s.fill += (formFill() - s.fill) * 0.05 * k;
-      const box = block.getBoundingClientRect();
-      if (!reduce) s.scroll = clamp((window.innerHeight - box.top) / (window.innerHeight * 0.9));
+      // Верх блоку — зі слухача прокрутки, а не замір у кадрі (замір посеред кадру гальмує сторінку).
+      if (!reduce) s.scroll = clamp((window.innerHeight - blockTop) / (window.innerHeight * 0.9));
 
       s.fly = fly;
       fig.fly?.(s);
@@ -739,7 +743,7 @@ export function ContactFigure({ figure = "plane", className }: { figure?: Contac
       wind.gx = (wind.gx + Math.max(-60, Math.min(60, pointer.vx)) * 0.35) * settle;
       wind.gy = (wind.gy + Math.max(-60, Math.min(60, pointer.vy)) * 0.35) * settle;
       const wind2 = WIND_RADIUS * WIND_RADIUS;
-      for (let i = 0; i < COUNT; i++) {
+      for (let i = 0; i < active; i++) {
         fig.pose(params, i * P, s, out);
         const x = out[0], y = out[1], z = out[2], kind = out[6];
         // Нахил (крен), поворот навколо Y, потім X; перспектива.
@@ -902,7 +906,14 @@ export function ContactFigure({ figure = "plane", className }: { figure?: Contac
       ctx.globalAlpha = 1;
     };
 
+    /**
+     * Скільки пилинок рахуємо: на слабкому комп'ютері, коли кадр рахується довше 6 мс, пилу менше
+     * (не менше 40%), щойно легше — повертається. Порядок пилинок випадковий, тож фігура лишається цілою.
+     */
+    let active = COUNT, cost = 0;
+
     const tick = (now: number) => {
+      const started = performance.now();
       const k = Math.min(now - last, 50) / (1000 / 60); // 1 = один кадр при 60 к/с
       last = now;
       scene.time += k / 60;
@@ -910,6 +921,9 @@ export function ContactFigure({ figure = "plane", className }: { figure?: Contac
       // Вітер швидко стихає, коли миша зупиняється.
       pointer.vx *= 0.5;
       pointer.vy *= 0.5;
+      cost = cost * 0.9 + (performance.now() - started) * 0.1;
+      if (cost > 6 && active > COUNT * 0.4) active = Math.max(Math.round(COUNT * 0.4), Math.round(active * 0.92));
+      else if (cost < 3 && active < COUNT) active = Math.min(COUNT, Math.round(active * 1.03) + 1);
       frame = visible ? requestAnimationFrame(tick) : 0;
     };
 
@@ -938,6 +952,8 @@ export function ContactFigure({ figure = "plane", className }: { figure?: Contac
       }
     }, { threshold: 0.2 });
     io.observe(canvas);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
     block.addEventListener("pointermove", onMove);
     block.addEventListener("pointerleave", onLeave);
     block.addEventListener("input", onInput);
@@ -946,6 +962,8 @@ export function ContactFigure({ figure = "plane", className }: { figure?: Contac
       cancelAnimationFrame(frame);
       ro.disconnect();
       io.disconnect();
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
       block.removeEventListener("pointermove", onMove);
       block.removeEventListener("pointerleave", onLeave);
       block.removeEventListener("input", onInput);
