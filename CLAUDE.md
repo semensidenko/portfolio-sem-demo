@@ -7,6 +7,7 @@
 - Next.js (App Router)
 - TypeScript
 - Tailwind CSS
+- GSAP (анімації; разом із `@gsap/react`)
 - Keystatic (CMS кейсів: GitHub-режим на сайті, локальний — на комп'ютері)
 
 ## Робота з Git
@@ -97,6 +98,17 @@
 - Сторінка «Роботи» `/work` і сторінки кейсів `/work/<slug>` ([src/app/(site)/[lang]/work/[slug]/page.tsx](src/app/(site)/[lang]/work/[slug]/page.tsx)) читають файли кейсів через [src/content/workReader.ts](src/content/workReader.ts) (`getWorkList(lang)` — за `order`, `getWorkCase(slug, lang)` — один кейс; у превʼю — разом із чернетками; `getPublishedWorks` — лише опубліковані, для збірки) під час збірки; текст Markdoc перетворює [src/content/caseContent.ts](src/content/caseContent.ts). Чернетка чи невідома адреса — 404 (`ensureStatic = "navigation"`). Поки кейсів немає, `generateStaticParams` дає адресу-заглушку `_`: порожній список Next не збирає.
 - Превʼю чернеток: в адмінці «⋯» → Preview (`previewUrl` у конфігу) → [/api/preview/start](src/app/(admin)/api/preview/start/route.ts) вмикає draft mode лише для того, хто увійшов в адмінку й має право змінювати репозиторій (перевірка через GitHub API за cookie `keystatic-gh-access-token`); `/api/preview/end` (POST) вимикає. На живому сайті превʼю читає репозиторій через `createGitHubReader`, картинки — з raw.githubusercontent.com (`images.remotePatterns`); локально — файли проєкту.
 - Кейси `nordic-frame-landing`, `aethra-one-website`, `fwd-website` заповнено з проєктів на Behance (тексти й картинки WebP). Карусель і відкладений блок Works CMS поки не читають: беруть дані з [src/content/cases.ts](src/content/cases.ts). Картка каруселі веде на `/work/<slug>` за полем `slug` звідти; якщо такого опублікованого кейса немає — на Behance (`WORKS_HREF`).
+
+## Анімації (GSAP)
+
+- Для анімацій використовуємо GSAP: поява блоків при прокрутці, послідовна поява карток, рух за прокруткою. Інших бібліотек анімацій не додаємо. Прості переходи при наведенні й фокусі — далі класами Tailwind.
+- Налаштування — лише в [src/lib/gsap.ts](src/lib/gsap.ts): плагіни (ScrollTrigger, `useGSAP`), криві `soft`, `glide`, `spring` (ті самі значення, що токени `--ease-*` у `globals.css`; змінюємо в обох місцях) і умова `MOTION_OK`. Компоненти імпортують `gsap`, `ScrollTrigger`, `useGSAP` звідси, не з пакета напряму; новий плагін реєструємо тут.
+- Код анімації живе в теці свого компонента: у самому компоненті, якщо він клієнтський, або в маленькому клієнтському файлі поруч, щоб серверний компонент лишався серверним. Спільну для кількох компонентів анімацію виносимо в окремий компонент у `src/components/`.
+- Анімуємо лише всередині `useGSAP` зі `scope` (ref на свій блок): він сам прибирає анімації, коли сторінку закрито. Обробники подій — через `contextSafe`.
+- Рух — лише в `gsap.matchMedia()` з умовою `MOTION_OK`: з вимкненими анімаціями все видно одразу. Без скриптів вміст теж має лишатися видимим.
+- Анімуємо `x`, `y`, `scale`, `autoAlpha`, а не розміри й відступи.
+- Наявні ефекти (Reveal, Hero, «Процес», пил) написано без GSAP; переводимо їх, лише коли Семен попросить. На елемент із `data-reveal` чи `data-parallax` GSAP не вішаємо: два рухи сперечатимуться. Щоб анімувати його через GSAP, спершу прибираємо ці атрибути.
+- Перед роботою з анімаціями читаємо скіли `gsap-*` (`.agents/skills`), зокрема `gsap-react` і `gsap-scrolltrigger`.
 
 ## Правила
 

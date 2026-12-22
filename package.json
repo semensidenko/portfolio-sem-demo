@@ -11,9 +11,11 @@
     "build-storybook": "node --use-system-ca node_modules/storybook/dist/bin/dispatcher.js build -o public/storybook --quiet"
   },
   "dependencies": {
+    "@gsap/react": "^2.1.2",
     "@keystatic/core": "^0.6.10",
     "@keystatic/next": "^5.0.5",
     "@markdoc/markdoc": "^0.4.0",
+    "gsap": "^3.15.1",
     "image-size": "^2.3.0",
     "next": "16.4.6",
     "react": "19.3.0",
