@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { CaseImage } from "@/content/caseContent";
 import { uk } from "@/i18n/dictionaries/uk";
+import { RevealWords } from "../../Reveal/RevealWords";
 import { labelText, sectionBand, sectionContainer, sectionGap, sectionGrid } from "../layout";
 
 export interface CaseOthersItem {
@@ -37,14 +38,15 @@ export function CaseOthers({ title = uk.casePage.others, items }: CaseOthersProp
   return (
     <section id="case-others" aria-labelledby="case-others-title" className={`${sectionContainer} ${sectionGap} text-ink`}>
       <div className={sectionGrid}>
-        <div className={sectionBand}>
+        <div data-reveal="line" className={sectionBand}>
           <h2 id="case-others-title" className={`col-span-full ${labelText}`}>
-            {title}
+            <RevealWords text={title} />
           </h2>
           <ul className="col-span-full grid grid-cols-subgrid gap-y-8">
             {items.map((item) => (
               <li key={item.href} className="group relative col-span-full flex flex-col gap-3 desk:col-span-3">
-                <div className="relative aspect-cover overflow-hidden rounded-card bg-line">
+                {/* Фото розкривається знизу, а рамка трохи рухається за прокруткою (ScrollReveal). */}
+                <div data-reveal="photo" data-parallax className="relative aspect-cover overflow-hidden rounded-card bg-line">
                   {item.cover && (
                     <Image
                       src={item.cover.src}
@@ -56,7 +58,7 @@ export function CaseOthers({ title = uk.casePage.others, items }: CaseOthersProp
                     />
                   )}
                 </div>
-                <h3 className="text-card wrap-break-word">
+                <h3 data-reveal="up" className="text-card wrap-break-word">
                   {/* Посилання розтягнуто на всю картку, а скрінрідер читає лише назву. */}
                   <Link
                     href={item.href}
@@ -65,7 +67,7 @@ export function CaseOthers({ title = uk.casePage.others, items }: CaseOthersProp
                     {item.title}
                   </Link>
                 </h3>
-                <p className="text-body text-ink-muted">{[item.role, item.year].filter(Boolean).join(" · ")}</p>
+                <p data-reveal="up" className="text-body text-ink-muted">{[item.role, item.year].filter(Boolean).join(" · ")}</p>
               </li>
             ))}
           </ul>

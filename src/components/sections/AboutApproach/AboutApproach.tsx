@@ -32,14 +32,15 @@ export function AboutApproach({
   return (
     <section id="about-approach" aria-labelledby="about-approach-title" className={`${sectionContainer} ${sectionGap} text-ink`}>
       <div className={sectionGrid}>
-        <div className={sectionBand}>
+        <div data-reveal="line" className={sectionBand}>
           <p className={`${sectionLabel} ${labelText}`}>{label}</p>
           <h2 id="about-approach-title" className="sr-only">
             {title}
           </h2>
           <ul className="col-span-full grid grid-cols-subgrid gap-y-8 desk:col-span-3 desk:col-start-4">
             {items.map((item) => (
-              <li key={item.title} className="col-span-2 flex flex-col gap-2 border-t border-ink pt-3 desk:col-span-1">
+              // Принципи виходять по черзі, лінія над кожним малюється зліва направо (ScrollReveal).
+              <li key={item.title} data-reveal="line" className="col-span-2 flex flex-col gap-2 border-t border-ink pt-3 desk:col-span-1">
                 <p className="text-heading text-ink">{item.title}</p>
                 <p className="text-body text-ink-muted">{item.text}</p>
               </li>

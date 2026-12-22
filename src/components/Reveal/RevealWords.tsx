@@ -1,0 +1,35 @@
+import type { CSSProperties, ReactNode } from "react";
+
+export interface RevealWordsProps {
+  /** Текст заголовка. Переноси рядків (`\n`) зберігаються, якщо в заголовка `whitespace-pre-line`. */
+  text: string;
+  /** Що читає скрінрідер, якщо не сам `text` (наприклад, без декоративних знаків). */
+  srText?: string;
+  /** Своє відображення окремого слова (наприклад, «→» стає іконкою). Без нього — саме слово. */
+  renderWord?: (word: string) => ReactNode;
+}
+
+/**
+ * Заголовок, що з'являється по словах при прокрутці (ScrollReveal, `data-reveal="words"`).
+ * Ставиться всередину заголовка: `<h2><RevealWords text={title} /></h2>`. Скрінрідер читає
+ * цілий текст (`sr-only`), а слова окремими блоками для нього сховано.
+ */
+export function RevealWords({ text, srText = text, renderWord }: RevealWordsProps) {
+  let index = 0;
+  return (
+    <>
+      <span className="sr-only">{srText}</span>
+      <span aria-hidden="true" data-reveal="words">
+        {text.split(/(\s+)/).map((part, i) =>
+          part === "" || /^\s+$/.test(part) ? (
+            part
+          ) : (
+            <span key={i} data-word className="inline-block" style={{ "--word": index++ } as CSSProperties}>
+              {renderWord ? renderWord(part) : part}
+            </span>
+          ),
+        )}
+      </span>
+    </>
+  );
+}

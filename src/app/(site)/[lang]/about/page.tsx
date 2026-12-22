@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { ScrollReveal } from "@/components/Reveal/ScrollReveal";
 import { AboutApproach } from "@/components/sections/AboutApproach/AboutApproach";
 import { AboutCta } from "@/components/sections/AboutCta/AboutCta";
 import { AboutExperience } from "@/components/sections/AboutExperience/AboutExperience";
@@ -37,6 +38,8 @@ export default async function About({ params }: PageProps<"/[lang]/about">) {
       />
       <AboutApproach label={t.approach.label} title={t.approach.title} items={t.approach.items} />
       <AboutCta label={t.cta.label} title={t.cta.title} buttonLabel={t.cta.button} href={localePath(lang, "/contact")} />
+      {/* Поява блоків при прокрутці: усередині сторінки, щоб запускалася вже після гідратації її вмісту. */}
+      <ScrollReveal />
     </>
   );
 }

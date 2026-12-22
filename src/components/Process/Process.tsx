@@ -1,4 +1,5 @@
 import { uk } from "@/i18n/dictionaries/uk";
+import { RevealWords } from "../Reveal/RevealWords";
 import { ProcessMatter } from "./ProcessMatter";
 import { ProcessStages } from "./ProcessStages";
 
@@ -41,11 +42,15 @@ export function Process({
         {/* Бічні поля як у першого екрана: 16px, від 1024px 30px старого макета. */}
         <div className="mx-auto grid max-w-page gap-8 px-4 desk:h-full desk:grid-cols-hero desk:gap-x-0 desk:px-7.5">
           <div className="flex flex-col gap-4 desk:col-span-5 desk:col-start-1">
-            <p className="text-label text-line uppercase">{label}</p>
+            <p data-reveal="up" className="text-label text-line uppercase">
+              {label}
+            </p>
             <h2 id="process-title" className="text-section text-canvas uppercase">
-              {title}
+              <RevealWords text={title} />
             </h2>
-            <p className="text-body text-line">{body}</p>
+            <p data-reveal="up" className="text-body text-line">
+              {body}
+            </p>
           </div>
           <div className="desk:col-start-7 desk:h-full">
             <ProcessMatter steps={steps} />

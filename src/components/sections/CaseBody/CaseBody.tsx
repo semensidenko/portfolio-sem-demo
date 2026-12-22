@@ -4,6 +4,7 @@ import Image from "next/image";
 import Markdoc from "@markdoc/markdoc";
 import type { RenderableTreeNode } from "@markdoc/markdoc";
 import { FIGURE } from "@/content/caseContent";
+import { RevealWords } from "../../Reveal/RevealWords";
 import { sectionBand, sectionContainer, sectionContent, sectionGap, sectionGrid, sectionLabel } from "../layout";
 
 export interface CaseBodyProps {
@@ -38,8 +39,15 @@ function CaseFigure({ node }: { node: InstanceType<typeof Markdoc.Tag> }) {
   const { src, width, height, alt, caption } = node.attributes;
   return (
     <figure>
-      <Image src={src} width={width} height={height} alt={alt} quality={95} sizes="100vw" className="h-auto w-full rounded-card bg-line" />
-      {caption && <figcaption className={`${sectionContainer} py-3 text-body text-ink-muted`}>{caption}</figcaption>}
+      {/* Картинка розкривається знизу (ScrollReveal). Без паралакса: картинки стоять суцільною стрічкою, і зсув дав би щілини. */}
+      <div data-reveal="photo" className="overflow-hidden rounded-card bg-line">
+        <Image src={src} width={width} height={height} alt={alt} quality={95} sizes="100vw" className="block h-auto w-full" />
+      </div>
+      {caption && (
+        <figcaption data-reveal="up" className={`${sectionContainer} py-3 text-body text-ink-muted`}>
+          {caption}
+        </figcaption>
+      )}
     </figure>
   );
 }
@@ -106,8 +114,20 @@ export function CaseBody({ content }: CaseBodyProps) {
         return (
           <section key={i} className={`${sectionContainer} w-full`}>
             <div className={sectionGrid}>
-              <div className={sectionBand}>
-                {isTag(title) && <h2 className={`${sectionLabel} text-card wrap-break-word`}>{title.children.map(render)}</h2>}
+              {/* Лінія малюється зліва направо, заголовок — по словах, текст піднімається слідом (ScrollReveal). */}
+              <div data-reveal="line" className={sectionBand}>
+                {isTag(title) && (
+                  <h2 className={`${sectionLabel} text-card wrap-break-word`}>
+                    {/* По словах — лише простий текст; з посиланням чи виділенням заголовок з'являється цілим. */}
+                    {title.children.every((c) => typeof c === "string") ? (
+                      <RevealWords text={title.children.join("")} />
+                    ) : (
+                      <span data-reveal="up" className="block">
+                        {title.children.map(render)}
+                      </span>
+                    )}
+                  </h2>
+                )}
                 {text.length > 0 && (
                   <div className={`${sectionContent} flex min-w-0 flex-col gap-4 wrap-break-word`}>{text.map(render)}</div>
                 )}

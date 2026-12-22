@@ -40,7 +40,7 @@ export function AboutExperience({
       className={`${sectionContainer} ${sectionGap} text-ink`}
     >
       <div className={sectionGrid}>
-        <div className={sectionBand}>
+        <div data-reveal="line" className={sectionBand}>
           <p className={`${sectionLabel} ${labelText}`}>{label}</p>
           <h2 id="about-experience-title" className="sr-only">
             {title}

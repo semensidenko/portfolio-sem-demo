@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { ScrollReveal } from "@/components/Reveal/ScrollReveal";
 import { AboutCta } from "@/components/sections/AboutCta/AboutCta";
 import { CaseBody } from "@/components/sections/CaseBody/CaseBody";
 import { CaseIntro } from "@/components/sections/CaseIntro/CaseIntro";
@@ -90,6 +91,8 @@ export default async function WorkPage({ params }: PageProps<"/[lang]/work/[slug
         buttonLabel={t.cta.button}
         href={localePath(lang, "/contact")}
       />
+      {/* Поява блоків при прокрутці: усередині сторінки, щоб запускалася вже після гідратації її вмісту. */}
+      <ScrollReveal />
     </>
   );
 }

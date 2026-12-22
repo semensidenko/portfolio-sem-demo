@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ContactPage } from "@/components/ContactPage/ContactPage";
+import { ScrollReveal } from "@/components/Reveal/ScrollReveal";
 import { hasLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { pageMetadata } from "@/i18n/metadata";
@@ -22,12 +23,16 @@ export default async function Contact({ params }: PageProps<"/[lang]/contact">) 
   const t = getDictionary(lang);
 
   return (
-    <ContactPage
-      texts={t.contactPage}
-      formTexts={t.contact}
-      email={t.footer.email}
-      newTab={t.footer.newTab}
-      action={submitContact}
-    />
+    <>
+      <ContactPage
+        texts={t.contactPage}
+        formTexts={t.contact}
+        email={t.footer.email}
+        newTab={t.footer.newTab}
+        action={submitContact}
+      />
+      {/* Поява блоків при прокрутці: усередині сторінки, щоб запускалася вже після гідратації її вмісту. */}
+      <ScrollReveal />
+    </>
   );
 }

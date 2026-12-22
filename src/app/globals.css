@@ -204,6 +204,7 @@
     --text-card: 3.3125rem; /* 53px на 1920 */
     --text-step: 2.625rem; /* 42px на 1920 */
     --spacing-section: 10rem; /* 160px на 1920: більше повітря між блоками */
+    --spacing-section: 10rem; /* 160px на 1920: більше повітря між блоками */
     --text-logo: 2.5rem; /* 40px на 1920 */
     --text-poster: 8.25rem; /* 132px на 1920: найдовший рядок вміщується в колонку кейсів */
   }
@@ -306,5 +307,78 @@
   body {
     background-color: var(--color-canvas);
     color: var(--color-ink);
+  }
+}
+
+/*
+ * Поява при прокрутці (ScrollReveal, src/components/Reveal). Елемент позначається `data-reveal`:
+ *   up    — піднімається знизу й проявляється;
+ *   words — заголовок по словах (RevealWords: кожне слово `data-word` зі змінною `--word`);
+ *   line  — верхня лінія (border-top) малюється зліва направо: її закриває смужка кольору тла,
+ *           що з'їжджає праворуч; прямі нащадки без власного `data-reveal` (і без нього всередині)
+ *           піднімаються слідом;
+ *   photo — фото розкривається знизу вгору, у своєму масштабі.
+ * `data-parallax` — рамка фото, яку скрипт трохи зсуває за прокруткою (змінна --parallax).
+ * Ховає елементи лише `data-reveal-on` на <html> (ставить скрипт): без JS і в Storybook без
+ * ScrollReveal усе видно одразу. З вимкненими анімаціями правила не діють.
+ * Тривалість 0.65–0.8s; затримка хвилі — `--reveal-delay` від скрипта.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  [data-reveal-on] [data-reveal="up"]:not([data-revealed]),
+  [data-reveal-on] [data-reveal="line"]:not([data-revealed]) > :not([data-reveal], :has([data-reveal])) {
+    opacity: 0;
+    translate: 0 2.5rem;
+  }
+  [data-reveal="up"][data-revealed="run"] {
+    transition:
+      opacity 0.7s var(--ease-soft) var(--reveal-delay, 0s),
+      translate 0.7s var(--ease-soft) var(--reveal-delay, 0s);
+  }
+
+  [data-reveal-on] [data-reveal="words"]:not([data-revealed]) [data-word] {
+    opacity: 0;
+    translate: 0 0.5em;
+  }
+  [data-reveal="words"][data-revealed="run"] [data-word] {
+    transition:
+      opacity 0.65s var(--ease-soft) calc(var(--reveal-delay, 0s) + var(--word, 0) * 0.07s),
+      translate 0.65s var(--ease-soft) calc(var(--reveal-delay, 0s) + var(--word, 0) * 0.07s);
+  }
+
+  [data-reveal="line"] {
+    position: relative;
+  }
+  /* Смужка тла поверх лінії (border-top 1px): коли з'їжджає праворуч, лінія ніби малюється. */
+  [data-reveal-on] [data-reveal="line"]:not([data-revealed="done"])::before {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    top: -1px;
+    height: 1px;
+    background-color: var(--color-canvas);
+    transform-origin: right;
+    pointer-events: none;
+  }
+  [data-reveal="line"][data-revealed="run"]::before {
+    scale: 0 1;
+    transition: scale 0.8s var(--ease-glide) var(--reveal-delay, 0s);
+  }
+  [data-reveal="line"][data-revealed="run"] > :not([data-reveal], :has([data-reveal])) {
+    transition:
+      opacity 0.7s var(--ease-soft) calc(var(--reveal-delay, 0s) + 0.15s),
+      translate 0.7s var(--ease-soft) calc(var(--reveal-delay, 0s) + 0.15s);
+  }
+
+  [data-reveal-on] [data-reveal="photo"]:not([data-revealed]) {
+    clip-path: inset(100% 0 0 0);
+  }
+  [data-reveal="photo"][data-revealed="run"] {
+    clip-path: inset(0);
+    transition: clip-path 0.8s var(--ease-glide) var(--reveal-delay, 0s);
+  }
+
+  /* Рамка фото зсувається за прокруткою цілою: картинка в ній не збільшується й не обрізається. */
+  [data-parallax] {
+    translate: 0 var(--parallax, 0px);
   }
 }

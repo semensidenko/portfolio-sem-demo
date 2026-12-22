@@ -1,5 +1,6 @@
 import { uk } from "@/i18n/dictionaries/uk";
 import { Button } from "../../Button/Button";
+import { RevealWords } from "../../Reveal/RevealWords";
 import { labelText, sectionBand, sectionContainer, sectionContent, sectionGrid, sectionLabel, sectionLast } from "../layout";
 
 export interface AboutCtaProps {
@@ -31,11 +32,13 @@ export function AboutCta({
   return (
     <section id={id} aria-labelledby={`${id}-title`} className={`${sectionContainer} ${sectionLast} text-ink`}>
       <div className={sectionGrid}>
-        <div className={sectionBand}>
+        <div data-reveal="line" className={sectionBand}>
           <div className={`${sectionLabel} flex flex-col gap-8`}>
-            <p className={labelText}>{label}</p>
+            <p data-reveal="up" className={labelText}>
+              {label}
+            </p>
             <h2 id={`${id}-title`} className="text-section uppercase">
-              {title}
+              <RevealWords text={title} />
             </h2>
           </div>
           <div className={`${sectionContent} desk:self-end`}>

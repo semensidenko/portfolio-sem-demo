@@ -1,7 +1,7 @@
-import type { CSSProperties } from "react";
 import Image from "next/image";
 import type { CaseImage } from "@/content/caseContent";
 import { uk } from "@/i18n/dictionaries/uk";
+import { RevealWords } from "../../Reveal/RevealWords";
 import { TagList } from "../TagList";
 import { labelText, sectionBand, sectionContainer, sectionContent, sectionGap, sectionGrid, sectionLabel } from "../layout";
 
@@ -28,14 +28,12 @@ export interface CaseIntroProps {
   labels?: { summary: string; role: string; year: string; format: string; sphere: string; tags: string };
 }
 
-/** Затримка появи блоку (змінна --delay для `animate-rise`), як на першому екрані головної. */
-const delay = (s: number) => ({ "--delay": `${s}s` }) as CSSProperties;
-
 /**
  * Секція `#case-intro` сторінки кейса, на спільній сітці секцій: назва (h1, `text-section`, великими
  * літерами), під нею роль, рік, формат, сфера й теги — у колонках 1–3, обкладинка у своїх пропорціях — у колонках 4–6,
  * з краю першого пункту меню. Нижче під тонкою лінією підпис і короткий опис (`text-lead`).
- * Вужче 1024px — одне під одним. Блоки по черзі піднімаються знизу (`animate-rise`).
+ * Вужче 1024px — одне під одним. Поява (ScrollReveal): назва по словах, факти знизу, обкладинка
+ * розкривається й трохи рухається за прокруткою, лінія над описом малюється зліва направо.
  */
 export function CaseIntro({
   title,
@@ -59,13 +57,13 @@ export function CaseIntro({
   return (
     <section id="case-intro" aria-labelledby="case-intro-title" className={`${sectionContainer} ${sectionGap} text-ink`}>
       <div className={sectionGrid}>
-        <div className={`${sectionLabel} flex flex-col justify-between gap-8 motion-safe:animate-rise`} style={delay(0.1)}>
+        <div className={`${sectionLabel} flex flex-col justify-between gap-8`}>
           <h1 id="case-intro-title" className="text-section wrap-break-word uppercase">
-            {title}
+            <RevealWords text={title} />
           </h1>
           {/* До 480px факти одне під одним: довге значення («Багатосторінковий сайт») не вміщується в пів ширини телефона. */}
           {facts.length + tags.length > 0 && (
-            <dl className="grid grid-cols-1 gap-x-6 gap-y-4 phone:grid-cols-2">
+            <dl data-reveal="up" className="grid grid-cols-1 gap-x-6 gap-y-4 phone:grid-cols-2">
               {facts.map((fact) => (
                 <div key={fact.label} className="flex min-w-0 flex-col gap-2">
                   <dt className={labelText}>{fact.label}</dt>
@@ -84,20 +82,22 @@ export function CaseIntro({
           )}
         </div>
         {cover && (
-          <Image
-            src={cover.src}
-            width={cover.width}
-            height={cover.height}
-            alt={coverAlt}
-            preload
-            quality={95}
-            sizes="(min-width: 1024px) 60vw, 100vw"
-            className={`${sectionContent} h-auto w-full rounded-card bg-line motion-safe:animate-rise`}
-            style={delay(0.22)}
-          />
+          // Обкладинка розкривається знизу, а рамка трохи рухається за прокруткою (ScrollReveal).
+          <div data-reveal="photo" data-parallax className={`${sectionContent} overflow-hidden rounded-card bg-line`}>
+            <Image
+              src={cover.src}
+              width={cover.width}
+              height={cover.height}
+              alt={coverAlt}
+              preload
+              quality={95}
+              sizes="(min-width: 1024px) 60vw, 100vw"
+              className="block h-auto w-full"
+            />
+          </div>
         )}
         {summary && (
-          <div className={`${sectionBand} motion-safe:animate-rise`} style={delay(0.34)}>
+          <div data-reveal="line" className={sectionBand}>
             <p className={`${sectionLabel} ${labelText}`}>{labels.summary}</p>
             <p className={`${sectionContent} text-lead whitespace-pre-line`}>{summary}</p>
           </div>

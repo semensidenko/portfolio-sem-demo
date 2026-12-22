@@ -1,6 +1,7 @@
 import { uk } from "@/i18n/dictionaries/uk";
 import { ContactChannels } from "../ContactChannels/ContactChannels";
 import { ContactForm } from "../Contact/ContactForm";
+import { RevealWords } from "../Reveal/RevealWords";
 import type { ContactAction, ContactTexts } from "../Contact/ContactForm";
 
 export interface ContactPageProps {
@@ -36,15 +37,19 @@ export function ContactPage({
   return (
     <>
       <section id="contact-intro" className={`${container} flex flex-col gap-6 pt-section pb-8`}>
-        <h1 className="text-poster text-ink">{texts.title}</h1>
-        <p className="text-lead text-ink-muted">{texts.intro}</p>
+        <h1 className="text-poster text-ink">
+          <RevealWords text={texts.title} />
+        </h1>
+        <p data-reveal="up" className="text-lead text-ink-muted">
+          {texts.intro}
+        </p>
       </section>
 
       <section id="contact-channels" aria-labelledby="contact-channels-title" className={`${container} py-8`}>
         <h2 id="contact-channels-title" className="sr-only">
           {texts.channelsTitle}
         </h2>
-        <div className="border-y border-line py-8">
+        <div data-reveal="up" className="border-y border-line py-8">
           <ContactChannels
             email={email}
             emailLabel={texts.emailLabel}
@@ -62,9 +67,11 @@ export function ContactPage({
         className={`${container} grid scroll-mt-header gap-8 pt-8 pb-section lg:grid-cols-2`}
       >
         <h2 id="contact-form-title" className="text-heading text-ink">
-          {texts.formTitle}
+          <RevealWords text={texts.formTitle} />
         </h2>
-        <ContactForm texts={formTexts} action={action} />
+        <div data-reveal="up">
+          <ContactForm texts={formTexts} action={action} />
+        </div>
       </section>
     </>
   );

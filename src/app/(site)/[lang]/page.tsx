@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { ScrollReveal } from "@/components/Reveal/ScrollReveal";
 import { About } from "@/components/About/About";
 import { Contact } from "@/components/Contact/Contact";
 import { Hero } from "@/components/Hero/Hero";
@@ -54,6 +55,8 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
         moreHref={localePath(lang, "/about")}
       />
       <Contact texts={t.contact} action={submitContact} pageHref={localePath(lang, "/contact")} />
+      {/* Поява блоків при прокрутці: усередині сторінки, щоб запускалася вже після гідратації її вмісту. */}
+      <ScrollReveal />
     </>
   );
 }

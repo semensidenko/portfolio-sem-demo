@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { CaseImage } from "@/content/caseContent";
 import { uk } from "@/i18n/dictionaries/uk";
 import { ArrowIcon } from "../../icons/ArrowIcon";
+import { RevealWords } from "../../Reveal/RevealWords";
 import { TagList } from "../TagList";
 import { labelText, sectionBand, sectionContainer, sectionContent, sectionGap, sectionGrid, sectionLabel } from "../layout";
 
@@ -50,10 +51,11 @@ export function WorkList({ title = uk.workPage.listTitle, items }: WorkListProps
       </h2>
       <ul className={sectionGrid}>
         {items.map((item, i) => (
-          <li key={item.href} className={`${sectionBand} group relative`}>
+          // Рядки виходять по черзі: лінія малюється, назва по словах, фото розкривається (ScrollReveal).
+          <li key={item.href} data-reveal="line" className={`${sectionBand} group relative`}>
             <div className={`${sectionLabel} flex min-w-0 flex-col justify-between gap-8`}>
               <div className="flex flex-col gap-8">
-                <p className={labelText}>
+                <p data-reveal="up" className={labelText}>
                   {String(i + 1).padStart(2, "0")}
                   {item.format && ` / ${item.format}`}
                 </p>
@@ -63,11 +65,11 @@ export function WorkList({ title = uk.workPage.listTitle, items }: WorkListProps
                     href={item.href}
                     className="after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-4 focus-visible:after:outline-accent"
                   >
-                    {item.title}
+                    <RevealWords text={item.title} />
                   </Link>
                 </h3>
               </div>
-              <div className="flex items-end justify-between gap-6">
+              <div data-reveal="up" className="flex items-end justify-between gap-6">
                 <div className="flex min-w-0 flex-col gap-3">
                   <p className="text-heading">{[item.role, item.year].filter(Boolean).join(" · ")}</p>
                   {item.summary && <p className="text-body text-ink-muted">{item.summary}</p>}
@@ -78,7 +80,11 @@ export function WorkList({ title = uk.workPage.listTitle, items }: WorkListProps
                 </span>
               </div>
             </div>
-            <div className={`${sectionContent} relative aspect-cover overflow-hidden rounded-card bg-line`}>
+            {/* Фото розкривається знизу, а рамка трохи рухається за прокруткою (ScrollReveal). */}
+            <div
+              data-reveal="photo"
+              data-parallax
+              className={`${sectionContent} relative aspect-cover overflow-hidden rounded-card bg-line`}>
               {item.cover && (
                 <Image
                   src={item.cover.src}

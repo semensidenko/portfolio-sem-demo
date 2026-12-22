@@ -1,5 +1,6 @@
 import { Fragment } from "react";
 import { uk } from "@/i18n/dictionaries/uk";
+import { RevealWords } from "../Reveal/RevealWords";
 import { ContactForm } from "./ContactForm";
 import { ContactFigure } from "./ContactFigure";
 import type { ContactFigureKind } from "./ContactFigure";
@@ -50,19 +51,23 @@ export function Contact({ texts = uk.contact, action, figure = "plane", pageHref
         {/* Усе праворуч стоїть на одній лінії — лінії каруселі кейсів першого екрана. */}
         <div className="flex flex-col gap-8 desk:col-start-7 desk:row-start-1">
           <div className="flex flex-col gap-6">
-            <p className="text-label text-ink-muted uppercase">{texts.label}</p>
+            <p data-reveal="up" className="text-label text-ink-muted uppercase">
+              {texts.label}
+            </p>
             <h2 id="contact-title" className="text-poster whitespace-pre-line">
-              {texts.title}
+              <RevealWords text={texts.title} />
             </h2>
-            <p className="text-lead text-ink-muted uppercase">
+            <p data-reveal="up" className="text-lead text-ink-muted uppercase">
               <Emphasis text={texts.intro} />
               <span aria-hidden="true"> ↘</span>
             </p>
           </div>
-          <ContactForm texts={texts} action={action} />
+          <div data-reveal="up">
+            <ContactForm texts={texts} action={action} />
+          </div>
           {/* Інші канали — на окремій сторінці; посилання всередині речення. */}
           {pageHref && (
-            <p className="text-body text-ink-muted">
+            <p data-reveal="up" className="text-body text-ink-muted">
               {texts.pageLead}{" "}
               <a
                 href={pageHref}
