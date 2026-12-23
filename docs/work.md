@@ -32,7 +32,7 @@
 
 ## 1. Назва й обкладинка — `#case-intro`
 
-**Зміст.** Title (h1, `text-section`, великими літерами), Role, Year, Format, Industry і Tags, обкладинка Cover image у своїх пропорціях, під лінією підпис «Про проєкт» і Short description (`text-lead`). Порожні поля не показуються. Блоки по черзі піднімаються знизу. Компонент — CaseIntro.
+**Зміст.** Title (h1, `text-section`, великими літерами), Role, Year, Format, Industry і Tags, обкладинка Cover image у своїх пропорціях, під лінією підпис «Про проєкт» і Short description (`text-lead`). Порожні поля не показуються. Вихід (PageEnter): назва по словах, факти знизу, обкладинка згори вниз. Компонент — CaseIntro.
 
 | Ширина | Поведінка |
 | --- | --- |

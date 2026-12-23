@@ -1,10 +1,13 @@
 import { uk } from "@/i18n/dictionaries/uk";
+import { PlusIcon } from "../icons/PlusIcon";
 import { TextLink } from "../TextLink/TextLink";
 import { TypedPhrase } from "./TypedPhrase";
 
 export interface AboutFact {
   label: string;
   value: string;
+  /** Речення, яке відкривається під фактом. */
+  text: string;
 }
 
 export interface AboutProps {
@@ -14,7 +17,7 @@ export interface AboutProps {
   title?: string;
   /** Велика фраза-позиціонування, що друкується по літері. */
   phrase?: string;
-  /** Факти під фразою: підпис і значення. */
+  /** Факти під фразою: підпис, значення й речення, що відкривається. */
   facts?: AboutFact[];
   /** Текст посилання під фактами на сторінку «Про мене». */
   moreLabel?: string;
@@ -25,9 +28,10 @@ export interface AboutProps {
 /**
  * Блок «Про мене» на головній (`#about`): підпис, велика фраза-позиціонування, що друкується
  * з блимаючим курсором, коли блок з'являється на екрані (TypedPhrase, як «design.» на першому
- * екрані), і чотири факти з лінією над кожним. Від `desk` (1024px) факти в чотири колонки, вужче —
- * у дві на телефоні й одне під одним на найвужчому. Під фактами — TextLink «Більше про мене»
- * на сторінку «Про мене» (лише коли передано `moreHref`).
+ * екрані), і чотири факти рядками з лінією над кожним. Рядок — рідний <details>: натискання плавно
+ * відкриває під ним одне речення (утиліта `fold`), відкритий завжди лише один. Від `desk` (1024px)
+ * підпис факту ліворуч, значення на лінії каруселі; вужче — одне під одним. Під фактами — TextLink
+ * «Більше про мене» на сторінку «Про мене» (лише коли передано `moreHref`).
  */
 export function About({
   label = uk.about.label,
@@ -49,15 +53,29 @@ export function About({
         </h2>
         <TypedPhrase text={phrase} className="text-section" />
         {/* mt-8 + gap-8 = 64px: між фразою й фактами вдвічі більше, ніж між підписом і фразою. */}
-        <dl className="mt-8 grid gap-6 phone:grid-cols-2 desk:grid-cols-4">
+        <ul className="mt-8">
           {facts.map((fact) => (
             // Лінія над фактом малюється зліва направо, факти виходять по черзі (ScrollReveal).
-            <div key={fact.label} data-reveal="line" className="flex flex-col gap-2 border-t border-ink pt-3">
-              <dt className="text-body text-ink-muted">{fact.label}</dt>
-              <dd className="text-heading text-ink">{fact.value}</dd>
-            </div>
+            <li key={fact.label} data-reveal="line" className="border-t border-ink">
+              {/* Спільний name: відкриваєш один факт — інший закривається. */}
+              <details name="about-facts" className="group fold">
+                <summary className="relative grid cursor-pointer gap-2 py-6 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent desk:grid-cols-hero desk:gap-0">
+                  <span className="text-body text-ink-muted transition-colors duration-200 group-open:text-ink group-hover:text-ink motion-reduce:transition-none desk:col-span-5">
+                    {fact.label}
+                  </span>
+                  {/* pr-10 — місце для плюса: 24px іконка + 16px проміжок. */}
+                  <span className="pr-10 text-heading desk:col-start-7">{fact.value}</span>
+                  <PlusIcon className="absolute top-6 right-0 size-6 transition-transform duration-500 ease-soft group-open:rotate-45 motion-reduce:transition-none" />
+                </summary>
+                <div className="overflow-hidden">
+                  <div className="grid pb-6 desk:grid-cols-hero">
+                    <p className="pr-10 text-body text-pretty text-ink-muted desk:col-start-7">{fact.text}</p>
+                  </div>
+                </div>
+              </details>
+            </li>
           ))}
-        </dl>
+        </ul>
         {moreHref && (
           <TextLink href={moreHref} data-reveal="up" className="self-start">
             {moreLabel}

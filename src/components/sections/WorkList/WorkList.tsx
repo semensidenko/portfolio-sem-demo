@@ -80,9 +80,10 @@ export function WorkList({ title = uk.workPage.listTitle, items }: WorkListProps
                 </span>
               </div>
             </div>
-            {/* Фото розкривається знизу, а рамка трохи рухається за прокруткою (ScrollReveal). */}
+            {/* Фото розкривається знизу (перше, що на першому екрані, — згори вниз), а рамка трохи рухається за прокруткою (ScrollReveal). */}
             <div
               data-reveal="photo"
+              data-reveal-from={i === 0 ? "top" : undefined}
               data-parallax
               className={`${sectionContent} relative aspect-cover overflow-hidden rounded-card bg-line`}>
               {item.cover && (

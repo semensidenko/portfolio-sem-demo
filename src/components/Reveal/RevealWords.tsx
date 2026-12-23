@@ -5,6 +5,8 @@ export interface RevealWordsProps {
   text: string;
   /** Що читає скрінрідер, якщо не сам `text` (наприклад, без декоративних знаків). */
   srText?: string;
+  /** Заголовок першого екрана: виходить разом із ним (PageEnter), а не при прокрутці. */
+  enter?: boolean;
   /** Своє відображення окремого слова (наприклад, «→» стає іконкою). Без нього — саме слово. */
   renderWord?: (word: string) => ReactNode;
 }
@@ -14,12 +16,12 @@ export interface RevealWordsProps {
  * Ставиться всередину заголовка: `<h2><RevealWords text={title} /></h2>`. Скрінрідер читає
  * цілий текст (`sr-only`), а слова окремими блоками для нього сховано.
  */
-export function RevealWords({ text, srText = text, renderWord }: RevealWordsProps) {
+export function RevealWords({ text, srText = text, enter = false, renderWord }: RevealWordsProps) {
   let index = 0;
   return (
     <>
       <span className="sr-only">{srText}</span>
-      <span aria-hidden="true" data-reveal="words">
+      <span aria-hidden="true" {...(enter ? { "data-enter": "title" } : { "data-reveal": "words" })}>
         {text.split(/(\s+)/).map((part, i) =>
           part === "" || /^\s+$/.test(part) ? (
             part

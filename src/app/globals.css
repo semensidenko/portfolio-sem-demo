@@ -280,6 +280,34 @@
   visibility: hidden;
 }
 
+/*
+ * Рядок, що розкривається: для <details> (факти «Про мене»). Вміст виїжджає на свою висоту
+ * (рядок сітки 0fr → 1fr); перша дитина після <summary> має бути з overflow-hidden. З вимкненими
+ * анімаціями й у старих браузерах відкривається одразу.
+ */
+@utility fold {
+  & > summary::-webkit-details-marker {
+    display: none;
+  }
+  &::details-content {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+  &[open]::details-content {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    &::details-content {
+      transition:
+        grid-template-rows 0.5s var(--ease-soft),
+        opacity 0.5s var(--ease-soft),
+        content-visibility 0.5s allow-discrete;
+    }
+  }
+}
+
 /* Висота блоку = видима частина екрана під шапкою: блок «Процес» уміщається в один екран. */
 @utility h-screen-fit {
   height: calc(100svh - var(--spacing-header));
@@ -372,6 +400,10 @@
   [data-reveal-on] [data-reveal="photo"]:not([data-revealed]) {
     clip-path: inset(100% 0 0 0);
   }
+  /* Фото, яке видно одразу на першому екрані («Роботи»), — згори вниз, як у PageEnter. */
+  [data-reveal-on] [data-reveal="photo"][data-reveal-from="top"]:not([data-revealed]) {
+    clip-path: inset(0 0 100% 0);
+  }
   [data-reveal="photo"][data-revealed="run"] {
     clip-path: inset(0);
     transition: clip-path 0.8s var(--ease-glide) var(--reveal-delay, 0s);
@@ -380,5 +412,20 @@
   /* Рамка фото зсувається за прокруткою цілою: картинка в ній не збільшується й не обрізається. */
   [data-parallax] {
     translate: 0 var(--parallax, 0px);
+  }
+
+  /*
+   * Вихід першого екрана (PageEnter, src/components/PageEnter): до запуску GSAP елементи `data-enter`
+   * сховано, щоб екран не блимав. На головній своя поява (Hero). Рух — у компоненті.
+   */
+  [data-reveal-on] [data-enter-root]:not([data-entered]) {
+    & [data-enter]:not([data-enter="title"], [data-enter="photo"]),
+    & [data-enter="title"] [data-word] {
+      opacity: 0;
+      visibility: hidden;
+    }
+    & [data-enter="photo"] {
+      clip-path: inset(0 0 100% 0);
+    }
   }
 }

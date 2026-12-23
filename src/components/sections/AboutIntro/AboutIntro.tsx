@@ -2,6 +2,7 @@ import { Fragment } from "react";
 import type { StaticImageData } from "next/image";
 import portraitImage from "@/assets/portrait.png";
 import { uk } from "@/i18n/dictionaries/uk";
+import { PageEnter } from "../../PageEnter/PageEnter";
 import { RevealWords } from "../../Reveal/RevealWords";
 import { DustPortrait } from "./DustPortrait";
 import {
@@ -32,8 +33,8 @@ export interface AboutIntroProps {
  * Секція `#about-intro` сторінки «Про мене»: композиція за референсом у стилі головної —
  * заголовок як заголовки блоків головної (`text-section`, великими літерами), підписи й ролі як
  * підписи блоків (`text-label`, `ink-muted`), текст `text-body` `ink-muted` з основними тезами кольором `ink`, фото як на першому екрані.
- * Поява (ScrollReveal): заголовок по словах, ролі піднімаються знизу, лінія над біо малюється зліва направо,
- * біо піднімається слідом; фото збирається з пилу
+ * Вихід (PageEnter): ролі, заголовок по словах; лінія над біо малюється зліва направо, біо піднімається
+ * слідом (ScrollReveal); фото збирається з пилу
  * (DustPortrait). Спільна сітка секцій (`sectionGrid`). Від 1024px (6 колонок): заголовок у колонках 1–3 (не далі за фото),
  * ролі з 5-ї; нижче з повітрям фото в 4-й колонці; під тонкою лінією підпис у колонках 1–3,
  * біо в 4-й і 5-й. Від 481px (4 колонки): заголовок у колонках 1–2, фото в 3-й, біо двома колонками по дві.
@@ -61,7 +62,7 @@ export function AboutIntro({
   photoAlt = uk.aboutPage.photoAlt,
 }: AboutIntroProps) {
   return (
-    <section
+    <PageEnter
       id="about-intro"
       aria-labelledby="about-intro-title"
       className={`${sectionContainer} ${sectionGap} overflow-x-clip text-ink`}
@@ -71,11 +72,11 @@ export function AboutIntro({
           id="about-intro-title"
           className={`${sectionLabel} text-section uppercase phone:col-span-2`}
         >
-          <RevealWords text={title} />
+          <RevealWords enter text={title} />
         </h1>
         {/* Ролі — по колонках сітки: кожна починається з краю своєї колонки (від desk — 5-та й 6-та). */}
         <ul
-          data-reveal="up"
+          data-enter="label"
           className="col-span-full grid grid-cols-subgrid gap-y-2 desk:col-span-2 desk:col-start-5"
         >
           {roles.map((role) => (
@@ -105,6 +106,6 @@ export function AboutIntro({
           ))}
         </div>
       </div>
-    </section>
+    </PageEnter>
   );
 }

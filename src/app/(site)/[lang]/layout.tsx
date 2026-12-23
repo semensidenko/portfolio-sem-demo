@@ -39,11 +39,11 @@ export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Prom
 const navStartScript = `(function(){var r=document.documentElement,h=document.querySelector("header"),c=h&&h.firstElementChild,a=h&&h.querySelector("nav a");if(!c||!a||a.offsetParent===null)return;function m(){var p=parseFloat(getComputedStyle(c).paddingLeft)||0;r.style.setProperty("--nav-start",a.getBoundingClientRect().left-c.getBoundingClientRect().left-p+"px")}m();var f=document.fonts;if(!f||f.status==="loaded")return;r.setAttribute("data-nav-wait","");var d=false;function done(){if(d)return;d=true;m();r.removeAttribute("data-nav-wait")}f.ready.then(done);setTimeout(done,300)})()`;
 
 /**
- * Поява блоків при прокрутці (ScrollReveal, стоїть у кожній сторінці): елементи з `data-reveal` ховаються ще до показу сторінки,
+ * Поява блоків при прокрутці (ScrollReveal, стоїть у кожній сторінці) і вихід першого екрана (PageEnter): елементи з `data-reveal` і `data-enter` ховаються ще до показу сторінки,
  * інакше спершу мигнули б і зникли. Лише якщо анімації дозволено. Запобіжник: якщо скрипти сторінки
- * не запустилися за 6 с (`data-reveal-ready` не з'явився), усе показується як є.
+ * не запустилися за 3 с (`data-reveal-ready` не з'явився), усе показується як є й уже не ховається (`data-reveal-late`).
  */
-const revealScript = `(function(){var r=document.documentElement;if(!matchMedia("(prefers-reduced-motion: no-preference)").matches)return;r.setAttribute("data-reveal-on","");setTimeout(function(){if(!r.hasAttribute("data-reveal-ready"))r.removeAttribute("data-reveal-on")},6000)})()`;
+const revealScript = `(function(){var r=document.documentElement;if(!matchMedia("(prefers-reduced-motion: no-preference)").matches)return;r.setAttribute("data-reveal-on","");setTimeout(function(){if(r.hasAttribute("data-reveal-ready"))return;r.setAttribute("data-reveal-late","");r.removeAttribute("data-reveal-on")},3000)})()`;
 
 /**
  * Спільне для всіх сторінок: шапка, обгортка `<main>` і підвал (див. docs/layout.md).

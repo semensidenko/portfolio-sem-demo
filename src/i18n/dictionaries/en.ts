@@ -101,10 +101,26 @@ export const en: Dictionary = {
     title: "About me",
     phrase: "I design landing pages and websites that earn a business trust from the very first screen.",
     facts: [
-      { label: "Experience", value: "3 years" },
-      { label: "Industries", value: "Real estate, automotive, studios" },
-      { label: "Tool", value: "Figma" },
-      { label: "Format", value: "Project-based work" },
+      {
+        label: "Experience",
+        value: "3 years",
+        text: "I take a project from analysis and structure to layouts ready for development. I've worked on websites and mobile apps, both in a team and directly with clients.",
+      },
+      {
+        label: "Industries",
+        value: "Real estate, automotive, studios",
+        text: "Trust is earned differently in every industry. So I start with analysis: who your clients are, what matters to them and how you differ from your competitors.",
+      },
+      {
+        label: "Tools",
+        value: "Figma, Claude, Jitter, Midjourney and\u00a0more",
+        text: "I design within a system: grid, components, styles and responsive versions. It keeps the site consistent and simplifies development. I use AI and motion when the task calls for them.",
+      },
+      {
+        label: "Format",
+        value: "Project-based work",
+        text: "I take on few projects at a time, so yours gets the attention it needs. I explain every decision in plain words and stay in touch until the layouts are handed over.",
+      },
     ],
     more: "More about me",
   },

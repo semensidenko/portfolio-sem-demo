@@ -1,6 +1,7 @@
 import { uk } from "@/i18n/dictionaries/uk";
 import { ContactChannels } from "../ContactChannels/ContactChannels";
 import { ContactForm } from "../Contact/ContactForm";
+import { PageEnter } from "../PageEnter/PageEnter";
 import { RevealWords } from "../Reveal/RevealWords";
 import type { ContactAction, ContactTexts } from "../Contact/ContactForm";
 
@@ -36,14 +37,14 @@ export function ContactPage({
 }: ContactPageProps) {
   return (
     <>
-      <section id="contact-intro" className={`${container} flex flex-col gap-6 pt-section pb-8`}>
+      <PageEnter id="contact-intro" className={`${container} flex flex-col gap-6 pt-section pb-8`}>
         <h1 className="text-poster text-ink">
-          <RevealWords text={texts.title} />
+          <RevealWords enter text={texts.title} />
         </h1>
-        <p data-reveal="up" className="text-lead text-ink-muted">
+        <p data-enter="text" className="text-lead text-ink-muted">
           {texts.intro}
         </p>
-      </section>
+      </PageEnter>
 
       <section id="contact-channels" aria-labelledby="contact-channels-title" className={`${container} py-8`}>
         <h2 id="contact-channels-title" className="sr-only">

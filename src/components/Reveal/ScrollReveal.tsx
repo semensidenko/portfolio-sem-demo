@@ -10,6 +10,8 @@ const MAX_STAGGER = 6;
 const DURATION = 0.8;
 /** Крок між словами заголовка, с (той самий, що в globals.css). */
 const WORD_STEP = 0.07;
+/** Пауза перед блоками, які видно одразу під першим екраном: спершу виходить він (PageEnter), с. */
+const ENTER_LEAD = 0.3;
 /** Наскільки рамка фото зсувається за прокруткою: частка її висоти в кожен бік. */
 const PARALLAX = 0.04;
 
@@ -35,7 +37,8 @@ export function ScrollReveal() {
   useEffect(() => {
     const root = document.documentElement;
     root.setAttribute("data-reveal-ready", "");
-    if (reduced()) {
+    // data-reveal-late: скрипти запізнилися, і layout уже показав вміст — не ховаємо його знову.
+    if (reduced() || root.hasAttribute("data-reveal-late")) {
       root.removeAttribute("data-reveal-on");
       return;
     }
@@ -68,6 +71,7 @@ export function ScrollReveal() {
 
     // Перевірка за прокруткою, а не IntersectionObserver: при швидкому гортанні той пропускає
     // елементи, що проскочили екран за один кадр, і вони лишалися б схованими.
+    let lead = document.querySelector("[data-enter-root]:not([data-entered='done'])") ? ENTER_LEAD : 0;
     const check = (vh: number) => {
       let wave = 0;
       pending = pending.filter((el) => {
@@ -82,11 +86,12 @@ export function ScrollReveal() {
         }
         // Зайшов на екран на 10%: появу видно, а не вона вже скінчилась під краєм.
         if (box.top < vh * 0.9) {
-          show(el, Math.min(wave++, MAX_STAGGER) * STEP);
+          show(el, lead + Math.min(wave++, MAX_STAGGER) * STEP);
           return false;
         }
         return true;
       });
+      lead = 0;
     };
 
     // Вміст, що з'являється пізніше (стани форми, клієнтські блоки), теж отримує появу.

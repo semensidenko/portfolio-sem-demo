@@ -1,6 +1,7 @@
 import Image from "next/image";
 import type { CaseImage } from "@/content/caseContent";
 import { uk } from "@/i18n/dictionaries/uk";
+import { PageEnter } from "../../PageEnter/PageEnter";
 import { RevealWords } from "../../Reveal/RevealWords";
 import { TagList } from "../TagList";
 import { labelText, sectionBand, sectionContainer, sectionContent, sectionGap, sectionGrid, sectionLabel } from "../layout";
@@ -32,8 +33,8 @@ export interface CaseIntroProps {
  * Секція `#case-intro` сторінки кейса, на спільній сітці секцій: назва (h1, `text-section`, великими
  * літерами), під нею роль, рік, формат, сфера й теги — у колонках 1–3, обкладинка у своїх пропорціях — у колонках 4–6,
  * з краю першого пункту меню. Нижче під тонкою лінією підпис і короткий опис (`text-lead`).
- * Вужче 1024px — одне під одним. Поява (ScrollReveal): назва по словах, факти знизу, обкладинка
- * розкривається й трохи рухається за прокруткою, лінія над описом малюється зліва направо.
+ * Вужче 1024px — одне під одним. Вихід (PageEnter): назва по словах, факти знизу, обкладинка згори вниз.
+ * Обкладинка трохи рухається за прокруткою, лінія над описом малюється зліва направо (ScrollReveal).
  */
 export function CaseIntro({
   title,
@@ -55,15 +56,15 @@ export function CaseIntro({
   ].filter((fact) => fact.value);
 
   return (
-    <section id="case-intro" aria-labelledby="case-intro-title" className={`${sectionContainer} ${sectionGap} text-ink`}>
+    <PageEnter id="case-intro" aria-labelledby="case-intro-title" className={`${sectionContainer} ${sectionGap} text-ink`}>
       <div className={sectionGrid}>
         <div className={`${sectionLabel} flex flex-col justify-between gap-8`}>
           <h1 id="case-intro-title" className="text-section wrap-break-word uppercase">
-            <RevealWords text={title} />
+            <RevealWords enter text={title} />
           </h1>
           {/* До 480px факти одне під одним: довге значення («Багатосторінковий сайт») не вміщується в пів ширини телефона. */}
           {facts.length + tags.length > 0 && (
-            <dl data-reveal="up" className="grid grid-cols-1 gap-x-6 gap-y-4 phone:grid-cols-2">
+            <dl data-enter="text" className="grid grid-cols-1 gap-x-6 gap-y-4 phone:grid-cols-2">
               {facts.map((fact) => (
                 <div key={fact.label} className="flex min-w-0 flex-col gap-2">
                   <dt className={labelText}>{fact.label}</dt>
@@ -82,18 +83,20 @@ export function CaseIntro({
           )}
         </div>
         {cover && (
-          // Обкладинка розкривається знизу, а рамка трохи рухається за прокруткою (ScrollReveal).
-          <div data-reveal="photo" data-parallax className={`${sectionContent} overflow-hidden rounded-card bg-line`}>
-            <Image
-              src={cover.src}
-              width={cover.width}
-              height={cover.height}
-              alt={coverAlt}
-              preload
-              quality={95}
-              sizes="(min-width: 1024px) 60vw, 100vw"
-              className="block h-auto w-full"
-            />
+          // Дві рамки: зовнішня трохи рухається за прокруткою (ScrollReveal), внутрішня розкривається згори вниз (PageEnter).
+          <div data-parallax className={sectionContent}>
+            <div data-enter="photo" className="overflow-hidden rounded-card bg-line">
+              <Image
+                src={cover.src}
+                width={cover.width}
+                height={cover.height}
+                alt={coverAlt}
+                preload
+                quality={95}
+                sizes="(min-width: 1024px) 60vw, 100vw"
+                className="block h-auto w-full"
+              />
+            </div>
           </div>
         )}
         {summary && (
@@ -103,6 +106,6 @@ export function CaseIntro({
           </div>
         )}
       </div>
-    </section>
+    </PageEnter>
   );
 }
