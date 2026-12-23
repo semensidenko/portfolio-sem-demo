@@ -47,6 +47,8 @@ export function PageEnter({ children, ...section }: ComponentPropsWithoutRef<"se
 
       const mm = gsap.matchMedia();
       mm.add({ move: MOTION_OK, still: "(prefers-reduced-motion: reduce)" }, (context) => {
+        // Людина перемкнула анімації, коли вихід уже минув: GSAP викликає нас знову, але ховати нічого не можна.
+        if (root.dataset.entered === "done") return;
         // З вимкненими анімаціями та сама черга, але елементи лише проявляються, без зсуву й розкриття.
         const move = context.conditions?.move ?? false;
         const find = (kind: keyof typeof ORDER) =>

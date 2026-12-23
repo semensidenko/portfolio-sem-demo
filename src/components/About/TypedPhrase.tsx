@@ -52,7 +52,18 @@ export function TypedPhrase({ text, className }: { text: string; className?: str
       { rootMargin: "0px 0px -45% 0px" },
     );
     io.observe(el);
+    // Повернулися на сторінку, яку браузер тримав у пам'яті: фраза одразу ціла.
+    const onPageShow = (e: PageTransitionEvent) => {
+      if (!e.persisted) return;
+      io.disconnect();
+      window.clearTimeout(timer);
+      started.current = text;
+      setTyping(false);
+      setShown(text.length);
+    };
+    window.addEventListener("pageshow", onPageShow);
     return () => {
+      window.removeEventListener("pageshow", onPageShow);
       io.disconnect();
       window.clearTimeout(timer);
       // Пішли зі сторінки посеред друку — фраза лишається надрукованою.

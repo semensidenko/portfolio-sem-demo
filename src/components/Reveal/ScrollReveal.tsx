@@ -188,14 +188,23 @@ export function ScrollReveal() {
       el.setAttribute("data-revealed", "done");
       collect();
     };
+    // «Назад» і «Вперед», коли браузер дістав сторінку з пам'яті як була: скрипти не запускаються заново,
+    // тож усе, до чого не догорнули, показуємо одразу.
+    const onPageShow = (e: PageTransitionEvent) => {
+      if (!e.persisted) return;
+      document.querySelectorAll("[data-reveal]").forEach((el) => el.setAttribute("data-revealed", "done"));
+      collect();
+    };
     collect();
     parallax();
+    window.addEventListener("pageshow", onPageShow);
     document.addEventListener("focusin", onFocus);
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
 
     return () => {
       mo.disconnect();
+      window.removeEventListener("pageshow", onPageShow);
       document.removeEventListener("focusin", onFocus);
       // Обірвана анімація все одно доходить до кінця: елемент лишається видимим.
       timers.forEach((id) => window.clearTimeout(id));
