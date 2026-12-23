@@ -1,5 +1,4 @@
 import Image from "next/image";
-import Link from "next/link";
 import type { CaseImage } from "@/content/caseContent";
 import { uk } from "@/i18n/dictionaries/uk";
 import { RevealWords } from "../../Reveal/RevealWords";
@@ -60,12 +59,13 @@ export function CaseOthers({ title = uk.casePage.others, items }: CaseOthersProp
                 </div>
                 <h3 data-reveal="up" className="text-card wrap-break-word">
                   {/* Посилання розтягнуто на всю картку, а скрінрідер читає лише назву. */}
-                  <Link
+                  {/* Звичайне посилання, а не next/link: так перехід між сторінками всюди однаковий (globals.css). */}
+                  <a
                     href={item.href}
                     className="after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-4 focus-visible:after:outline-accent"
                   >
                     {item.title}
-                  </Link>
+                  </a>
                 </h3>
                 <p data-reveal="up" className="text-body text-ink-muted">{[item.role, item.year].filter(Boolean).join(" · ")}</p>
               </li>

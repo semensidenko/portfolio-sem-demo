@@ -1,5 +1,4 @@
 import Image from "next/image";
-import Link from "next/link";
 import type { CaseImage } from "@/content/caseContent";
 import { uk } from "@/i18n/dictionaries/uk";
 import { ArrowIcon } from "../../icons/ArrowIcon";
@@ -61,12 +60,13 @@ export function WorkList({ title = uk.workPage.listTitle, items }: WorkListProps
                 </p>
                 <h3 className="text-section wrap-break-word uppercase">
                   {/* Посилання розтягнуто на весь рядок, а скрінрідер читає лише назву. */}
-                  <Link
+                  {/* Звичайне посилання, а не next/link: так перехід між сторінками всюди однаковий (globals.css). */}
+                  <a
                     href={item.href}
                     className="after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-4 focus-visible:after:outline-accent"
                   >
                     <RevealWords text={item.title} />
-                  </Link>
+                  </a>
                 </h3>
               </div>
               <div className="flex items-end justify-between gap-6">

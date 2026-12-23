@@ -441,3 +441,23 @@
     }
   }
 }
+
+/*
+ * Перехід між сторінками: стара сторінка м'яко перетікає в нову (crossfade). Робить сам браузер для звичайних
+ * переходів за посиланням, «Назад» і «Вперед»; де він цього не вміє, сторінка відкривається як завжди.
+ * Адмінка /keystatic цих стилів не вантажить, тож її не зачіпає. З вимкненими анімаціями переходу немає.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.3s;
+  animation-timing-function: ease-in-out;
+}
+/* Поки сторінки перетікають, нова вже приймає кліки. */
+::view-transition {
+  pointer-events: none;
+}
