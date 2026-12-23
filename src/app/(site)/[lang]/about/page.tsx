@@ -5,6 +5,7 @@ import { AboutApproach } from "@/components/sections/AboutApproach/AboutApproach
 import { AboutCta } from "@/components/sections/AboutCta/AboutCta";
 import { AboutExperience } from "@/components/sections/AboutExperience/AboutExperience";
 import { AboutIntro } from "@/components/sections/AboutIntro/AboutIntro";
+import { AboutTools } from "@/components/sections/AboutTools/AboutTools";
 import { WORKS_HREF } from "@/content/cases";
 import { hasLocale, localePath } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
@@ -37,6 +38,7 @@ export default async function About({ params }: PageProps<"/[lang]/about">) {
         newTab={footer.newTab}
       />
       <AboutApproach label={t.approach.label} title={t.approach.title} items={t.approach.items} />
+      <AboutTools label={t.tools.label} title={t.tools.title} items={t.tools.items} />
       <AboutCta
         label={t.cta.label}
         title={t.cta.title}

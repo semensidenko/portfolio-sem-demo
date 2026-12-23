@@ -246,8 +246,13 @@ export const uk = {
         },
       ],
     },
+    tools: {
+      label: "04 / Інструменти",
+      title: "Інструменти",
+      items: ["Figma", "Claude", "Jitter", "Midjourney", "Photoshop"],
+    },
     cta: {
-      label: "04 / Контакти",
+      label: "05 / Контакти",
       title: "Маєте задачу?",
       body: "Розкажіть про неї, і я запропоную, як її вирішити.",
       button: "Розповісти про проєкт",

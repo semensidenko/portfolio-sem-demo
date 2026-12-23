@@ -240,8 +240,13 @@ export const en: Dictionary = {
         },
       ],
     },
+    tools: {
+      label: "04 / Tools",
+      title: "Tools",
+      items: ["Figma", "Claude", "Jitter", "Midjourney", "Photoshop"],
+    },
     cta: {
-      label: "04 / Contact",
+      label: "05 / Contact",
       title: "Have a project?",
       body: "Tell me about it, and I'll suggest how to approach it.",
       button: "Start a project",
