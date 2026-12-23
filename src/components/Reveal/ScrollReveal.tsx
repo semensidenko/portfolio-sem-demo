@@ -45,14 +45,14 @@ const reduced = () => !matchMedia("(prefers-reduced-motion: no-preference)").mat
  * Кожен елемент з'являється один раз: `data-revealed="run"` на час анімації, потім `"done"`.
  * Ті, що потрапили на екран разом, ідуть по черзі. Сховані елементи до запуску скрипта тримає
  * атрибут `data-reveal-on` на `<html>` (його ставить вбудований скрипт у layout.tsx ще до показу сторінки);
- * з вимкненими анімаціями нічого не ховається й не рухається.
+ * з вимкненими анімаціями елементи лише проявляються на місці, паралакса немає (вигляд — у globals.css).
  */
 export function ScrollReveal() {
   useEffect(() => {
     const root = document.documentElement;
     root.setAttribute("data-reveal-ready", "");
     // data-reveal-late: скрипти запізнилися, і layout уже показав вміст — не ховаємо його знову.
-    if (reduced() || root.hasAttribute("data-reveal-late")) {
+    if (root.hasAttribute("data-reveal-late")) {
       root.removeAttribute("data-reveal-on");
       return;
     }
@@ -167,6 +167,7 @@ export function ScrollReveal() {
       frame = 0;
       const vh = window.innerHeight;
       check(vh);
+      if (reduced()) return;
       document.querySelectorAll<HTMLElement>("[data-parallax]").forEach((el) => {
         // Положення рамки без її власного зсуву: інакше зсув підганяв би сам себе.
         const box = el.getBoundingClientRect();

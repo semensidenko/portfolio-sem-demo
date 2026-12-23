@@ -71,7 +71,7 @@ export function LangSwitch({ value, defaultValue = "uk", onChange, label = "Мо
       <span
         aria-hidden="true"
         className={`absolute inset-y-0 left-0 w-1/2 ${
-          ready ? "transition-transform duration-550 ease-spring motion-reduce:transition-none" : ""
+          ready ? "transition-transform duration-550 ease-spring" : ""
         } ${current === "en" ? "translate-x-full" : ""}`}
       >
         <span
@@ -88,7 +88,7 @@ export function LangSwitch({ value, defaultValue = "uk", onChange, label = "Мо
             lang={lang}
             aria-pressed={active}
             onClick={() => choose(lang)}
-            className={`relative tap-target rounded-control px-3 py-4 text-label uppercase transition-colors duration-300 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+            className={`relative tap-target rounded-control px-3 py-4 text-label uppercase transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
               active ? "cursor-default text-canvas" : "cursor-pointer text-ink"
             }`}
           >

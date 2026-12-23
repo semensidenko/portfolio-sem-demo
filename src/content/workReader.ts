@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import path from "node:path";
 import { createReader } from "@keystatic/core/reader";
 import { createGitHubReader } from "@keystatic/core/reader/github";
@@ -63,7 +64,10 @@ const projectFiles: WorkSource = {
   async readImage(src) {
     try {
       // У тексті кейса Keystatic пише адресу закодованою (пробіл — %20), а файл на диску — зі звичайною назвою.
-      return toCaseImage(src, await imageSizeFromFile(path.join(process.cwd(), "public", decodeURI(src))));
+      const file = (url: string) => path.join(process.cwd(), "public", decodeURI(url));
+      const image = toCaseImage(src, await imageSizeFromFile(file(src)));
+      const still = src.replace("/images/work/", "/images/work-still/");
+      return still !== src && existsSync(file(still)) ? { ...image, still } : image;
     } catch (error) {
       return missingImage(src, error);
     }

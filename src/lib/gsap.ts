@@ -21,7 +21,7 @@ if (typeof window !== "undefined") {
   CustomEase.create("glide", "0.65,0,0.35,1");
 }
 
-/** Умова для `gsap.matchMedia()`: анімуємо, лише якщо в системі не вимкнено анімації. */
+/** Умова для `gsap.matchMedia()`: зсуви, масштаб і розкриття — лише якщо в системі не вимкнено анімації. Проявлення (`autoAlpha`) можна й без неї. */
 export const MOTION_OK = "(prefers-reduced-motion: no-preference)";
 
 export { gsap, ScrollTrigger, useGSAP };

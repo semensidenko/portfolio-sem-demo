@@ -59,7 +59,7 @@ export function CaseCarousel({ cases, label = "Кейси", labels = defaultCaro
     enterDelay === undefined
       ? { className: "" }
       : {
-          className: "motion-safe:animate-rise",
+          className: "animate-rise",
           style: { "--delay": `${enterDelay + order * ENTER_STEP}s` } as CSSProperties,
         };
   const items = [...cases, ...cases.slice(0, Math.min(CLONES, count))];
@@ -232,8 +232,8 @@ export function CaseCarousel({ cases, label = "Кейси", labels = defaultCaro
               className="inline-flex tap-target cursor-pointer items-center justify-center rounded-control px-1 py-2 focus-visible:outline-2 focus-visible:outline-accent"
             >
               <span
-                className={`block size-2.5 rounded-control bg-canvas transition duration-200 motion-reduce:transition-none ${
-                  i === current ? "scale-130" : "opacity-50"
+                className={`block size-2.5 rounded-control bg-canvas transition duration-200 ${
+                  i === current ? "motion-safe:scale-130" : "opacity-50"
                 }`}
               />
             </button>

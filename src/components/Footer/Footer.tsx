@@ -82,7 +82,7 @@ export function Footer({
                   <a
                     href={item.href}
                     {...(item.href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                    className="inline-flex tap-target items-center text-body text-canvas underline decoration-transparent underline-offset-4 transition-colors hover:decoration-canvas focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-canvas motion-reduce:transition-none"
+                    className="inline-flex tap-target items-center text-body text-canvas underline decoration-transparent underline-offset-4 transition-colors hover:decoration-canvas focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-canvas"
                   >
                     {item.label}
                     {item.href.startsWith("http") && <span className="sr-only"> {newTab}</span>}
@@ -108,7 +108,7 @@ export function Footer({
                       className="group inline-flex rounded-control text-body text-canvas focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-canvas"
                     >
                       {Icon ? (
-                        <span className="inline-flex size-14 shrink-0 items-center justify-center rounded-control border border-line text-canvas transition duration-200 group-hover:scale-108 group-hover:border-canvas group-hover:bg-canvas group-hover:text-accent motion-reduce:transition-none">
+                        <span className="inline-flex size-14 shrink-0 items-center justify-center rounded-control border border-line text-canvas transition duration-200 motion-safe:group-hover:scale-108 group-hover:border-canvas group-hover:bg-canvas group-hover:text-accent">
                           <Icon className="size-6" />
                         </span>
                       ) : (
@@ -131,8 +131,8 @@ export function Footer({
               title={toTop}
               className="group inline-flex rounded-control focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-canvas"
             >
-              <span className="inline-flex size-14 shrink-0 items-center justify-center rounded-control border border-line text-canvas transition duration-200 group-hover:scale-108 group-hover:border-canvas group-hover:bg-canvas group-hover:text-accent motion-reduce:transition-none">
-                <ArrowIcon className="size-6 -rotate-90 transition-transform group-hover:-translate-y-0.5 motion-reduce:transition-none" />
+              <span className="inline-flex size-14 shrink-0 items-center justify-center rounded-control border border-line text-canvas transition duration-200 motion-safe:group-hover:scale-108 group-hover:border-canvas group-hover:bg-canvas group-hover:text-accent">
+                <ArrowIcon className="size-6 -rotate-90 transition-transform motion-safe:group-hover:-translate-y-0.5" />
               </span>
               <span className="sr-only">{toTop}</span>
             </a>

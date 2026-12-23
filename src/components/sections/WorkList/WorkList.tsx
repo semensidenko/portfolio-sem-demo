@@ -85,7 +85,7 @@ export function WorkList({ title = uk.workPage.listTitle, items }: WorkListProps
                     </div>
                   )}
                 </div>
-                <span data-reveal="up" className="flex size-cta shrink-0 items-center justify-center rounded-control border border-ink-muted transition duration-200 group-hover:bg-accent group-hover:text-canvas motion-reduce:transition-none">
+                <span data-reveal="up" className="flex size-cta shrink-0 items-center justify-center rounded-control border border-ink-muted transition duration-200 group-hover:bg-accent group-hover:text-canvas">
                   <ArrowIcon className="size-6 -rotate-45" />
                 </span>
               </div>
@@ -104,7 +104,7 @@ export function WorkList({ title = uk.workPage.listTitle, items }: WorkListProps
                   quality={95}
                   preload={i === 0}
                   sizes="(min-width: 1024px) 60vw, 100vw"
-                  className="object-cover transition-transform duration-700 ease-soft group-hover:scale-105 motion-reduce:transition-none"
+                  className="object-cover transition-transform duration-700 ease-soft motion-safe:group-hover:scale-105"
                 />
               )}
             </div>

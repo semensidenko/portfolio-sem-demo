@@ -1,6 +1,6 @@
 import { createElement, Fragment } from "react";
 import type { ReactNode } from "react";
-import Image from "next/image";
+import Image, { getImageProps } from "next/image";
 import Markdoc from "@markdoc/markdoc";
 import type { RenderableTreeNode } from "@markdoc/markdoc";
 import { FIGURE } from "@/content/caseContent";
@@ -36,12 +36,19 @@ const textStyles: Record<string, string> = {
  * з тих самих полів, що й текст.
  */
 function CaseFigure({ node }: { node: InstanceType<typeof Markdoc.Tag> }) {
-  const { src, width, height, alt, caption } = node.attributes;
+  const { src, width, height, alt, caption, still } = node.attributes;
+  const size = { width, height, quality: 95, sizes: "100vw" };
   return (
     <figure>
       {/* Картинка розкривається знизу (ScrollReveal). Без паралакса: картинки стоять суцільною стрічкою, і зсув дав би щілини. */}
       <div data-reveal="photo" className="overflow-hidden rounded-card bg-line">
-        <Image src={src} width={width} height={height} alt={alt} quality={95} sizes="100vw" className="block h-auto w-full" />
+        <picture>
+          {/* Анімована картинка: хто вимкнув анімації, бачить нерухомий кадр. */}
+          {still && (
+            <source media="(prefers-reduced-motion: reduce)" srcSet={getImageProps({ src: still, alt, ...size }).props.srcSet} sizes={size.sizes} />
+          )}
+          <Image src={src} alt={alt} {...size} className="block h-auto w-full" />
+        </picture>
       </div>
       {caption && (
         <figcaption data-reveal="up" className={`${sectionContainer} py-3 text-body text-ink-muted`}>

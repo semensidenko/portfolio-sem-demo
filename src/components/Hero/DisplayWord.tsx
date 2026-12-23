@@ -12,7 +12,7 @@ const LIFT = 0.13;
  * - З мишею літери біля курсору піднімаються хвилею (рух миші слухаємо на всьому вікні).
  * Саме слово курсор не ловить (`pointer-events-none`): на комп'ютері воно лежить поверх кнопки
  * першого екрана, і без цього кнопка не реагувала б на наведення й клік.
- * З вимкненими анімаціями слово видно одразу й без хвилі.
+ * З вимкненими анімаціями літери лише проявляються, хвилі немає.
  */
 export function DisplayWord({ word, className }: { word: string; className?: string }) {
   const rootRef = useRef<HTMLParagraphElement>(null);
@@ -61,7 +61,7 @@ export function DisplayWord({ word, className }: { word: string; className?: str
           key={i}
           data-letter
           style={{ "--delay": `${0.35 + i * 0.22}s` } as CSSProperties}
-          className="relative transition-all duration-300 ease-soft motion-safe:animate-letter motion-reduce:transition-none"
+          className="relative transition-all duration-300 ease-soft animate-letter"
         >
           {char}
         </span>

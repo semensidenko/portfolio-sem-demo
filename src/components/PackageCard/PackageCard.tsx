@@ -57,7 +57,7 @@ const tones: Record<
 };
 
 /** Плавна зміна кольору разом із заливкою картки. */
-const fade = "transition-colors duration-500 ease-soft motion-reduce:transition-none";
+const fade = "transition-colors duration-500 ease-soft";
 
 /**
  * Картка пакета в блоці «Пакети»: номер і категорія, кружок зі стрілкою, велика назва,
@@ -70,7 +70,7 @@ export function PackageCard({ number, category, title, description, facts, href,
   return (
     <a
       href={href}
-      className={`group relative isolate flex flex-col justify-between gap-8 overflow-hidden rounded-card border p-6 transition-colors duration-500 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent desk:aspect-cover desk:p-8 ${t.card}`}
+      className={`group relative isolate flex flex-col justify-between gap-8 overflow-hidden rounded-card border p-6 transition-colors duration-500 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent desk:aspect-cover desk:p-8 ${t.card}`}
     >
       {image && (
         <Image
@@ -78,7 +78,7 @@ export function PackageCard({ number, category, title, description, facts, href,
           alt=""
           fill
           sizes="(min-width: 1024px) 33vw, 100vw"
-          className="-z-10 object-cover transition-transform duration-600 motion-reduce:transition-none group-hover:scale-107 group-focus-visible:scale-107"
+          className="-z-10 object-cover transition-transform duration-600 motion-safe:group-hover:scale-107 motion-safe:group-focus-visible:scale-107"
         />
       )}
 
@@ -93,14 +93,15 @@ export function PackageCard({ number, category, title, description, facts, href,
           {/*
             Заливка світлої картки: чорний кружок під кнопкою-стрілкою розростається (у 30 разів)
             і заливає всю картку, як чорнило з кнопки. Картка обрізає його краєм (overflow-hidden).
+            З вимкненими анімаціями заливка не росте, а проявляється.
           */}
           {t.fill && (
-            <span className="absolute inset-0 -z-10 rounded-control bg-accent transition-transform duration-700 ease-soft motion-reduce:transition-none group-hover:scale-3000 group-focus-visible:scale-3000" />
+            <span className="absolute inset-0 -z-10 rounded-control bg-accent transition-transform duration-700 ease-soft motion-safe:group-hover:scale-3000 motion-safe:group-focus-visible:scale-3000 motion-reduce:scale-3000 motion-reduce:opacity-0 motion-reduce:group-hover:opacity-100 motion-reduce:group-focus-visible:opacity-100" />
           )}
           <span
-            className={`flex size-14 items-center justify-center rounded-control transition duration-500 ease-spring motion-reduce:transition-none group-hover:scale-108 ${t.circle}`}
+            className={`flex size-14 items-center justify-center rounded-control transition duration-500 ease-spring motion-safe:group-hover:scale-108 ${t.circle}`}
           >
-            <ArrowIcon className="size-6 -rotate-45 transition-transform duration-500 motion-reduce:transition-none group-hover:rotate-0 group-focus-visible:rotate-0" />
+            <ArrowIcon className="size-6 -rotate-45 transition-transform duration-500 motion-safe:group-hover:rotate-0 motion-safe:group-focus-visible:rotate-0" />
           </span>
         </span>
       </div>

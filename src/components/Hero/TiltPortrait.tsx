@@ -55,7 +55,7 @@ export function TiltPortrait({
       ref={ref}
       style={style}
       className={[
-        "relative overflow-hidden rounded-card bg-line transition-transform duration-250 ease-out motion-reduce:transition-none",
+        "relative overflow-hidden rounded-card bg-line transition-transform duration-250 ease-out",
         className,
       ]
         .filter(Boolean)

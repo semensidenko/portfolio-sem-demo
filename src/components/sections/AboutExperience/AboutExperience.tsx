@@ -57,7 +57,7 @@ export function AboutExperience({
               {/* Стрілка сайту навскіс, як у кружках: посилання веде на інший сайт. При наведенні випрямляється. */}
               <span className="inline-flex items-center gap-2">
                 {linkLabel}
-                <ArrowIcon className="size-4 shrink-0 -rotate-45 transition-transform duration-450 motion-reduce:transition-none group-hover:rotate-0 group-focus-visible:rotate-0" />
+                <ArrowIcon className="size-4 shrink-0 -rotate-45 transition-transform duration-450 motion-safe:group-hover:rotate-0 motion-safe:group-focus-visible:rotate-0" />
               </span>
               <span className="sr-only"> {newTab}</span>
             </TextLink>

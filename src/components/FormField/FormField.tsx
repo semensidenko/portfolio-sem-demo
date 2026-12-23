@@ -59,7 +59,7 @@ export type FormFieldProps = FormFieldInputProps | FormFieldTextareaProps;
  * порожнє поле має `:placeholder-shown`, тому placeholder є завжди (хоча б пробіл).
  */
 const labelBase =
-  "pointer-events-none absolute left-0 top-8 origin-top-left text-step leading-tight transition duration-450 ease-soft motion-reduce:transition-none";
+  "pointer-events-none absolute left-0 top-8 origin-top-left text-step leading-tight transition duration-450 ease-soft";
 const labelUp =
   "-translate-y-6 scale-75 desk:scale-43 peer-placeholder-shown:peer-not-focus:translate-y-0 peer-placeholder-shown:peer-not-focus:scale-100";
 
@@ -169,7 +169,7 @@ export function FormField(props: FormFieldProps) {
       {/* Лінія під активним полем темніє зліва направо, як лінії сайту. */}
       <span
         aria-hidden="true"
-        className={`pointer-events-none absolute inset-x-0 -bottom-0.5 h-0.5 origin-left scale-x-0 transition-transform duration-450 ease-soft group-focus-within/field:scale-x-100 motion-reduce:transition-none ${lineColors[state].active}`}
+        className={`pointer-events-none absolute inset-x-0 -bottom-0.5 h-0.5 origin-left motion-safe:scale-x-0 motion-reduce:opacity-0 transition-transform duration-450 ease-soft motion-safe:group-focus-within/field:scale-x-100 motion-reduce:group-focus-within/field:opacity-100 ${lineColors[state].active}`}
       />
       {/* Поле в розмітці перед підписом: підпис стежить за його станом (peer). */}
       {field}

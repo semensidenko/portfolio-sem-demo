@@ -294,7 +294,7 @@
 /*
  * Рядок, що розкривається: для <details> (факти «Про мене»). Вміст виїжджає на свою висоту
  * (рядок сітки 0fr → 1fr); перша дитина після <summary> має бути з overflow-hidden. З вимкненими
- * анімаціями й у старих браузерах відкривається одразу.
+ * анімаціями висота міняється одразу, а вміст проявляється; у старих браузерах відкривається одразу.
  */
 @utility fold {
   & > summary::-webkit-details-marker {
@@ -315,6 +315,11 @@
         grid-template-rows 0.5s var(--ease-soft),
         opacity 0.5s var(--ease-soft),
         content-visibility 0.5s allow-discrete;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    &::details-content {
+      transition: opacity 0.5s var(--ease-soft);
     }
   }
 }
@@ -360,55 +365,76 @@
  *           нижній край видимої частини, від скрипта).
  * `data-parallax` — рамка фото, яку скрипт трохи зсуває за прокруткою (змінна --parallax).
  * Ховає елементи лише `data-reveal-on` на <html> (ставить скрипт): без JS і в Storybook без
- * ScrollReveal усе видно одразу. З вимкненими анімаціями правила не діють.
+ * ScrollReveal усе видно одразу. З вимкненими анімаціями рядки, слова, лінії
+ * й фото лише проявляються: зсуви й розкриття — у правилах для `no-preference`.
  * Тривалість 0.6–0.8s; затримка хвилі — `--reveal-delay` від скрипта.
  */
+[data-reveal-on] [data-reveal="up"]:not([data-revealed]),
+[data-reveal-on] [data-reveal="line"]:not([data-revealed]) > :not([data-reveal], :has([data-reveal])),
+[data-reveal-on] [data-reveal="words"]:not([data-revealed]) [data-word] {
+  opacity: 0;
+}
+[data-reveal="up"][data-revealed="run"] {
+  transition:
+    opacity 0.7s var(--ease-glide) var(--reveal-delay, 0s),
+    translate 0.8s var(--ease-soft) var(--reveal-delay, 0s);
+}
+[data-reveal="words"][data-revealed="run"] [data-word] {
+  transition:
+    opacity 0.6s var(--ease-glide) calc(var(--reveal-delay, 0s) + var(--word, 0) * 0.07s),
+    translate 0.7s var(--ease-soft) calc(var(--reveal-delay, 0s) + var(--word, 0) * 0.07s);
+}
+
+[data-reveal="line"] {
+  position: relative;
+}
+/* Смужка тла поверх лінії (border-top 1px): коли з'їжджає праворуч, лінія ніби малюється. */
+[data-reveal-on] [data-reveal="line"]:not([data-revealed="done"])::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: -1px;
+  height: 1px;
+  background-color: var(--color-canvas);
+  transform-origin: right;
+  pointer-events: none;
+}
+[data-reveal="line"][data-revealed="run"]::before {
+  transition: scale 0.8s var(--ease-glide) var(--reveal-delay, 0s);
+}
+[data-reveal="line"][data-revealed="run"] > :not([data-reveal], :has([data-reveal])) {
+  transition:
+    opacity 0.7s var(--ease-glide) calc(var(--reveal-delay, 0s) + 0.15s),
+    translate 0.8s var(--ease-soft) calc(var(--reveal-delay, 0s) + 0.15s);
+}
+[data-reveal="photo"][data-revealed="run"] {
+  transition: clip-path 0.8s var(--ease-glide) var(--reveal-delay, 0s);
+}
+
+/*
+ * Вихід першого екрана (PageEnter, src/components/PageEnter): до запуску GSAP елементи `data-enter`
+ * сховано, щоб екран не блимав. На головній своя поява (Hero). Рух — у компоненті.
+ */
+[data-reveal-on] [data-enter-root]:not([data-entered]) {
+  & [data-enter]:not([data-enter="title"], [data-enter="photo"]),
+  & [data-enter="title"] [data-word] {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+/* Зсуви, розкриття й паралакс — лише для тих, хто не вимикав анімацій. */
 @media (prefers-reduced-motion: no-preference) {
   [data-reveal-on] [data-reveal="up"]:not([data-revealed]),
   [data-reveal-on] [data-reveal="line"]:not([data-revealed]) > :not([data-reveal], :has([data-reveal])) {
-    opacity: 0;
     translate: 0 3.5rem;
   }
-  [data-reveal="up"][data-revealed="run"] {
-    transition:
-      opacity 0.7s var(--ease-glide) var(--reveal-delay, 0s),
-      translate 0.8s var(--ease-soft) var(--reveal-delay, 0s);
-  }
-
   [data-reveal-on] [data-reveal="words"]:not([data-revealed]) [data-word] {
-    opacity: 0;
     translate: 0 0.7em;
-  }
-  [data-reveal="words"][data-revealed="run"] [data-word] {
-    transition:
-      opacity 0.6s var(--ease-glide) calc(var(--reveal-delay, 0s) + var(--word, 0) * 0.07s),
-      translate 0.7s var(--ease-soft) calc(var(--reveal-delay, 0s) + var(--word, 0) * 0.07s);
-  }
-
-  [data-reveal="line"] {
-    position: relative;
-  }
-  /* Смужка тла поверх лінії (border-top 1px): коли з'їжджає праворуч, лінія ніби малюється. */
-  [data-reveal-on] [data-reveal="line"]:not([data-revealed="done"])::before {
-    content: "";
-    position: absolute;
-    inset-inline: 0;
-    top: -1px;
-    height: 1px;
-    background-color: var(--color-canvas);
-    transform-origin: right;
-    pointer-events: none;
   }
   [data-reveal="line"][data-revealed="run"]::before {
     scale: 0 1;
-    transition: scale 0.8s var(--ease-glide) var(--reveal-delay, 0s);
   }
-  [data-reveal="line"][data-revealed="run"] > :not([data-reveal], :has([data-reveal])) {
-    transition:
-      opacity 0.7s var(--ease-glide) calc(var(--reveal-delay, 0s) + 0.15s),
-      translate 0.8s var(--ease-soft) calc(var(--reveal-delay, 0s) + 0.15s);
-  }
-
   [data-reveal-on] [data-reveal="photo"]:not([data-revealed]) {
     clip-path: inset(var(--reveal-top, 100%) 0 var(--reveal-bottom, 0px) 0);
   }
@@ -418,39 +444,45 @@
   }
   [data-reveal="photo"][data-revealed="run"] {
     clip-path: inset(0);
-    transition: clip-path 0.8s var(--ease-glide) var(--reveal-delay, 0s);
   }
-
   /* Рамка фото зсувається за прокруткою цілою: картинка в ній не збільшується й не обрізається. */
   [data-parallax] {
     translate: 0 var(--parallax, 0px);
   }
+  [data-reveal-on] [data-enter-root]:not([data-entered]) [data-enter="photo"] {
+    clip-path: inset(0 0 100% 0);
+  }
+}
 
-  /*
-   * Вихід першого екрана (PageEnter, src/components/PageEnter): до запуску GSAP елементи `data-enter`
-   * сховано, щоб екран не блимав. На головній своя поява (Hero). Рух — у компоненті.
-   */
-  [data-reveal-on] [data-enter-root]:not([data-entered]) {
-    & [data-enter]:not([data-enter="title"], [data-enter="photo"]),
-    & [data-enter="title"] [data-word] {
-      opacity: 0;
-      visibility: hidden;
-    }
-    & [data-enter="photo"] {
-      clip-path: inset(0 0 100% 0);
-    }
+/*
+ * Людина вимкнула анімації в системі: нічого не їде й не збільшується, лишаються плавне проявлення й
+ * перехід між сторінками. Перше правило діє на весь сайт: плавно міняються тільки прозорість і кольори,
+ * хоч би які переходи мав компонент, тож окремих `motion-reduce:transition-none` писати не треба.
+ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    transition-property: opacity, color, background-color, border-color, outline-color, text-decoration-color, fill, stroke !important;
+  }
+  /* Поява при завантаженні — без підйому: letter-in міняє лише прозорість. */
+  .animate-rise {
+    animation-name: letter-in;
+  }
+  [data-reveal-on] [data-reveal="photo"]:not([data-revealed]),
+  [data-reveal="line"][data-revealed="run"]::before,
+  [data-reveal-on] [data-enter-root]:not([data-entered]) [data-enter="photo"] {
+    opacity: 0;
   }
 }
 
 /*
  * Перехід між сторінками: стара сторінка м'яко перетікає в нову (crossfade). Робить сам браузер для звичайних
  * переходів за посиланням, «Назад» і «Вперед»; де він цього не вміє, сторінка відкривається як завжди.
- * Адмінка /keystatic цих стилів не вантажить, тож її не зачіпає. З вимкненими анімаціями переходу немає.
+ * Адмінка /keystatic цих стилів не вантажить, тож її не зачіпає. Це лише проявлення, без руху, тому працює й із вимкненими анімаціями.
  */
-@media (prefers-reduced-motion: no-preference) {
-  @view-transition {
-    navigation: auto;
-  }
+@view-transition {
+  navigation: auto;
 }
 ::view-transition-old(root),
 ::view-transition-new(root) {

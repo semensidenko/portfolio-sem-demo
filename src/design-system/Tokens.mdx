@@ -71,14 +71,14 @@ import { fontVariables } from "../app/fonts";
 
 ## Рух
 
-Анімації вмикаються лише з класом-префіксом `motion-safe:`, а переходи мають `motion-reduce:transition-none`: якщо людина вимкнула анімації в системі, їх немає.
+Якщо людина вимкнула анімації в системі, нічого не їде й не збільшується: лишаються плавне проявлення, зміна кольору й перехід між сторінками. Це забезпечує загальне правило в `globals.css`; зсуви й масштаб при наведенні пишемо з `motion-safe:`.
 
 ### Криві (наведіть на рядок)
 
 <div className="sb-unstyled flex flex-col gap-4 font-sans text-caption">
-  <div className="group flex items-center gap-4"><div className="size-8 rounded-control bg-accent transition-transform duration-550 ease-spring motion-reduce:transition-none group-hover:translate-x-32" /><p>ease-spring · пружинка з «перельотом» (бульбашка мови)</p></div>
-  <div className="group flex items-center gap-4"><div className="size-8 rounded-control bg-accent transition-transform duration-800 ease-soft motion-reduce:transition-none group-hover:translate-x-32" /><p>ease-soft · м'яка зупинка (поява блоків)</p></div>
-  <div className="group flex items-center gap-4"><div className="size-8 rounded-control bg-accent transition-transform duration-600 ease-glide motion-reduce:transition-none group-hover:translate-x-32" /><p>ease-glide · плавний старт і зупинка (карусель)</p></div>
+  <div className="group flex items-center gap-4"><div className="size-8 rounded-control bg-accent transition-transform duration-550 ease-spring motion-safe:group-hover:translate-x-32" /><p>ease-spring · пружинка з «перельотом» (бульбашка мови)</p></div>
+  <div className="group flex items-center gap-4"><div className="size-8 rounded-control bg-accent transition-transform duration-800 ease-soft motion-safe:group-hover:translate-x-32" /><p>ease-soft · м'яка зупинка (поява блоків)</p></div>
+  <div className="group flex items-center gap-4"><div className="size-8 rounded-control bg-accent transition-transform duration-600 ease-glide motion-safe:group-hover:translate-x-32" /><p>ease-glide · плавний старт і зупинка (карусель)</p></div>
 </div>
 
 ### Анімації (програються при відкритті сторінки)

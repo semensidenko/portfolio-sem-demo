@@ -85,12 +85,12 @@ export function Hero({
             image={portrait}
             alt={name}
             style={delay(0.1)}
-            className="aspect-portrait motion-safe:animate-rise desk:col-start-1 desk:row-start-1 desk:aspect-auto"
+            className="aspect-portrait animate-rise desk:col-start-1 desk:row-start-1 desk:aspect-auto"
           />
 
           <div
             style={delay(0.22)}
-            className="flex flex-col items-start gap-4 motion-safe:animate-rise desk:col-start-3 desk:gap-6 desk:row-start-1"
+            className="flex flex-col items-start gap-4 animate-rise desk:col-start-3 desk:gap-6 desk:row-start-1"
           >
             <div className="flex flex-col">
               <h2 className="text-lead font-bold text-ink phone:text-heading">{name}</h2>
@@ -112,7 +112,7 @@ export function Hero({
 
           <div
             style={delay(0.34)}
-            className="col-span-2 flex flex-col justify-between gap-6 motion-safe:animate-rise desk:col-span-1 desk:col-start-5 desk:row-start-1"
+            className="col-span-2 flex flex-col justify-between gap-6 animate-rise desk:col-span-1 desk:col-start-5 desk:row-start-1"
           >
             <div className="flex flex-col gap-3">
               <h1 className="text-heading text-ink">{title}</h1>

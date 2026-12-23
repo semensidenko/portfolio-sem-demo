@@ -49,7 +49,7 @@ const states: Record<ButtonVariant, { enabled: { label: string; circle: string }
   primary: {
     enabled: {
       label: "cursor-pointer text-ink",
-      circle: "border-accent bg-accent text-canvas group-hover:scale-108",
+      circle: "border-accent bg-accent text-canvas motion-safe:group-hover:scale-108",
     },
     disabled: {
       label: "cursor-not-allowed text-ink-muted",
@@ -59,7 +59,7 @@ const states: Record<ButtonVariant, { enabled: { label: string; circle: string }
   secondary: {
     enabled: {
       label: "cursor-pointer text-ink",
-      circle: "border-ink-muted text-ink group-hover:scale-108 group-hover:bg-surface",
+      circle: "border-ink-muted text-ink motion-safe:group-hover:scale-108 group-hover:bg-surface",
     },
     disabled: {
       label: "cursor-not-allowed text-ink-muted",
@@ -73,7 +73,7 @@ function Arrow({ animated }: { animated: boolean }) {
     <ArrowIcon
       className={`size-6 -rotate-45 ${
         animated
-          ? "transition-transform motion-reduce:transition-none group-hover:rotate-0 group-focus-visible:rotate-0"
+          ? "transition-transform motion-safe:group-hover:rotate-0 motion-safe:group-focus-visible:rotate-0"
           : ""
       }`}
     />
@@ -110,7 +110,7 @@ export function Button({
     <>
       <span>{children}</span>
       <span
-        className={`inline-flex shrink-0 items-center justify-center rounded-control border transition duration-200 motion-reduce:transition-none ${circleSizes[size]} ${look.circle}`}
+        className={`inline-flex shrink-0 items-center justify-center rounded-control border transition duration-200 ${circleSizes[size]} ${look.circle}`}
       >
         <Arrow animated={!disabled} />
       </span>

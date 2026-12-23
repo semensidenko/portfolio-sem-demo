@@ -69,7 +69,7 @@ export function HeaderCta({
       */}
       {langSwitch && (
         <div
-          className={`contents transition-all duration-500 ease-soft motion-reduce:transition-none desk:block desk:shrink-0 desk:overflow-hidden ${
+          className={`contents transition-all duration-500 ease-soft desk:block desk:shrink-0 desk:overflow-hidden ${
             visible === null
               ? "desk:invisible desk:w-0 hero-page:desk:visible hero-page:desk:w-auto"
               : visible
@@ -78,7 +78,7 @@ export function HeaderCta({
           }`}
         >
           <div
-            className={`contents ease-soft motion-reduce:transition-none desk:block desk:transition-opacity ${
+            className={`contents ease-soft desk:block desk:transition-opacity ${
               visible === null
                 ? "desk:opacity-0 hero-page:desk:opacity-100"
                 : visible
@@ -95,12 +95,12 @@ export function HeaderCta({
         data-cta-on={visible || undefined}
         // Запас 8px зверху, знизу й праворуч (з від'ємним відступом, тож розкладка не змінюється):
         // кружок при наведенні збільшується й не обрізається краєм обгортки.
-        className={`hidden -my-2 -mr-2 overflow-hidden py-2 pr-2 transition-all duration-500 ease-soft motion-reduce:transition-none desk:block ${
+        className={`hidden -my-2 -mr-2 overflow-hidden py-2 pr-2 transition-all duration-500 ease-soft desk:block ${
           visible === null ? "w-auto hero-page:w-0" : visible ? "w-auto" : "w-0"
         } ${className ?? ""}`}
       >
         <div
-          className={`transition-opacity ease-soft motion-reduce:transition-none ${
+          className={`transition-opacity ease-soft ${
             visible === null
               ? "opacity-100 hero-page:opacity-0"
               : visible

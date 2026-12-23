@@ -21,7 +21,7 @@ export function PreviewBar({ label = uk.preview.label, exitLabel = uk.preview.ex
       <form action="/api/preview/end" method="post" className="shrink-0">
         <button
           type="submit"
-          className="tap-target cursor-pointer rounded-control bg-canvas px-4 py-3 text-label font-bold text-ink transition-colors duration-200 hover:bg-line focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-canvas motion-reduce:transition-none"
+          className="tap-target cursor-pointer rounded-control bg-canvas px-4 py-3 text-label font-bold text-ink transition-colors duration-200 hover:bg-line focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-canvas"
         >
           {exitLabel}
         </button>

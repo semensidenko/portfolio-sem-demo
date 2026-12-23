@@ -85,13 +85,17 @@ export function DustPortrait({
     // Запобіжник: що б не сталося, фото з'явиться.
     const safety = window.setTimeout(show, 3000);
 
-    // Без анімацій або після «Назад» (data-reveal-back, ScrollReveal) фото стоїть одразу.
-    if (
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
-      document.documentElement.hasAttribute("data-reveal-back")
-    ) {
-      show();
-      return () => window.clearTimeout(safety);
+    // Після «Назад» (data-reveal-back, ScrollReveal) фото стоїть одразу; з вимкненими анімаціями — м'яко проявляється, без пилу.
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (still || document.documentElement.hasAttribute("data-reveal-back")) {
+      raf = requestAnimationFrame(() => {
+        if (still) setSoft(true);
+        show();
+      });
+      return () => {
+        window.clearTimeout(safety);
+        cancelAnimationFrame(raf);
+      };
     }
 
     const start = () => {
@@ -205,7 +209,7 @@ export function DustPortrait({
       {/* Як на першому екрані головної: сіра рамка bg-line, пропорція портрета, фото збільшене й зсунуте. */}
       <figure
         ref={figureRef}
-        className={`relative aspect-portrait overflow-hidden rounded-card ${soft ? "transition-colors duration-900 ease-glide motion-reduce:transition-none" : ""} ${shown ? "bg-line" : "motion-safe:bg-transparent bg-line"}`}
+        className={`relative aspect-portrait overflow-hidden rounded-card ${soft ? "transition-colors duration-900 ease-glide" : ""} ${shown ? "bg-line" : "bg-transparent"}`}
       >
         <Image
           src={photo}
@@ -213,9 +217,9 @@ export function DustPortrait({
           sizes={sizes}
           quality={95}
           className={`absolute inset-0 size-full object-cover object-bottom ${
-            soft ? "transition-opacity duration-900 ease-glide motion-reduce:transition-none" : ""
+            soft ? "transition-opacity duration-900 ease-glide" : ""
           } ${
-            shown ? "opacity-100" : "motion-safe:opacity-0"
+            shown ? "opacity-100" : "opacity-0"
           }`}
         />
       </figure>

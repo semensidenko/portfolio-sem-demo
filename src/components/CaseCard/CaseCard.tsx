@@ -47,11 +47,11 @@ export function CaseCard({ title, format, image, alt, href, newTab = "(відк�
         priority={priority}
         quality={95}
         draggable={false}
-        className="object-cover transition-transform duration-600 motion-reduce:transition-none group-hover:scale-107"
+        className="object-cover transition-transform duration-600 motion-safe:group-hover:scale-107"
       />
 
       <span
-        className={`absolute top-4.25 left-4.25 flex flex-col items-start gap-0.5 rounded-tag bg-canvas px-3.5 py-2 transition pointer-coarse:hidden duration-250 motion-reduce:transition-none pointer-fine:-translate-y-1.5 pointer-fine:group-hover:translate-y-0 pointer-fine:group-focus-visible:translate-y-0 ${reveal}`}
+        className={`absolute top-4.25 left-4.25 flex flex-col items-start gap-0.5 rounded-tag bg-canvas px-3.5 py-2 transition pointer-coarse:hidden duration-250 motion-safe:pointer-fine:-translate-y-1.5 motion-safe:pointer-fine:group-hover:translate-y-0 motion-safe:pointer-fine:group-focus-visible:translate-y-0 ${reveal}`}
       >
         <span className="text-small text-ink">{title}</span>
         <span className="text-caption text-ink-muted">{format}</span>
@@ -61,9 +61,9 @@ export function CaseCard({ title, format, image, alt, href, newTab = "(відк�
 
       <span
         aria-hidden="true"
-        className={`absolute right-2.5 bottom-2.5 flex size-11 items-center justify-center rounded-control bg-canvas text-ink transition phone:right-4.25 phone:bottom-3.25 phone:size-cta duration-250 motion-reduce:transition-none pointer-fine:scale-60 pointer-fine:group-hover:scale-100 pointer-fine:group-focus-visible:scale-100 ${reveal}`}
+        className={`absolute right-2.5 bottom-2.5 flex size-11 items-center justify-center rounded-control bg-canvas text-ink transition phone:right-4.25 phone:bottom-3.25 phone:size-cta duration-250 motion-safe:pointer-fine:scale-60 motion-safe:pointer-fine:group-hover:scale-100 motion-safe:pointer-fine:group-focus-visible:scale-100 ${reveal}`}
       >
-        <ArrowIcon className="size-6 -rotate-45 transition-transform duration-600 motion-reduce:transition-none group-hover:rotate-0 group-focus-visible:rotate-0" />
+        <ArrowIcon className="size-6 -rotate-45 transition-transform duration-600 motion-safe:group-hover:rotate-0 motion-safe:group-focus-visible:rotate-0" />
       </span>
     </a>
   );

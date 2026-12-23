@@ -64,13 +64,13 @@ export function About({
                       іконки) ставить плюс поверх його правого краю. Так він праворуч у будь-якому браузері. */}
                   <span className="flex items-start">
                     <span className="grid w-full shrink-0 gap-2 desk:grid-cols-hero desk:gap-0">
-                      <span className="text-body text-ink-muted transition-colors duration-200 group-open:text-ink group-hover:text-ink motion-reduce:transition-none desk:col-span-5">
+                      <span className="text-body text-ink-muted transition-colors duration-200 group-open:text-ink group-hover:text-ink desk:col-span-5">
                         {fact.label}
                       </span>
                       {/* pr-10 — місце для плюса: 24px іконка + 16px проміжок. */}
                       <span className="pr-10 text-heading desk:col-start-7">{fact.value}</span>
                     </span>
-                    <PlusIcon className="-ml-6 size-6 shrink-0 transition-transform duration-500 ease-soft group-open:rotate-45 motion-reduce:transition-none" />
+                    <PlusIcon className="-ml-6 size-6 shrink-0 transition-transform duration-500 ease-soft group-open:rotate-45" />
                   </span>
                 </summary>
                 <div className="overflow-hidden">

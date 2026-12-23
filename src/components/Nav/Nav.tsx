@@ -56,7 +56,7 @@ export interface NavProps {
 /** Три лінії, які при відкритті плавно складаються в хрестик (як у старому макеті). */
 function BurgerIcon({ open }: { open: boolean }) {
   const line =
-    "transform-fill origin-center transition duration-250 motion-reduce:transition-none";
+    "transform-fill origin-center transition duration-250";
   return (
     <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" className="size-6">
       <rect x="2" y="5" width="20" height="2" className={`${line} ${open ? "translate-y-1.5 rotate-45" : ""}`} />
@@ -176,7 +176,7 @@ export function Nav({ items = defaultNavItems, activeHref, defaultOpen = false, 
                     {item.label}
                     <span
                       aria-hidden="true"
-                      className={`absolute inset-x-0 -bottom-1 h-0.5 origin-left ${active ? "scale-x-100" : "scale-x-0"} bg-ink transition-transform duration-450 motion-reduce:transition-none group-hover:scale-x-100 group-focus-visible:scale-x-100`}
+                      className={`absolute inset-x-0 -bottom-1 h-0.5 origin-left ${active ? "" : "motion-safe:scale-x-0 motion-reduce:opacity-0"} bg-ink transition-transform duration-450 motion-safe:group-hover:scale-x-100 motion-safe:group-focus-visible:scale-x-100 motion-reduce:group-hover:opacity-100 motion-reduce:group-focus-visible:opacity-100`}
                     />
                   </span>
                   {external && <span className="sr-only"> {labels.newTab ?? defaultNavLabels.newTab}</span>}

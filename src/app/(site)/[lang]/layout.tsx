@@ -36,11 +36,11 @@ const navStartScript = `(function(){var r=document.documentElement,h=document.qu
 
 /**
  * Поява блоків при прокрутці (ScrollReveal, стоїть у кожній сторінці) і вихід першого екрана (PageEnter): елементи з `data-reveal` і `data-enter` ховаються ще до показу сторінки,
- * інакше спершу мигнули б і зникли. Лише якщо анімації дозволено.
+ * інакше спершу мигнули б і зникли. З вимкненими анімаціями — теж: елементи тоді лише проявляються.
  * Повернення кнопками «Назад» і «Вперед» (`data-reveal-back`): відвідувач це вже бачив, тож нічого не ховаємо
  * й поява вдруге не йде. Запобіжник: якщо скрипти сторінки не запустилися за 3 с (`data-reveal-ready` не з'явився), усе показується як є й уже не ховається (`data-reveal-late`).
  */
-const revealScript = `(function(){var r=document.documentElement;if(!matchMedia("(prefers-reduced-motion: no-preference)").matches)return;var n=performance.getEntriesByType("navigation")[0];if(n&&n.type==="back_forward"){r.setAttribute("data-reveal-back","");return}r.setAttribute("data-reveal-on","");setTimeout(function(){if(r.hasAttribute("data-reveal-ready"))return;r.setAttribute("data-reveal-late","");r.removeAttribute("data-reveal-on")},3000)})()`;
+const revealScript = `(function(){var r=document.documentElement;var n=performance.getEntriesByType("navigation")[0];if(n&&n.type==="back_forward"){r.setAttribute("data-reveal-back","");return}r.setAttribute("data-reveal-on","");setTimeout(function(){if(r.hasAttribute("data-reveal-ready"))return;r.setAttribute("data-reveal-late","");r.removeAttribute("data-reveal-on")},3000)})()`;
 
 /**
  * Спільне для всіх сторінок: шапка, обгортка `<main>` і підвал (див. docs/layout.md).

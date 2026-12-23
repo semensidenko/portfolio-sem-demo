@@ -46,7 +46,9 @@ export function PageEnter({ children, ...section }: ComponentPropsWithoutRef<"se
       }
 
       const mm = gsap.matchMedia();
-      mm.add(MOTION_OK, () => {
+      mm.add({ move: MOTION_OK, still: "(prefers-reduced-motion: reduce)" }, (context) => {
+        // З вимкненими анімаціями та сама черга, але елементи лише проявляються, без зсуву й розкриття.
+        const move = context.conditions?.move ?? false;
         const find = (kind: keyof typeof ORDER) =>
           gsap.utils.toArray<HTMLElement>(
             kind === "title" ? '[data-enter="title"] [data-word]' : `[data-enter="${kind}"]`,
@@ -65,7 +67,7 @@ export function PageEnter({ children, ...section }: ComponentPropsWithoutRef<"se
           if (!targets.length) return;
           tl.fromTo(
             targets,
-            { y, autoAlpha: 0 },
+            { y: move ? y : 0, autoAlpha: 0 },
             { y: 0, autoAlpha: 1, stagger: ORDER[kind].each, clearProps: "transform,opacity,visibility" },
             ORDER[kind].at,
           );
@@ -79,13 +81,13 @@ export function PageEnter({ children, ...section }: ComponentPropsWithoutRef<"se
         if (photos.length) {
           tl.fromTo(
             photos,
-            { clipPath: "inset(0% 0% 100% 0%)" },
+            move ? { clipPath: "inset(0% 0% 100% 0%)" } : { autoAlpha: 0 },
             {
-              clipPath: "inset(0% 0% 0% 0%)",
+              ...(move ? { clipPath: "inset(0% 0% 0% 0%)" } : { autoAlpha: 1 }),
               duration: 0.9,
               ease: "glide",
               stagger: ORDER.photo.each,
-              clearProps: "clipPath",
+              clearProps: "clipPath,opacity,visibility",
             },
             ORDER.photo.at,
           );

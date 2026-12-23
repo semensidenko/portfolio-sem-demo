@@ -91,7 +91,7 @@ export function ContactChannels({
           type="button"
           onClick={copy}
           data-reveal="up"
-          className={`w-full cursor-pointer whitespace-nowrap rounded-control border border-ink-muted px-4 py-2 text-label font-bold text-ink transition-colors motion-reduce:transition-none hover:border-accent hover:bg-accent hover:text-canvas lg:w-auto ${focusRing}`}
+          className={`w-full cursor-pointer whitespace-nowrap rounded-control border border-ink-muted px-4 py-2 text-label font-bold text-ink transition-colors hover:border-accent hover:bg-accent hover:text-canvas lg:w-auto ${focusRing}`}
         >
           {copied ? copiedLabel : copyLabel}
         </button>
@@ -112,7 +112,7 @@ export function ContactChannels({
                     rel="noopener noreferrer"
                     className={`group flex items-center gap-3 text-ink ${focusRing}`}
                   >
-                    <span className="rounded-control border border-ink-muted p-3 transition-colors motion-reduce:transition-none group-hover:border-accent group-hover:bg-accent group-hover:text-canvas group-focus-visible:border-accent group-focus-visible:bg-accent group-focus-visible:text-canvas">
+                    <span className="rounded-control border border-ink-muted p-3 transition-colors group-hover:border-accent group-hover:bg-accent group-hover:text-canvas group-focus-visible:border-accent group-focus-visible:bg-accent group-focus-visible:text-canvas">
                       <Icon className="size-6" />
                     </span>
                     {/* Лише назва каналу: адреса чи нік не показуються (вони в посиланні). */}

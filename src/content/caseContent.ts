@@ -6,6 +6,8 @@ export interface CaseImage {
   src: string;
   width: number;
   height: number;
+  /** Нерухомий кадр анімованої картинки — для тих, хто вимкнув анімації (`public/images/work-still/…`). */
+  still?: string;
 }
 
 /** Розміри картинок тексту кейса за адресою. */
