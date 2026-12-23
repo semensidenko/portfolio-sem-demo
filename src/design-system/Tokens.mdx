@@ -21,6 +21,15 @@ import { fontVariables } from "../app/fonts";
   <ColorItem title="danger" subtitle="Текст помилки й межа поля з помилкою · text-danger, border-danger" colors={{ danger: "var(--color-danger)" }} />
 </ColorPalette>
 
+`line` на світлому й `ink-muted` на чорному — лише для ліній: для тексту контраст замалий. Приглушений текст на світлому — `ink-muted`, на чорному — `line`.
+
+### Прозорість
+
+<div className="sb-unstyled bg-accent p-6 font-sans text-canvas">
+  <p className="text-body">Поточний крок</p>
+  <p className="text-body opacity-dim">opacity-dim · неактивний крок «Процесу», читабельний на чорному</p>
+</div>
+
 ## Шрифти
 
 - `font-sans`: Inter, увесь текст інтерфейсу (латиниця й кирилиця).

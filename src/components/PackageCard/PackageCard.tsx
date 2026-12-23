@@ -36,13 +36,12 @@ export interface PackageCardProps {
 // лінії й кружка змінюються разом із заливкою.
 const tones: Record<
   PackageCardTone,
-  { card: string; muted: string; footer: string; separator: string; circle: string; fill: boolean }
+  { card: string; muted: string; footer: string; circle: string; fill: boolean }
 > = {
   light: {
     card: "border-line bg-canvas text-ink hover:border-ink hover:text-canvas focus-visible:border-ink focus-visible:text-canvas",
     muted: "text-ink-muted group-hover:text-line group-focus-visible:text-line",
     footer: "border-line group-hover:border-ink-muted group-focus-visible:border-ink-muted",
-    separator: "text-line group-hover:text-ink-muted group-focus-visible:text-ink-muted",
     circle: "bg-accent text-canvas group-hover:bg-canvas group-hover:text-ink group-focus-visible:bg-canvas group-focus-visible:text-ink",
     fill: true,
   },
@@ -50,7 +49,6 @@ const tones: Record<
     card: "border-accent bg-accent text-canvas",
     muted: "text-line",
     footer: "border-ink-muted",
-    separator: "text-ink-muted",
     circle: "bg-canvas text-ink",
     fill: false,
   },
@@ -115,7 +113,7 @@ export function PackageCard({ number, category, title, description, facts, href,
             {facts.map((fact, i) => (
               <span key={fact}>
                 {i > 0 && (
-                  <span aria-hidden="true" className={`px-2 ${fade} ${t.separator}`}>
+                  <span aria-hidden="true" className={`px-2 ${fade} ${t.muted}`}>
                     /
                   </span>
                 )}
