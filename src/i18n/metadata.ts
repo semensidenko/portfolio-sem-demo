@@ -39,3 +39,10 @@ export const pageMetadata = ({ lang, path, title, description, siteName, image }
   },
   twitter: { card: "summary_large_image" },
 });
+
+/** Заголовок сторінки 404. Адрес мовних версій і канонічної немає: такої сторінки не існує. */
+export const notFoundMetadata = (title: string): Metadata => ({
+  title,
+  description: null,
+  alternates: { canonical: null, languages: {} },
+});

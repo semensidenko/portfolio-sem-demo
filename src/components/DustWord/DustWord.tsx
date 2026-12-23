@@ -4,22 +4,35 @@ import { useEffect, useRef } from "react";
 
 /** Радіус «вітру» навколо курсора, px. */
 const WIND_RADIUS = 140;
+/** Розмір пилинки, частка кроку: чорний пил на білому виглядає блідішим, тож він більший. */
+const DOT = { canvas: 0.45, ink: 0.62 };
 /** Крок сітки точок, частка ширини: менше — щільніше, але важче. */
 const GRID = 1 / 340;
 
+export interface DustWordProps {
+  /** Слово латиницею або цифрами: у шрифті Urbanist немає кирилиці. */
+  word: string;
+  /** Менший підпис праворуч на тій самій лінії; не вміщається — не малюється. */
+  caption?: string;
+  /** Колір пилу: `canvas` — на чорному тлі, `ink` — на білому. */
+  tone?: "canvas" | "ink";
+  /** Слово лежить під сторінкою («завіса» підвалу): рахуємо, лише коли сторінка від'їхала й відкрила його. */
+  underPage?: boolean;
+  /** Пропорції полотна (класи з токенів). */
+  className?: string;
+}
+
 /**
- * Велике «sd.» з пилу в підвалі (декоративне, `aria-hidden`). Пилинки стоять рівною сіткою по
- * формі знака — як растр; курсор розвіює їх, як вітер, і вони збираються назад. Знак стоїть
- * ліворуч, від лівого поля сторінки (як колонки над ним), шрифт — `font-display`. Праворуч на тій
- * самій базовій лінії — менший підпис `caption` («SIDENKO · DESIGN») шрифтом сайту, як у
- * логотипі шапки; теж із пилу. Колір — `canvas`.
+ * Велике слово з пилу (декоративне, `aria-hidden`): «sd.» у підвалі, запасне «404» на сторінці помилки. Пилинки стоять
+ * рівною сіткою по формі літер — як растр; курсор розвіює їх, як вітер, і вони збираються назад. Слово стоїть
+ * ліворуч, від лівого поля сторінки, шрифт — `font-display`; ширше за полотно — зменшується. Праворуч на тій
+ * самій базовій лінії може бути менший підпис `caption` шрифтом сайту, як у логотипі шапки.
  *
- * Щоб не гальмувати сторінку: підвал «прилип» до низу екрана (завіса), тож рахуємо лише тоді,
- * коли його справді відкрито (низ `main` вище за низ екрана); коли пил осів і миша не рухається,
- * анімація засинає до наступного руху. Стан точок — у typed-масивах, за кадр нічого не створюється.
- * З вимкненими анімаціями знак нерухомий.
+ * Щоб не гальмувати сторінку: коли пил осів і миша не рухається, анімація засинає до наступного руху;
+ * слово підвалу (`underPage`) рахується, лише коли його відкрито. Стан точок — у typed-масивах,
+ * за кадр нічого не створюється. З вимкненими анімаціями слово нерухоме.
  */
-export function FooterDust({ word = "sd.", caption = "SIDENKO · DESIGN" }: { word?: string; caption?: string }) {
+export function DustWord({ word, caption, tone = "canvas", underPage = false, className = "aspect-hero" }: DustWordProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -27,12 +40,12 @@ export function FooterDust({ word = "sd.", caption = "SIDENKO · DESIGN" }: { wo
     const ctx = canvas?.getContext("2d");
     if (!canvas || !ctx) return;
     const styles = getComputedStyle(canvas);
-    const color = styles.getPropertyValue("--color-canvas").trim();
+    const color = styles.getPropertyValue(`--color-${tone}`).trim();
     const font = styles.fontFamily;
     // Шрифт підпису — звичайний шрифт сайту (`font-sans`), як у підписі логотипа.
     const sans = getComputedStyle(document.body).fontFamily;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const main = document.querySelector("main");
+    const main = underPage ? document.querySelector("main") : null;
 
     let width = 0, height = 0, count = 0, dot = 1, frame = 0;
     let hx = new Float32Array(0), hy = hx, px = hx, py = hx, vx = hx, vy = hx;
@@ -45,15 +58,20 @@ export function FooterDust({ word = "sd.", caption = "SIDENKO · DESIGN" }: { wo
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      // Знак малюємо на прихованому полотні й беремо точки сітки, що потрапили в літери.
+      // Слово малюємо на прихованому полотні й беремо точки сітки, що потрапили в літери.
       const off = document.createElement("canvas");
       off.width = width;
       off.height = height;
       const o = off.getContext("2d", { willReadFrequently: true });
       if (!o || !width || !height) return;
-      const size = height * 1.15;
-      o.font = `600 ${size}px ${font}`;
-      if ("letterSpacing" in o) o.letterSpacing = `${-0.06 * size}px`;
+      const setWord = (px: number) => {
+        o.font = `600 ${px}px ${font}`;
+        if ("letterSpacing" in o) o.letterSpacing = `${-0.06 * px}px`;
+      };
+      let size = height * 1.15;
+      setWord(size);
+      size *= Math.min(1, width / o.measureText(word).width);
+      setWord(size);
       const baseline = height * 0.92;
       o.fillText(word, 0, baseline);
       // Підпис, як у логотипі шапки: дрібніше, шрифтом тексту, на тій самій базовій лінії праворуч
@@ -74,7 +92,7 @@ export function FooterDust({ word = "sd.", caption = "SIDENKO · DESIGN" }: { wo
       }
       const data = o.getImageData(0, 0, width, height).data;
       const step = Math.max(3, Math.round(width * GRID));
-      dot = Math.max(1, step * 0.45);
+      dot = Math.max(1, step * DOT[tone]);
       const xs: number[] = [], ys: number[] = [];
       for (let y = 0; y < height; y += step) {
         for (let x = 0; x < width; x += step) {
@@ -138,7 +156,7 @@ export function FooterDust({ word = "sd.", caption = "SIDENKO · DESIGN" }: { wo
     ro.observe(canvas);
     if (reduce) return () => ro.disconnect();
 
-    const block = canvas.closest("footer") ?? canvas.parentElement;
+    const block = canvas.closest<HTMLElement>("footer, section") ?? canvas.parentElement;
     const onMove = (e: PointerEvent) => {
       const box = canvas.getBoundingClientRect();
       const x = e.clientX - box.left, y = e.clientY - box.top;
@@ -159,14 +177,14 @@ export function FooterDust({ word = "sd.", caption = "SIDENKO · DESIGN" }: { wo
       block?.removeEventListener("pointerleave", onLeave);
       window.removeEventListener("scroll", wake);
     };
-  }, [word, caption]);
+  }, [word, caption, tone, underPage]);
 
   return (
     <canvas
       ref={canvasRef}
       aria-hidden="true"
-      className="block aspect-cover w-full font-display desk:aspect-hero"
-      // Підвал з'являється з-під сторінки «завісою», тож увесь має вміщатися на екрані: знак — не вище половини екрана.
+      className={`block w-full font-display ${className}`}
+      // Не вище половини екрана: підвал під «завісою» має вміщатися на екрані.
       style={{ maxHeight: "50svh" }}
     />
   );

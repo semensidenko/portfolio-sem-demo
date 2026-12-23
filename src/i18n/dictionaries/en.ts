@@ -36,8 +36,6 @@ export const en: Dictionary = {
       label: "Case studies",
       roleDescription: "carousel",
       showCase: "Show case study",
-      pause: "Pause case rotation",
-      resume: "Resume case rotation",
     },
   },
   cases: {
@@ -248,6 +246,14 @@ export const en: Dictionary = {
       body: "Tell me about it, and I'll suggest how to approach it.",
       button: "Start a project",
     },
+  },
+  notFound: {
+    metaTitle: "Page not found — Semen Sidenko",
+    label: "Error 404",
+    title: "This page doesn't exist",
+    body: "Its address may have changed, or there's a mistake in the link. Start from the homepage or take a look at my projects.",
+    home: "Go to homepage",
+    works: "View projects",
   },
   preview: { label: "Preview mode: drafts are visible", exit: "Exit preview" },
   workPage: {

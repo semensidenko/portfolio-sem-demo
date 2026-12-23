@@ -38,6 +38,16 @@ export interface AircraftFrame {
   /** Вітер курсора: місце, сила (px) і рух курсора. */
   wind: [number, number, number];
   gust: [number, number];
+  /** Розмір пилинки: 1 — як у «Контактах», менше — дрібніше й чіткіше. */
+  grain?: number;
+  /** Різкість краю пилинки: 1 — м'яка пляма, більше — твердіша крапка. */
+  crisp?: number;
+  /** Скільки розмивати далеке й близьке: 1 — як на фото, 0 — усе різке. */
+  haze?: number;
+  /** М'якість тіні: 0 — контрастно, як літак, 1 — світлі розсіяні тіні без чорних країв. */
+  soft?: number;
+  /** Густина тону: 1 — повна, менше — світліше (коли пилинок дуже багато). */
+  shade?: number;
 }
 
 /** Спільне для моделі й пилинок: місце точки літака в сцені. */
@@ -82,7 +92,7 @@ attribute float aDark;
 attribute float aProp;
 attribute vec4 aSeed;
 ${PLACE}
-uniform float uFocus, uGather, uDpr;
+uniform float uFocus, uGather, uDpr, uGrain, uHaze, uSoft, uShade;
 uniform vec3 uWind;
 uniform vec2 uGust;
 varying float vAlpha;
@@ -113,14 +123,17 @@ void main() {
   float lit = max(0.0, dot(n, normalize(vec3(-0.5, -0.8, -0.6))));
   float edge = 1.0 - abs(n.z);
   float tone = 0.1 + 0.85 * pow(1.0 - lit, 1.5) + 0.75 * pow(edge, 2.6) + aDark * 0.7;
+  // Розсіяне світло: тінь росте поступово від освітленого боку до затіненого, край ледь помітний.
+  float wrap = 0.5 - 0.5 * dot(n, normalize(vec3(-0.5, -0.8, -0.6)));
+  tone = mix(tone, 0.07 + 1.05 * pow(wrap, 1.9) + 0.16 * pow(edge, 3.0) + aDark * 0.75, uSoft);
   float face = mix(mix(0.22, 1.0, front), front, whole);
   vAlpha = min(1.0, tone * face * (0.65 + aSeed.w * 0.6)) * (0.3 + 0.7 * m);
 
-  float blur = clamp((abs(q.z - uFocus) - 0.35) * 0.32, 0.0, 1.0);
+  float blur = clamp((abs(q.z - uFocus) - 0.35) * 0.32 * uHaze, 0.0, 1.0);
   float grow = 1.0 + blur * 4.0;
   vBlur = blur;
-  vAlpha /= grow;
-  gl_PointSize = (1.15 + persp * 0.75) * (0.75 + aSeed.w * 0.5) * grow * uDpr;
+  vAlpha *= uShade / grow;
+  gl_PointSize = (1.15 + persp * 0.75) * (0.75 + aSeed.w * 0.5) * grow * uGrain * uDpr;
 
   vec2 clip = at / uRes * 2.0 - 1.0;
   // Трохи ближче за поверхню, на якій лежить, щоб вона сама себе не закривала.
@@ -130,13 +143,14 @@ void main() {
 const DUST_FRAGMENT = `
 precision mediump float;
 uniform vec3 uInk;
+uniform float uCrisp;
 varying float vAlpha;
 varying float vBlur;
 void main() {
   vec2 d = gl_PointCoord - 0.5;
   float r2 = dot(d, d) * 4.0;
   if (r2 > 1.0) discard;
-  float a = exp(-r2 * mix(5.0, 2.2, vBlur)) * vAlpha;
+  float a = exp(-pow(r2, uCrisp) * mix(5.0, 2.2, vBlur)) * vAlpha;
   gl_FragColor = vec4(uInk * a, a);
 }
 `;
@@ -150,8 +164,25 @@ export interface AircraftGL {
   dispose(): void;
 }
 
-/** Створює малювання літака на полотні пилу (той самий контекст) або null, якщо відеокарта цього не вміє. */
-export function createAircraftGL(canvas: HTMLCanvasElement, model: AircraftModel, ink: string): AircraftGL | null {
+/** Скільки пилинок узяти з кожної частини моделі. */
+export interface DustCounts {
+  body: number;
+  detail: number;
+  prop: number;
+  /** Розкласти пил рівно, а не випадково: чіткіша форма. */
+  even?: boolean;
+}
+
+/**
+ * Створює малювання моделі з пилу на полотні пилу (той самий контекст) або null, якщо відеокарта цього не вміє.
+ * Модель — літак або будь-яка інша тієї самої будови (цифри «404»); менша на екрані — менше пилинок (`counts`).
+ */
+export function createAircraftGL(
+  canvas: HTMLCanvasElement,
+  model: AircraftModel,
+  ink: string,
+  counts: DustCounts = { body: BODY, detail: DETAIL, prop: PROP },
+): AircraftGL | null {
   const gl = canvas.getContext("webgl");
   if (!gl) return null;
 
@@ -186,11 +217,11 @@ export function createAircraftGL(canvas: HTMLCanvasElement, model: AircraftModel
   const solid = build(SOLID_VERTEX, SOLID_FRAGMENT), dust = build(DUST_VERTEX, DUST_FRAGMENT);
   if (!solid || !dust) return null;
 
-  const COUNT = BODY + DETAIL + PROP;
+  const COUNT = counts.body + counts.detail + counts.prop;
   const specks = new Float32Array(COUNT * DUST_STRIDE);
   for (let i = 0; i < COUNT; i++) {
     const o = i * DUST_STRIDE;
-    model.sample(specks, o, i < BODY ? "body" : i < BODY + DETAIL ? "detail" : "prop");
+    model.sample(specks, o, i < counts.body ? "body" : i < counts.body + counts.detail ? "detail" : "prop", counts.even ? i + 1 : undefined);
     for (let k = 8; k < 12; k++) specks[o + k] = Math.random();
   }
 
@@ -252,6 +283,11 @@ export function createAircraftGL(canvas: HTMLCanvasElement, model: AircraftModel
       run(dust, dustBuffer, DUST_STRIDE, [["aPos", 3, 0], ["aNormal", 3, 3], ["aDark", 1, 6], ["aProp", 1, 7], ["aSeed", 4, 8]], f, () => {
         gl.uniform1f(dust.at("uFocus"), f.focus);
         gl.uniform1f(dust.at("uGather"), f.gather);
+        gl.uniform1f(dust.at("uGrain"), f.grain ?? 1);
+        gl.uniform1f(dust.at("uCrisp"), f.crisp ?? 1);
+        gl.uniform1f(dust.at("uHaze"), f.haze ?? 1);
+        gl.uniform1f(dust.at("uSoft"), f.soft ?? 0);
+        gl.uniform1f(dust.at("uShade"), f.shade ?? 1);
         gl.uniform3fv(dust.at("uWind"), f.wind);
         gl.uniform2fv(dust.at("uGust"), f.gust);
         gl.depthMask(false);

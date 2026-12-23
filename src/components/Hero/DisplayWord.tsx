@@ -3,6 +3,9 @@
 import { useEffect, useRef } from "react";
 import type { CSSProperties } from "react";
 
+/** Наскільки піднімається літера під курсором, частка її розміру; сусідні — менше. */
+const LIFT = 0.13;
+
 /**
  * Велике слово першого екрана («design.»). Декоративне (`aria-hidden`).
  * - Літери з'являються по черзі, ніби слово друкують (`animate-letter`).
@@ -28,12 +31,12 @@ export function DisplayWord({ word, className }: { word: string; className?: str
       if (e.pointerType !== "mouse") return;
       const rect = root.getBoundingClientRect();
       const size = parseFloat(getComputedStyle(root).fontSize);
-      const inside = e.clientY > rect.top + size * 0.15 && e.clientY < rect.bottom;
+      const inside = e.clientY > rect.top + size * 0.05 && e.clientY < rect.bottom;
       letters.forEach((letter) => {
         const r = letter.getBoundingClientRect();
         const distance = Math.abs(e.clientX - (r.left + r.width / 2)) / (size * 0.55);
         const lift = inside ? Math.max(0, 1 - distance) : 0;
-        letter.style.top = lift ? `${-lift * lift * size * 0.07}px` : "";
+        letter.style.top = lift ? `${-lift * lift * size * LIFT}px` : "";
       });
     };
 
@@ -58,7 +61,7 @@ export function DisplayWord({ word, className }: { word: string; className?: str
           key={i}
           data-letter
           style={{ "--delay": `${0.35 + i * 0.22}s` } as CSSProperties}
-          className="relative transition-all duration-180 ease-out motion-safe:animate-letter motion-reduce:transition-none"
+          className="relative transition-all duration-300 ease-soft motion-safe:animate-letter motion-reduce:transition-none"
         >
           {char}
         </span>

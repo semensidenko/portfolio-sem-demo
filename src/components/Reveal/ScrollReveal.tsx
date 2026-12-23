@@ -18,6 +18,10 @@ const PARALLAX = 0.04;
 const LINE = 0.88;
 /** Фото — трохи вище: щоб розкривалася помітна його частина. */
 const PHOTO_LINE = 0.78;
+/** Картка (`data-reveal-card`) — ще вище: разом із назвою вже видно й частину фото. */
+const CARD_LINE = 0.75;
+/** Пауза між картками, що опинилися на екрані разом: наступна починає, коли попередню вже видно, с. */
+const CARD_STEP = 0.45;
 
 const reduced = () => !matchMedia("(prefers-reduced-motion: no-preference)").matches;
 
@@ -31,6 +35,10 @@ const reduced = () => !matchMedia("(prefers-reduced-motion: no-preference)").mat
  * `up` — піднімається знизу, `words` — заголовок по словах (RevealWords), `line` — верхня лінія
  * малюється зліва направо, а вміст без власного `data-reveal` піднімається слідом, `photo` — фото
  * розкривається знизу (від краю екрана, якщо воно вище за екран); рамка з `data-parallax` трохи рухається за прокруткою (картинка не збільшується).
+ *
+ * Картки сітки (`data-reveal-card` на елементі, що сам має `data-reveal`) виходять одна за одною: картка
+ * починає цілою (лінія, назва, фото), а наступна чекає на неї, навіть якщо обидві вже на екрані. Частини
+ * картки, що ще нижче за екран, виходять, коли до них догортають.
  *
  * Підвал лежить під сторінкою («завіса»), тож його елементи виходять, коли `main` від'їхав і відкрив їх.
  *
@@ -94,8 +102,14 @@ export function ScrollReveal() {
     let lead = document.querySelector("[data-enter-root]:not([data-entered='done'])") ? ENTER_LEAD : 0;
     const main = document.querySelector("main");
     const footer = document.getElementById("footer");
+    /** Коли починає кожна картка, чия черга вже настала (мс, як performance.now()). */
+    const cardStart = new Map<Element, number>();
+    let nextCard = 0;
     const check = (vh: number) => {
       let wave = 0;
+      const now = performance.now();
+      /** Картки, що відкрилися саме зараз, і скільки їхніх елементів уже вийшло. */
+      const opened = new Map<Element, number>();
       const curtain = main ? main.getBoundingClientRect().bottom : -Infinity;
       // Кінець сторінки: далі гортати нікуди, тож показуємо все, що на екрані.
       const atEnd = window.scrollY + vh >= root.scrollHeight - 2;
@@ -109,9 +123,28 @@ export function ScrollReveal() {
           el.setAttribute("data-revealed", "done");
           return false;
         }
-        const line = atEnd ? 1 : el.dataset.reveal === "photo" ? PHOTO_LINE : LINE;
+        const card = el.closest("[data-reveal-card]");
+        if (card && !cardStart.has(card)) {
+          // Сама картка йде в розмітці першою, тож відкриває чергу для свого вмісту (або її вже відкрив фокус).
+          const ready = el === card ? box.top < vh * (atEnd ? 1 : CARD_LINE) : card.hasAttribute("data-revealed");
+          if (!ready) return true;
+          const start = Math.max(now + lead * 1000, nextCard);
+          cardStart.set(card, start);
+          nextCard = start + CARD_STEP * 1000;
+          opened.set(card, 0);
+        }
+        const inCard = card ? opened.get(card) : undefined;
+        // Фото картки, що саме відкрилася, виходить разом із нею.
+        const line = atEnd ? 1 : el.dataset.reveal === "photo" && inCard === undefined ? PHOTO_LINE : LINE;
         if (footer?.contains(el) ? atEnd || curtain <= box.top : box.top < vh * line) {
-          show(el, lead + Math.min(wave++, MAX_STAGGER) * STEP);
+          if (card) {
+            // Фото йде одразу за лінією картки, хоч у розмітці воно останнє: інакше його місце довго порожнє.
+            const order = inCard === undefined ? wave++ : el.dataset.reveal === "photo" ? 1 : inCard;
+            if (inCard !== undefined) opened.set(card, inCard + 1);
+            show(el, Math.max(0, (cardStart.get(card) ?? now) - now) / 1000 + Math.min(order, MAX_STAGGER) * STEP);
+          } else {
+            show(el, lead + Math.min(wave++, MAX_STAGGER) * STEP);
+          }
           return false;
         }
         return true;

@@ -55,7 +55,7 @@ const delay = (s: number) => ({ "--delay": `${s}s` }) as CSSProperties;
  * Перший екран головної: портрет, ім'я й роль, посилання на роботи, заголовок з текстом
  * і кнопкою запиту, карусель кейсів і велике слово «design.».
  * Від `desk` (1024px) — як старий макет: один ряд, увесь екран масштабується з шириною,
- * разом із шапкою має пропорцію 1920×960, слово обрізане знизу. Вужче — дві колонки, слово під ними.
+ * разом із шапкою має пропорцію 1920×960, слово на нижньому краї, видно разом із крапкою (зрізано лише хвіст «g»). Вужче — дві колонки, слово під ними.
  */
 export function Hero({
   name = "Семен Сіденко",
@@ -125,11 +125,10 @@ export function Hero({
             </div>
           </div>
 
-          <div
-            style={delay(0.46)}
-            className="col-span-2 motion-safe:animate-rise desk:col-span-1 desk:col-start-7 desk:row-start-1"
-          >
+          {/* Картки каруселі піднімаються одна за одною. */}
+          <div className="col-span-2 desk:col-span-1 desk:col-start-7 desk:row-start-1">
             <CaseCarousel
+              enterDelay={0.46}
               label={carouselLabel}
               labels={carouselLabels}
               cases={cases.map((c, i) => ({ ...c, priority: i < 2, sizes: "(min-width: 1024px) 21vw, 100vw" }))}
@@ -138,7 +137,8 @@ export function Hero({
         </div>
       </div>
 
-      <DisplayWord word={word} className="mt-2 pl-2 desk:absolute desk:top-5/12 desk:left-2.75 desk:mt-0 desk:pl-0" />
+      {/* Від desk слово стоїть на нижньому краї екрана: крапку видно цілою, край зрізає лише хвіст «g». */}
+      <DisplayWord word={word} className="mt-2 pl-2 desk:absolute desk:inset-x-0 desk:-bottom-14.5 desk:mx-auto desk:mt-0 desk:max-w-page" />
     </section>
   );
 }

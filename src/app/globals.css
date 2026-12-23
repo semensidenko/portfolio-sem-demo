@@ -112,7 +112,7 @@
   --text-logo--letter-spacing: -0.04em;
   --text-logo--font-weight: 600;
 
-  /* Велике слово «design.»: 36% ширини екрана (від 1024px — 723px макета, див. :root нижче) */
+  /* Велике слово «design.»: 36% ширини екрана (від 1024px — 694px макета, див. :root нижче) */
   --text-display: 36vw;
   --text-display--line-height: 0.9;
   --text-display--letter-spacing: -0.05em;
@@ -199,7 +199,7 @@
 @media (min-width: 64rem) {
   :root {
     font-size: calc(min(100vw, 1920px) / 120);
-    --text-display: 45.2rem; /* 723px на 1920 */
+    --text-display: 43.375rem; /* 694px на 1920: «design.» разом із крапкою — від лівого до правого поля */
     --text-section: 4.6875rem; /* 75px на 1920 */
     --text-card: 3.3125rem; /* 53px на 1920 */
     --text-step: 2.625rem; /* 42px на 1920 */

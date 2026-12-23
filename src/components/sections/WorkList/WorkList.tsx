@@ -51,8 +51,8 @@ export function WorkList({ title = uk.workPage.listTitle, items }: WorkListProps
       </h2>
       <ul className={sectionGrid}>
         {items.map((item, i) => (
-          // Рядки виходять по черзі: лінія малюється, назва по словах, фото розкривається (ScrollReveal).
-          <li key={item.href} data-reveal="line" className={`${sectionBand} group relative`}>
+          // Картки виходять одна за одною: лінія малюється, назва по словах, фото розкривається (ScrollReveal).
+          <li key={item.href} data-reveal="line" data-reveal-card="" className={`${sectionBand} group relative`}>
             <div className={`${sectionLabel} flex min-w-0 flex-col justify-between gap-8`}>
               <div className="flex flex-col gap-8">
                 <p data-reveal="up" className={labelText}>

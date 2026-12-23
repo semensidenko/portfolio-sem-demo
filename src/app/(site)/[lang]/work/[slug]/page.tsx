@@ -32,7 +32,8 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/work/[slug
   const { lang, slug } = await params;
   if (!hasLocale(lang)) return {};
   const work = await getWorkCase(slug, lang);
-  if (!work) return {};
+  // Саме тут, а не порожній опис: тоді й заголовок вкладки береться з not-found.tsx.
+  if (!work) notFound();
   const siteName = getDictionary(lang).hero.name;
 
   return pageMetadata({

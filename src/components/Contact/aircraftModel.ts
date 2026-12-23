@@ -18,8 +18,11 @@ export type AircraftPart = "body" | "detail" | "prop";
 export interface AircraftModel {
   vertices: Float32Array;
   indices: Uint16Array;
-  /** Випадкова точка поверхні: VERTEX_STRIDE чисел, як у вершини, у `out` з місця `o`. */
-  sample(out: Float32Array, o: number, part: AircraftPart): void;
+  /**
+   * Точка поверхні: VERTEX_STRIDE чисел, як у вершини, у `out` з місця `o`. Випадкова, а з номером `step` —
+   * чергова ділянка за рівним розкладом (золотий перетин): пил лягає без комків і дірок.
+   */
+  sample(out: Float32Array, o: number, part: AircraftPart, step?: number): void;
 }
 
 /** Хвіст і кінчики крил: звідси сходить слід. */
@@ -238,9 +241,9 @@ export function buildAircraft(): AircraftModel {
   return {
     vertices: V,
     indices: I,
-    sample(out, o, part) {
+    sample(out, o, part, step) {
       const { triangles, sums, total } = parts[part];
-      const want = Math.random() * total;
+      const want = (step === undefined ? Math.random() : (step * 0.6180339887498949) % 1) * total;
       let lo = 0, hi = sums.length - 1;
       while (lo < hi) {
         const mid = (lo + hi) >> 1;

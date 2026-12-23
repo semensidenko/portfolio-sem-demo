@@ -1,6 +1,6 @@
 import { uk } from "@/i18n/dictionaries/uk";
 import { CopyEmail } from "./CopyEmail";
-import { FooterDust } from "./FooterDust";
+import { DustWord } from "../DustWord/DustWord";
 import { ArrowIcon } from "../icons/ArrowIcon";
 import { BehanceIcon } from "../icons/BehanceIcon";
 import { TelegramIcon } from "../icons/TelegramIcon";
@@ -45,7 +45,7 @@ export interface FooterProps {
 /**
  * Підвал сайту (`#footer`): чорний; пошта, що копіюється кліком, навігація (пункти шапки),
  * канали іконками в кружках (Telegram, Behance),
- * рядок авторського права і велике «sd.» з пилу ліворуч по сітці (FooterDust), яке курсор
+ * рядок авторського права і велике «sd.» з пилу ліворуч по сітці (DustWord), яке курсор
  * розвіює. На сторінці підвал лежить «під» нею: наприкінці сторінка від'їжджає вгору, як завіса,
  * і відкриває його. Шари: підвал `sticky bottom-0 z-0`, `main` поверх нього з білим тлом
  * (`relative z-10`), шапка — `z-20`. Не від'ємний z-index: інакше підвал опиняється під `body`
@@ -138,7 +138,7 @@ export function Footer({
             </a>
           </div>
         </div>
-        <FooterDust />
+        <DustWord word="sd." caption="SIDENKO · DESIGN" underPage className="aspect-cover desk:aspect-hero" />
       </div>
     </footer>
   );

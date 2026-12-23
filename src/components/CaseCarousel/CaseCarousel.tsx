@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { PointerEvent as ReactPointerEvent } from "react";
+import type { CSSProperties, PointerEvent as ReactPointerEvent } from "react";
 import { CaseCard } from "../CaseCard/CaseCard";
 import type { CaseCardProps } from "../CaseCard/CaseCard";
 
@@ -10,10 +10,10 @@ export interface CaseCarouselProps {
   cases: CaseCardProps[];
   /** Назва каруселі для скрінрідера. */
   label?: string;
-  /** Автозміна кейсів, мс. 0 — вимкнено. */
-  autoplayMs?: number;
   /** Підписи кнопок і ролі для скрінрідера потрібною мовою. */
   labels?: CaseCarouselLabels;
+  /** Поява при завантаженні: видимі картки піднімаються одна за одною; число — затримка першої, с. Без нього карусель видно одразу. */
+  enterDelay?: number;
 }
 
 export interface CaseCarouselLabels {
@@ -21,21 +21,16 @@ export interface CaseCarouselLabels {
   roleDescription: string;
   /** Початок підпису крапки, до нього додається номер: «Показати кейс». */
   showCase: string;
-  /** Підпис кнопки паузи, коли автозміна йде. */
-  pause: string;
-  /** Підпис кнопки паузи, коли автозміна зупинена. */
-  resume: string;
 }
 
 export const defaultCarouselLabels: CaseCarouselLabels = {
   roleDescription: "карусель",
   showCase: "Показати кейс",
-  pause: "Зупинити автозміну кейсів",
-  resume: "Увімкнути автозміну кейсів",
 };
 
 const SWIPE_PX = 50;
 const DURATION_MS = 600; // як у старому макеті
+const ENTER_STEP = 0.25; // крок між картками при появі, с
 const CLONES = 2; // найбільше карток в одному кадрі — для безкінечної прокрутки
 
 /** Крива ease-glide (cubic-bezier(0.65, 0, 0.35, 1)) для JS-анімації прокрутки. */
@@ -55,11 +50,18 @@ function glide(t: number) {
 /**
  * Карусель кейсів, як у старому макеті: від `desk` (1024px) видно дві картки, вужче — одну.
  * Крок — одна картка, прокрутка безкінечна вперед (після останнього кейса знову перший).
- * Автозміна кожні `autoplayMs`: пауза при наведенні, фокусі, прихованій вкладці або кнопкою паузи;
- * вимкнено, якщо в системі вимкнено анімації. Гортається свайпом, мишею, трекпадом і крапками.
+ * Сама не гортається: лише свайпом, мишею, трекпадом і крапками.
  */
-export function CaseCarousel({ cases, label = "Кейси", autoplayMs = 5000, labels = defaultCarouselLabels }: CaseCarouselProps) {
+export function CaseCarousel({ cases, label = "Кейси", labels = defaultCarouselLabels, enterDelay }: CaseCarouselProps) {
   const count = cases.length;
+  /** Клас і затримка появи для картки (або крапок) за номером у черзі. */
+  const enter = (order: number) =>
+    enterDelay === undefined
+      ? { className: "" }
+      : {
+          className: "motion-safe:animate-rise",
+          style: { "--delay": `${enterDelay + order * ENTER_STEP}s` } as CSSProperties,
+        };
   const items = [...cases, ...cases.slice(0, Math.min(CLONES, count))];
 
   const trackRef = useRef<HTMLDivElement>(null);
@@ -70,9 +72,6 @@ export function CaseCarousel({ cases, label = "Кейси", autoplayMs = 5000, l
   const suppressClick = useRef(false);
 
   const [current, setCurrent] = useState(0);
-  const [hovered, setHovered] = useState(false);
-  const [userPaused, setUserPaused] = useState(false);
-  const [nudges, setNudges] = useState(0);
 
   const step = () => (trackRef.current?.firstElementChild as HTMLElement | null)?.offsetWidth ?? 0;
   const reduceMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -150,21 +149,6 @@ export function CaseCarousel({ cases, label = "Кейси", autoplayMs = 5000, l
     return () => track.removeEventListener("scroll", onScroll);
   }, [count, normalize]);
 
-  // Автозміна.
-  const paused = hovered || userPaused;
-  useEffect(() => {
-    if (!autoplayMs || paused || count < 2 || reduceMotion()) return;
-    const id = window.setInterval(() => {
-      if (!document.hidden) next();
-    }, autoplayMs);
-    return () => window.clearInterval(id);
-  }, [autoplayMs, paused, count, next, nudges]);
-
-  function manual(action: () => void) {
-    action();
-    setNudges((n) => n + 1); // таймер автозміни починається спочатку
-  }
-
   // Перетягування мишею.
   function onPointerDown(e: ReactPointerEvent<HTMLDivElement>) {
     if (e.pointerType !== "mouse" || e.button !== 0 || !trackRef.current) return;
@@ -188,12 +172,10 @@ export function CaseCarousel({ cases, label = "Кейси", autoplayMs = 5000, l
     const dx = e.clientX - d.x;
     rawRef.current = Math.round(d.scroll / (step() || 1));
     suppressClick.current = d.moved;
-    if (dx <= -SWIPE_PX) manual(next);
-    else if (dx >= SWIPE_PX) manual(prev);
+    if (dx <= -SWIPE_PX) next();
+    else if (dx >= SWIPE_PX) prev();
     else animateTo(rawRef.current);
   }
-
-  const autoplayOn = Boolean(autoplayMs) && count > 1;
 
   return (
     <div
@@ -201,10 +183,6 @@ export function CaseCarousel({ cases, label = "Кейси", autoplayMs = 5000, l
       aria-roledescription={labels.roleDescription}
       aria-label={label}
       className="relative"
-      onPointerEnter={() => setHovered(true)}
-      onPointerLeave={() => setHovered(false)}
-      onFocus={() => setHovered(true)}
-      onBlur={() => setHovered(false)}
     >
       <div
         ref={trackRef}
@@ -230,21 +208,27 @@ export function CaseCarousel({ cases, label = "Кейси", autoplayMs = 5000, l
               inert={clone || undefined}
               className="w-full shrink-0 snap-start px-1.5 desk:w-1/2 desk:px-2.5"
             >
-              <CaseCard {...item} />
+              {/* Поява — лише в карток першого кадру: решта виїжджає вже готовою. */}
+              <div {...(i < CLONES ? enter(i) : {})}>
+                <CaseCard {...item} />
+              </div>
             </div>
           );
         })}
       </div>
 
       {count > 1 && (
-        <div className="absolute bottom-1.5 left-2.5 flex items-center desk:bottom-2.25 desk:left-3.25">
+        <div
+          style={enter(1).style}
+          className={`absolute bottom-1.5 left-2.5 flex items-center desk:bottom-2.25 desk:left-3.25 ${enter(1).className}`}
+        >
           {cases.map((_, i) => (
             <button
               key={i}
               type="button"
               aria-label={`${labels.showCase} ${i + 1}`}
               aria-current={i === current ? "true" : undefined}
-              onClick={() => manual(() => animateTo(i))}
+              onClick={() => animateTo(i)}
               className="inline-flex tap-target cursor-pointer items-center justify-center rounded-control px-1 py-2 focus-visible:outline-2 focus-visible:outline-accent"
             >
               <span
@@ -254,19 +238,6 @@ export function CaseCarousel({ cases, label = "Кейси", autoplayMs = 5000, l
               />
             </button>
           ))}
-          {autoplayOn && (
-            <button
-              type="button"
-              aria-label={userPaused ? labels.resume : labels.pause}
-              aria-pressed={userPaused}
-              onClick={() => setUserPaused((v) => !v)}
-              className="ml-1 inline-flex tap-target cursor-pointer items-center justify-center rounded-control px-1 py-2 text-canvas opacity-50 hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-accent"
-            >
-              <svg aria-hidden="true" viewBox="0 0 10 10" fill="currentColor" className="size-2.5">
-                {userPaused ? <path d="M2 1l7 4-7 4z" /> : <path d="M1.5 1h2.5v8H1.5zM6 1h2.5v8H6z" />}
-              </svg>
-            </button>
-          )}
         </div>
       )}
     </div>

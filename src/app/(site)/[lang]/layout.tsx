@@ -7,13 +7,9 @@ import { PreviewBar } from "@/components/PreviewBar/PreviewBar";
 import { hasLocale, homePath, localePath, locales } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { pageMetadata } from "@/i18n/metadata";
+import { siteUrl } from "@/content/siteUrl";
 import { fontVariables } from "@/app/fonts";
 import "@/app/globals.css";
-
-/** Жива адреса сайту: месенджерам потрібна повна адреса картинки для шерингу. */
-const siteUrl = new URL(
-  process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000",
-);
 
 /** Обидві мови збираються заздалегідь як статичні сторінки. */
 export function generateStaticParams() {
