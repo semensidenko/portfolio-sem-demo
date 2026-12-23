@@ -59,13 +59,19 @@ export function About({
             <li key={fact.label} data-reveal="line" className="border-t border-ink">
               {/* Спільний name: відкриваєш один факт — інший закривається. */}
               <details name="about-facts" className="group fold">
-                <summary className="relative grid cursor-pointer gap-2 py-6 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent desk:grid-cols-hero desk:gap-0">
-                  <span className="text-body text-ink-muted transition-colors duration-200 group-open:text-ink group-hover:text-ink motion-reduce:transition-none desk:col-span-5">
-                    {fact.label}
+                <summary className="block cursor-pointer list-none py-6 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+                  {/* Плюс — звичайна частина рядка, не absolute: текст займає всю ширину, а -ml-6 (ширина
+                      іконки) ставить плюс поверх його правого краю. Так він праворуч у будь-якому браузері. */}
+                  <span className="flex items-start">
+                    <span className="grid w-full shrink-0 gap-2 desk:grid-cols-hero desk:gap-0">
+                      <span className="text-body text-ink-muted transition-colors duration-200 group-open:text-ink group-hover:text-ink motion-reduce:transition-none desk:col-span-5">
+                        {fact.label}
+                      </span>
+                      {/* pr-10 — місце для плюса: 24px іконка + 16px проміжок. */}
+                      <span className="pr-10 text-heading desk:col-start-7">{fact.value}</span>
+                    </span>
+                    <PlusIcon className="-ml-6 size-6 shrink-0 transition-transform duration-500 ease-soft group-open:rotate-45 motion-reduce:transition-none" />
                   </span>
-                  {/* pr-10 — місце для плюса: 24px іконка + 16px проміжок. */}
-                  <span className="pr-10 text-heading desk:col-start-7">{fact.value}</span>
-                  <PlusIcon className="absolute top-6 right-0 size-6 transition-transform duration-500 ease-soft group-open:rotate-45 motion-reduce:transition-none" />
                 </summary>
                 <div className="overflow-hidden">
                   <div className="grid pb-6 desk:grid-cols-hero">
