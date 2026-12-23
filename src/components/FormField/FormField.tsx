@@ -2,7 +2,7 @@ import { useId } from "react";
 import type { InputHTMLAttributes, TextareaHTMLAttributes } from "react";
 
 interface FormFieldCommonProps {
-  /** Підпис над полем. Обов'язковий: поле без підпису не зрозуміле ні людині, ні скрінрідеру. */
+  /** Назва поля: велике слово, що піднімається над відповіддю. Обов'язковий: поле без підпису не зрозуміле ні людині, ні скрінрідеру. */
   label: string;
   /**
    * id самого поля (`<input>` чи `<textarea>`). Потрібен, щоб посилання зі зведення помилок
@@ -11,7 +11,7 @@ interface FormFieldCommonProps {
   id?: string;
   /** Початкове значення. Непорожнє значення — стан «заповнене». */
   defaultValue?: string;
-  /** Підказка всередині порожнього поля. Не замінює підпис. */
+  /** Приклад відповіді: видно в порожньому активному полі, коли назва вже піднялася. */
   placeholder?: string;
   /** Поле з помилкою: межа й текст під полем кольору `danger`, іконка помилки. */
   error?: boolean;
@@ -47,28 +47,37 @@ export interface FormFieldTextareaProps
     Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, keyof FormFieldCommonProps | "children"> {
   /** Багаторядкове поле замість однорядкового. */
   multiline: true;
-  /** Висота поля в рядках. Людина може розтягнути поле вниз. */
+  /** Висота поля в рядках. Поле саме росте разом із текстом. */
   rows?: number;
 }
 
 export type FormFieldProps = FormFieldInputProps | FormFieldTextareaProps;
 
+/*
+ * Назва поля стоїть у ньому великим словом, на місці відповіді. Коли поле активне або заповнене, вона
+ * зменшується до розміру text-body і піднімається над відповіддю (лише transform). Стан знає CSS:
+ * порожнє поле має `:placeholder-shown`, тому placeholder є завжди (хоча б пробіл).
+ */
+const labelBase =
+  "pointer-events-none absolute left-0 top-8 origin-top-left text-step leading-tight transition duration-450 ease-soft motion-reduce:transition-none";
+const labelUp =
+  "-translate-y-6 scale-75 desk:scale-43 peer-placeholder-shown:peer-not-focus:translate-y-0 peer-placeholder-shown:peer-not-focus:scale-100";
+
 const fieldBase =
-  "w-full border px-6 py-3 text-body placeholder:text-ink-muted transition-colors motion-reduce:transition-none focus:outline-2 focus:outline-offset-2";
+  "peer block w-full bg-transparent pt-8 pb-4 leading-tight autofill-clear placeholder:text-ink-muted placeholder:opacity-0 focus:outline-hidden focus:placeholder:opacity-100 disabled:cursor-not-allowed disabled:text-ink-muted";
 
-// Однорядкове поле — таблетка. Багаторядкове з такими кутами виглядало б як капсула,
-// тому в нього заокруглення плашки (`rounded-tag`) і розтягування лише вниз.
-const shapes = {
-  input: "rounded-control",
-  textarea: "resize-y rounded-tag",
+const fieldText = {
+  // На телефоні відповідь трохи дрібніша за слово: довга пошта вміщується в рядок.
+  input: "text-lead font-bold desk:text-step",
+  // Повідомлення довше за ім'я, тож відповідь дрібніша за слово; поле росте разом із текстом.
+  textarea: "field-sizing-content min-h-32 resize-none text-lead desk:text-heading desk:font-medium",
 };
 
-const fieldStates = {
-  default: "border-ink-muted bg-canvas text-ink hover:border-ink focus:outline-accent",
-  error: "border-danger bg-canvas text-ink focus:outline-danger",
-  disabled: "cursor-not-allowed border-line bg-surface text-ink-muted",
+const lineColors = {
+  default: { still: "border-ink-muted", active: "bg-accent" },
+  error: { still: "border-danger", active: "bg-danger" },
+  disabled: { still: "border-line", active: "bg-line" },
 };
-
 /** Пропси самого компонента: у `<input>` і `<textarea>` вони не передаються напряму. */
 const OWN_PROPS = new Set([
   "label",
@@ -83,6 +92,7 @@ const OWN_PROPS = new Set([
   "multiline",
   "type",
   "rows",
+  "placeholder",
 ]);
 
 function ErrorIcon() {
@@ -97,7 +107,7 @@ function ErrorIcon() {
 }
 
 /**
- * Поле форми з підписом над ним. Для форми запиту на проєкт: ім'я, контакт (однорядкове)
+ * Поле форми: велике слово на лінії, яке стає відповіддю. Для форми запиту на проєкт: ім'я, контакт (однорядкове)
  * і повідомлення (`multiline`). Помилка показується під полем іконкою й текстом,
  * для скрінрідера — з прихованим префіксом «Помилка:».
  */
@@ -126,8 +136,10 @@ export function FormField(props: FormFieldProps) {
     [describedBy, showErrorMessage ? errorId : undefined, showHint ? hintId : undefined].filter(Boolean).join(" ") || undefined;
 
   const state = disabled ? "disabled" : showError ? "error" : "default";
+  const valueColor = disabled ? "text-ink-muted" : "text-ink";
   const shared = {
     id: fieldId,
+    placeholder: props.placeholder || " ",
     disabled,
     "aria-invalid": showError || undefined,
     "aria-describedby": ariaDescribedBy,
@@ -141,25 +153,31 @@ export function FormField(props: FormFieldProps) {
       {...(rest as TextareaHTMLAttributes<HTMLTextAreaElement>)}
       {...shared}
       rows={props.rows ?? 4}
-      className={`${fieldBase} ${shapes.textarea} ${fieldStates[state]}`}
+      className={`${fieldBase} ${fieldText.textarea} ${valueColor}`}
     />
   ) : (
     <input
       {...(rest as InputHTMLAttributes<HTMLInputElement>)}
       {...shared}
       type={props.type ?? "text"}
-      className={`${fieldBase} ${shapes.input} ${fieldStates[state]}`}
+      className={`${fieldBase} ${fieldText.input} ${valueColor}`}
     />
   );
 
   return (
-    <div className={["flex flex-col gap-2", className].filter(Boolean).join(" ")}>
-      <label htmlFor={fieldId} className={`text-body ${disabled ? "text-ink-muted" : "text-ink"}`}>
+    <div className={["group/field relative border-b", lineColors[state].still, className].filter(Boolean).join(" ")}>
+      {/* Лінія під активним полем темніє зліва направо, як лінії сайту. */}
+      <span
+        aria-hidden="true"
+        className={`pointer-events-none absolute inset-x-0 -bottom-0.5 h-0.5 origin-left scale-x-0 transition-transform duration-450 ease-soft group-focus-within/field:scale-x-100 motion-reduce:transition-none ${lineColors[state].active}`}
+      />
+      {/* Поле в розмітці перед підписом: підпис стежить за його станом (peer). */}
+      {field}
+      <label htmlFor={fieldId} className={`${labelBase} ${labelUp} text-ink-muted`}>
         {label}
       </label>
-      {field}
       {showErrorMessage && (
-        <p id={errorId} className="flex items-center gap-2 text-caption text-danger">
+        <p id={errorId} className="flex items-center gap-2 pb-4 text-caption text-danger">
           <ErrorIcon />
           <span>
             <span className="sr-only">{errorPrefix} </span>
@@ -168,7 +186,7 @@ export function FormField(props: FormFieldProps) {
         </p>
       )}
       {showHint && (
-        <p id={hintId} className="text-caption text-ink-muted">
+        <p id={hintId} className="pb-4 text-caption text-ink-muted">
           {hint}
         </p>
       )}

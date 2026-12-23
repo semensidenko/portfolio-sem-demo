@@ -1,4 +1,5 @@
 import { uk } from "@/i18n/dictionaries/uk";
+import { RevealWords } from "../../Reveal/RevealWords";
 import { labelText, sectionBand, sectionContainer, sectionGap, sectionGrid, sectionLabel } from "../layout";
 
 export interface AboutApproachItem {
@@ -20,9 +21,10 @@ export interface AboutApproachProps {
 /**
  * Секція `#about-approach` сторінки «Про мене» у стилі головної, на спільній сітці секцій:
  * тонка лінія через усю ширину, під нею підпис «03 / Як я працюю» (від 1024px — колонки 1–3)
- * і принципи, оформлені як факти блоку «Про мене» на головній: лінія `ink` зверху, теза `text-heading`,
- * пояснення `text-body` `ink-muted`. Кожен принцип — у своїй колонці сітки (`grid-cols-subgrid`):
- * від 1024px по одному в колонках 4, 5, 6; від 481px по два в ряд; вужче — одне під одним.
+ * і принципи рядками, які читаються згори вниз, як факти блоку «Про мене» на головній: між рядками лінія
+ * `ink`, теза `text-heading`, пояснення `text-body` `ink-muted`. Рядок стоїть на колонках тієї самої сітки
+ * (`grid-cols-subgrid`): від 1024px теза в колонці 4, пояснення в 5–6; від 481px — навпіл; вужче — пояснення
+ * під тезою. Над першим рядком своєї лінії немає: там уже лінія секції.
  */
 export function AboutApproach({
   label = uk.aboutPage.approach.label,
@@ -33,16 +35,22 @@ export function AboutApproach({
     <section id="about-approach" aria-labelledby="about-approach-title" className={`${sectionContainer} ${sectionGap} text-ink`}>
       <div className={sectionGrid}>
         <div data-reveal="line" className={sectionBand}>
-          <p className={`${sectionLabel} ${labelText}`}>{label}</p>
+          <p className={`${sectionLabel} ${labelText}`}>
+            <RevealWords text={label} />
+          </p>
           <h2 id="about-approach-title" className="sr-only">
             {title}
           </h2>
-          <ul className="col-span-full grid grid-cols-subgrid gap-y-8 desk:col-span-3 desk:col-start-4">
+          <ul className="col-span-full grid grid-cols-subgrid desk:col-span-3 desk:col-start-4">
             {items.map((item) => (
-              // Принципи виходять по черзі, лінія над кожним малюється зліва направо (ScrollReveal).
-              <li key={item.title} data-reveal="line" className="col-span-2 flex flex-col gap-2 border-t border-ink pt-3 desk:col-span-1">
-                <p className="text-heading text-ink">{item.title}</p>
-                <p className="text-body text-ink-muted">{item.text}</p>
+              // Рядки виходять по черзі, лінія над кожним малюється зліва направо (ScrollReveal).
+              <li
+                key={item.title}
+                data-reveal="line"
+                className="col-span-full grid grid-cols-subgrid gap-y-2 border-t border-ink pt-3 pb-8 first:border-t-0 first:pt-0 last:pb-0"
+              >
+                <p className="col-span-2 text-heading text-ink desk:col-span-1">{item.title}</p>
+                <p className="col-span-2 text-body text-pretty text-ink-muted">{item.text}</p>
               </li>
             ))}
           </ul>

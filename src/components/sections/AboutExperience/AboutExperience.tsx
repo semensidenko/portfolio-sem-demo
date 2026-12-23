@@ -1,6 +1,8 @@
 import { WORKS_HREF } from "@/content/cases";
+import { ArrowIcon } from "@/components/icons/ArrowIcon";
 import { uk } from "@/i18n/dictionaries/uk";
 import { TextLink } from "../../TextLink/TextLink";
+import { RevealWords } from "../../Reveal/RevealWords";
 import { labelText, sectionBand, sectionContainer, sectionContent, sectionGap, sectionGrid, sectionLabel } from "../layout";
 
 export interface AboutExperienceProps {
@@ -41,14 +43,22 @@ export function AboutExperience({
     >
       <div className={sectionGrid}>
         <div data-reveal="line" className={sectionBand}>
-          <p className={`${sectionLabel} ${labelText}`}>{label}</p>
+          <p className={`${sectionLabel} ${labelText}`}>
+            <RevealWords text={label} />
+          </p>
           <h2 id="about-experience-title" className="sr-only">
             {title}
           </h2>
           <div className={`${sectionContent} flex flex-col items-start gap-6`}>
-            <p className="text-body text-ink-muted">{body}</p>
-            <TextLink href={linkHref} target="_blank" rel="noopener noreferrer">
-              {linkLabel}
+            <p data-reveal="up" className="text-body text-ink-muted">
+              {body}
+            </p>
+            <TextLink href={linkHref} data-reveal="up" target="_blank" rel="noopener noreferrer">
+              {/* Стрілка сайту навскіс, як у кружках: посилання веде на інший сайт. При наведенні випрямляється. */}
+              <span className="inline-flex items-center gap-2">
+                {linkLabel}
+                <ArrowIcon className="size-4 shrink-0 -rotate-45 transition-transform duration-450 motion-reduce:transition-none group-hover:rotate-0 group-focus-visible:rotate-0" />
+              </span>
               <span className="sr-only"> {newTab}</span>
             </TextLink>
           </div>

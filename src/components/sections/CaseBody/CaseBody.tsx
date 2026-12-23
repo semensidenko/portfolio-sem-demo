@@ -54,22 +54,28 @@ function CaseFigure({ node }: { node: InstanceType<typeof Markdoc.Tag> }) {
 
 const isTag = Markdoc.Tag.isTag;
 
-/** Дерево тегів → React. Атрибути беремо лише ті, що потрібні розмітці. */
-function render(node: RenderableTreeNode, key: number): ReactNode {
-  if (Array.isArray(node)) return <Fragment key={key}>{node.map(render)}</Fragment>;
+/**
+ * Дерево тегів → React. Атрибути беремо лише ті, що потрібні розмітці. `reveal` — елемент сам виходить при
+ * прокрутці (абзаци розділу); у списку по черзі виходять пункти.
+ */
+function render(node: RenderableTreeNode, key: number, reveal = false): ReactNode {
+  if (Array.isArray(node)) return <Fragment key={key}>{node.map((n, i) => render(n, i, reveal))}</Fragment>;
   if (!isTag(node)) return typeof node === "string" || typeof node === "number" ? node : null;
   if (node.name === FIGURE) return <CaseFigure key={key} node={node} />;
 
   const { href, start, colspan, rowspan } = node.attributes;
-  const children = node.children.map(render);
+  const isList = node.name === "ul" || node.name === "ol";
+  const isTable = node.name === "table";
+  const children = node.children.map((n, i) => render(n, i, reveal && isList));
+  const up = reveal ? "up" : undefined;
   const element = createElement(
     node.name,
-    { key, href, start, colSpan: colspan, rowSpan: rowspan, className: textStyles[node.name] },
+    { key, href, start, colSpan: colspan, rowSpan: rowspan, className: textStyles[node.name], "data-reveal": isList || isTable ? undefined : up },
     ...children,
   );
   // Широка таблиця гортається сама, а не розсуває сторінку.
-  return node.name === "table" ? (
-    <div key={key} className="overflow-x-auto">
+  return isTable ? (
+    <div key={key} data-reveal={up} className="overflow-x-auto">
       {element}
     </div>
   ) : (
@@ -105,7 +111,7 @@ export function CaseBody({ content }: CaseBodyProps) {
         if (isNamed(part[0], FIGURE)) {
           return (
             <div key={i} className="mx-auto w-full max-w-page">
-              {part.map(render)}
+              {part.map((n, k) => render(n, k))}
             </div>
           );
         }
@@ -123,13 +129,13 @@ export function CaseBody({ content }: CaseBodyProps) {
                       <RevealWords text={title.children.join("")} />
                     ) : (
                       <span data-reveal="up" className="block">
-                        {title.children.map(render)}
+                        {title.children.map((n, k) => render(n, k))}
                       </span>
                     )}
                   </h2>
                 )}
                 {text.length > 0 && (
-                  <div className={`${sectionContent} flex min-w-0 flex-col gap-4 wrap-break-word`}>{text.map(render)}</div>
+                  <div className={`${sectionContent} flex min-w-0 flex-col gap-4 wrap-break-word`}>{text.map((n, k) => render(n, k, true))}</div>
                 )}
               </div>
             </div>

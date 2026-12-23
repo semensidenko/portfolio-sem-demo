@@ -417,12 +417,13 @@ export function ProcessMatter({ steps }: { steps: string[] }) {
             />
             {/* Від desk номер показує великий «барабан» цифр ліворуч (ProcessStages), тож тут він не
                 дублюється; з вимкненими анімаціями барабана немає — номер лишається. */}
-            <span className="col-span-1 text-label text-line desk:motion-safe:hidden">
+            <span data-reveal="up" className="col-span-1 text-label text-line desk:motion-safe:hidden">
               {String(i + 1).padStart(2, "0")}
             </span>
             {/* Крок можна обрати самому: кнопка веде до нього (у закріпленому блоці — до його частки доріжки). */}
             <button
               type="button"
+              data-reveal="up"
               onClick={(e) => scrollToStep(e.currentTarget, i)}
               className="col-span-5 tap-target cursor-pointer text-left text-heading text-canvas focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-canvas desk:col-span-6 desk:text-card"
             >

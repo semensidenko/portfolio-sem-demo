@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import { Button } from "../Button/Button";
+import { HeaderCtaButton } from "./HeaderCtaButton";
 
 /**
  * Кнопка запиту в шапці (комп'ютер). Якщо задано `revealAfterId`, вона з'являється,
@@ -12,12 +12,15 @@ import { Button } from "../Button/Button";
 export function HeaderCta({
   label,
   href,
+  homeHref,
   revealAfterId,
   className,
   langSwitch,
 }: {
   label: string;
   href: string;
+  /** Адреса на самій головній (див. HeaderCtaButton). */
+  homeHref?: string;
   revealAfterId?: string;
   /** Місце в сітці шапки. */
   className?: string;
@@ -105,7 +108,7 @@ export function HeaderCta({
                 : "opacity-0 duration-150"
           }`}
         >
-          <Button href={href}>{label}</Button>
+          <HeaderCtaButton label={label} href={href} homeHref={homeHref} />
         </div>
       </div>
     </div>

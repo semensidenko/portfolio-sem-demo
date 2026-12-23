@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/work">): P
 export default async function WorksPage({ params }: PageProps<"/[lang]/work">) {
   const { lang } = await params;
   if (!hasLocale(lang)) notFound();
-  const { workPage: t, casePage } = getDictionary(lang);
+  const { workPage: t, casePage, contact } = getDictionary(lang);
   const works = await getWorkList(lang);
 
   return (
@@ -40,6 +40,8 @@ export default async function WorksPage({ params }: PageProps<"/[lang]/work">) {
         id="work-cta"
         label={casePage.cta.label}
         title={casePage.cta.title}
+        body={casePage.cta.body}
+        replyTime={contact.replyTime}
         buttonLabel={casePage.cta.button}
         href={localePath(lang, "/contact")}
       />

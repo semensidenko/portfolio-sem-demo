@@ -101,7 +101,9 @@ export function CaseIntro({
         )}
         {summary && (
           <div data-reveal="line" className={sectionBand}>
-            <p className={`${sectionLabel} ${labelText}`}>{labels.summary}</p>
+            <p className={`${sectionLabel} ${labelText}`}>
+              <RevealWords text={labels.summary} />
+            </p>
             <p className={`${sectionContent} text-lead whitespace-pre-line`}>{summary}</p>
           </div>
         )}

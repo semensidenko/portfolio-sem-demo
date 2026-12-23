@@ -3,9 +3,9 @@
 import { useEffect } from "react";
 
 /** Крок між елементами, що з'являються разом (картки, рядки списку), с. */
-const STEP = 0.09;
+const STEP = 0.1;
 /** Скільки елементів однієї хвилі отримують зростаючу затримку: далі — з тією ж, щоб не чекати довго. */
-const MAX_STAGGER = 6;
+const MAX_STAGGER = 8;
 /** Тривалість появи, с (найдовша з видів у globals.css). */
 const DURATION = 0.8;
 /** Крок між словами заголовка, с (той самий, що в globals.css). */
@@ -14,6 +14,10 @@ const WORD_STEP = 0.07;
 const ENTER_LEAD = 0.3;
 /** Наскільки рамка фото зсувається за прокруткою: частка її висоти в кожен бік. */
 const PARALLAX = 0.04;
+/** Де на екрані (частка висоти від верху) починається поява: блок уже добре видно, а не лише його край. */
+const LINE = 0.88;
+/** Фото — трохи вище: щоб розкривалася помітна його частина. */
+const PHOTO_LINE = 0.78;
 
 const reduced = () => !matchMedia("(prefers-reduced-motion: no-preference)").matches;
 
@@ -26,7 +30,9 @@ const reduced = () => !matchMedia("(prefers-reduced-motion: no-preference)").mat
  * Елементи позначаються атрибутом `data-reveal` (вигляд — у globals.css, «Поява при прокрутці»):
  * `up` — піднімається знизу, `words` — заголовок по словах (RevealWords), `line` — верхня лінія
  * малюється зліва направо, а вміст без власного `data-reveal` піднімається слідом, `photo` — фото
- * розкривається знизу; рамка з `data-parallax` трохи рухається за прокруткою (картинка не збільшується).
+ * розкривається знизу (від краю екрана, якщо воно вище за екран); рамка з `data-parallax` трохи рухається за прокруткою (картинка не збільшується).
+ *
+ * Підвал лежить під сторінкою («завіса»), тож його елементи виходять, коли `main` від'їхав і відкрив їх.
  *
  * Кожен елемент з'являється один раз: `data-revealed="run"` на час анімації, потім `"done"`.
  * Ті, що потрапили на екран разом, ідуть по черзі. Сховані елементи до запуску скрипта тримає
@@ -42,6 +48,11 @@ export function ScrollReveal() {
       root.removeAttribute("data-reveal-on");
       return;
     }
+    if (root.hasAttribute("data-reveal-back")) {
+      // Повернулися кнопкою «Назад» чи «Вперед»: на цій сторінці все вже з'явилося. Далі сайт працює як завжди.
+      document.querySelectorAll("[data-reveal]").forEach((el) => el.setAttribute("data-revealed", "done"));
+      root.removeAttribute("data-reveal-back");
+    }
     if (!root.hasAttribute("data-reveal-on")) {
       // Без вбудованого скрипта layout (Storybook): спершу сховати, перерахувати стилі, тоді показувати —
       // інакше браузер не побачить схованого стану й поява пройде без анімації.
@@ -53,6 +64,15 @@ export function ScrollReveal() {
 
     const show = (el: HTMLElement, delay: number) => {
       el.style.setProperty("--reveal-delay", `${delay}s`);
+      if (el.dataset.reveal === "photo" && el.dataset.revealFrom !== "top") {
+        // Розкриваємо від нижнього краю видимої частини: у високого фото решта ще за екраном,
+        // і поява «від самого низу» пройшла б непомітно.
+        const box = el.getBoundingClientRect();
+        const seen = Math.max(0, Math.min(box.height, window.innerHeight - box.top));
+        el.style.setProperty("--reveal-top", `${seen}px`);
+        el.style.setProperty("--reveal-bottom", `${box.height - seen}px`);
+        void getComputedStyle(el).clipPath; // Зафіксувати початок, інакше переходу не буде.
+      }
       el.setAttribute("data-revealed", "run");
       const words = el.dataset.reveal === "words" ? el.querySelectorAll("[data-word]").length : 0;
       const end = delay + DURATION + words * WORD_STEP + 0.2;
@@ -72,8 +92,13 @@ export function ScrollReveal() {
     // Перевірка за прокруткою, а не IntersectionObserver: при швидкому гортанні той пропускає
     // елементи, що проскочили екран за один кадр, і вони лишалися б схованими.
     let lead = document.querySelector("[data-enter-root]:not([data-entered='done'])") ? ENTER_LEAD : 0;
+    const main = document.querySelector("main");
+    const footer = document.getElementById("footer");
     const check = (vh: number) => {
       let wave = 0;
+      const curtain = main ? main.getBoundingClientRect().bottom : -Infinity;
+      // Кінець сторінки: далі гортати нікуди, тож показуємо все, що на екрані.
+      const atEnd = window.scrollY + vh >= root.scrollHeight - 2;
       pending = pending.filter((el) => {
         if (!el.isConnected) return false;
         // Схований елемент (display: none, зокрема сторінка, з якої пішли) — чекає, поки з'явиться.
@@ -84,8 +109,8 @@ export function ScrollReveal() {
           el.setAttribute("data-revealed", "done");
           return false;
         }
-        // Зайшов на екран на 10%: появу видно, а не вона вже скінчилась під краєм.
-        if (box.top < vh * 0.9) {
+        const line = atEnd ? 1 : el.dataset.reveal === "photo" ? PHOTO_LINE : LINE;
+        if (footer?.contains(el) ? atEnd || curtain <= box.top : box.top < vh * line) {
           show(el, lead + Math.min(wave++, MAX_STAGGER) * STEP);
           return false;
         }
@@ -122,13 +147,22 @@ export function ScrollReveal() {
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(parallax);
     };
+    // Фокус з клавіатури на ще схованому елементі: показуємо його одразу.
+    const onFocus = (e: FocusEvent) => {
+      const el = (e.target as Element | null)?.closest?.("[data-reveal]:not([data-revealed])");
+      if (!el) return;
+      el.setAttribute("data-revealed", "done");
+      collect();
+    };
     collect();
     parallax();
+    document.addEventListener("focusin", onFocus);
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
 
     return () => {
       mo.disconnect();
+      document.removeEventListener("focusin", onFocus);
       // Обірвана анімація все одно доходить до кінця: елемент лишається видимим.
       timers.forEach((id) => window.clearTimeout(id));
       document.querySelectorAll('[data-revealed="run"]').forEach((el) => el.setAttribute("data-revealed", "done"));

@@ -41,7 +41,6 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
         label={t.packages.label}
         title={t.packages.title}
         body={t.packages.body}
-        ctaLabel={t.packages.cta}
         note={t.packages.note}
         packages={t.packages.items}
       />

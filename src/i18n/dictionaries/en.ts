@@ -54,7 +54,6 @@ export const en: Dictionary = {
     label: "02 / Packages",
     title: "Landing page or website\n→ built for your goals",
     body: "Development-ready design: desktop and mobile versions, 2 rounds of revisions and a Figma file.",
-    cta: "Start a project",
     note: "Pricing comes after a short call, in a custom proposal. Timelines depend on whether your copy, logo and photos are ready.",
     items: [
       {
@@ -215,7 +214,7 @@ export const en: Dictionary = {
       label: "02 / Experience",
       title: "Experience",
       body: "For three years I've been designing web projects and mobile apps. I've taken projects from the first idea to the finished result, both in a team and for clients. You can see my work on Behance.",
-      link: "See my work on Behance →",
+      link: "See my work on Behance",
     },
     approach: {
       label: "03 / How I work",
@@ -245,7 +244,8 @@ export const en: Dictionary = {
     },
     cta: {
       label: "04 / Contact",
-      title: "Tell me about your task, and I'll suggest how to solve it.",
+      title: "Have a project?",
+      body: "Tell me about it, and I'll suggest how to approach it.",
       button: "Start a project",
     },
   },
@@ -264,7 +264,8 @@ export const en: Dictionary = {
     others: "Other projects",
     cta: {
       label: "Contact",
-      title: "Tell me about your task, and I'll suggest how to solve it.",
+      title: "Have a project?",
+      body: "Tell me about it, and I'll suggest how to approach it.",
       button: "Start a project",
     },
   },

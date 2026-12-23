@@ -69,13 +69,23 @@ export function WorkList({ title = uk.workPage.listTitle, items }: WorkListProps
                   </Link>
                 </h3>
               </div>
-              <div data-reveal="up" className="flex items-end justify-between gap-6">
+              <div className="flex items-end justify-between gap-6">
                 <div className="flex min-w-0 flex-col gap-3">
-                  <p className="text-heading">{[item.role, item.year].filter(Boolean).join(" · ")}</p>
-                  {item.summary && <p className="text-body text-ink-muted">{item.summary}</p>}
-                  <TagList tags={item.tags ?? []} />
+                  <p data-reveal="up" className="text-heading">
+                    {[item.role, item.year].filter(Boolean).join(" · ")}
+                  </p>
+                  {item.summary && (
+                    <p data-reveal="up" className="text-body text-ink-muted">
+                      {item.summary}
+                    </p>
+                  )}
+                  {item.tags && item.tags.length > 0 && (
+                    <div data-reveal="up">
+                      <TagList tags={item.tags} />
+                    </div>
+                  )}
                 </div>
-                <span className="flex size-cta shrink-0 items-center justify-center rounded-control border border-ink-muted transition duration-200 group-hover:bg-accent group-hover:text-canvas motion-reduce:transition-none">
+                <span data-reveal="up" className="flex size-cta shrink-0 items-center justify-center rounded-control border border-ink-muted transition duration-200 group-hover:bg-accent group-hover:text-canvas motion-reduce:transition-none">
                   <ArrowIcon className="size-6 -rotate-45" />
                 </span>
               </div>

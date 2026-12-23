@@ -38,7 +38,9 @@ export function PageEnter({ children, ...section }: ComponentPropsWithoutRef<"se
       // Повернення на сторінку, яку Next тримав схованою: вихід уже був.
       if (!root || root.dataset.entered === "done") return;
       // Скрипти запізнилися, і вміст уже показано: не ховаємо його знову.
-      if (document.documentElement.hasAttribute("data-reveal-late")) {
+      // data-reveal-back: повернулися кнопкою «Назад» — вихід уже бачили.
+      const html = document.documentElement;
+      if (html.hasAttribute("data-reveal-late") || html.hasAttribute("data-reveal-back")) {
         root.dataset.entered = "done";
         return;
       }

@@ -69,12 +69,15 @@ export function Footer({
       {/* Бічні поля як у першого екрана: 16px, від 1024px 30px старого макета. */}
       <div className="mx-auto flex max-w-page flex-col gap-8 px-4 pt-section desk:px-7.5">
         <div className="flex flex-col gap-6 desk:flex-row desk:items-start desk:justify-between">
-          <CopyEmail email={email} label={emailLabel} copied={copied} />
+          {/* Поява (ScrollReveal): елементи виходять по черзі, коли сторінка від'їжджає й відкриває підвал. */}
+          <div data-reveal="up">
+            <CopyEmail email={email} label={emailLabel} copied={copied} />
+          </div>
           <nav aria-label={navLabel} className="flex flex-col gap-4">
-            <p className="text-caption text-line uppercase">{navLabel}</p>
+            <p data-reveal="up" className="text-caption text-line uppercase">{navLabel}</p>
             <ul className="flex flex-col gap-1">
               {nav.map((item) => (
-                <li key={item.label}>
+                <li key={item.label} data-reveal="up">
                   {/* Лінія під пунктом — лише при наведенні, як у меню шапки. */}
                   <a
                     href={item.href}
@@ -89,12 +92,12 @@ export function Footer({
             </ul>
           </nav>
           <div className="flex flex-col gap-4">
-            <p className="text-caption text-line uppercase">{channelsLabel}</p>
+            <p data-reveal="up" className="text-caption text-line uppercase">{channelsLabel}</p>
             <ul className="flex gap-3">
               {channels.map((channel) => {
                 const Icon = channel.icon ? channelIcons[channel.icon] : null;
                 return (
-                  <li key={channel.href}>
+                  <li key={channel.href} data-reveal="up">
                     {/* Лише іконка в кружку, як кружок зі стрілкою в кнопках: при наведенні заливається
                         білим. Назва каналу — для скрінрідера й підказкою при наведенні. Без іконки — назва текстом. */}
                     <a
@@ -120,7 +123,7 @@ export function Footer({
               })}
             </ul>
           </div>
-          <div className="flex items-center gap-4">
+          <div data-reveal="up" className="flex items-center gap-4">
             <p className="text-body text-line">{copyright}</p>
             {/* Стрілка «нагору»: кружок, як у каналів, стрілка дивиться вгору; веде в самий верх сторінки (#top). */}
             <a

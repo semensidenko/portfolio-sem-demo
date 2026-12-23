@@ -120,7 +120,7 @@
 
   /* ---------- Радіуси ---------- */
   --radius-*: initial;
-  --radius-control: 9999px; /* кнопки, поля, перемикач: таблетка */
+  --radius-control: 9999px; /* кнопки, вибір пакета, перемикач: таблетка */
   --radius-card: 0px; /* картки й картинки: прямі кути */
   --radius-tag: 0.875rem; /* 14px: плашка з назвою на картці кейса */
 
@@ -272,11 +272,22 @@
 }
 
 /*
+ * Автозаповнення браузера не фарбує поле у свій колір: заміна тла відкладена назавжди, тож видно тло
+ * сторінки (FormField). Колір тексту — від поля.
+ */
+@utility autofill-clear {
+  &:autofill {
+    transition: background-color 0s 99999s;
+    -webkit-text-fill-color: currentColor;
+  }
+}
+
+/*
  * Поки шрифт вантажиться, вміст сторінок із сіткою секцій (grid-cols-nav) прихований: край меню
  * із запасним шрифтом інший, і секції стрибнули б. Атрибут ставить і знімає скрипт у layout.tsx
- * (щонайбільше 0,3 с). Шапка видна.
+ * (щонайбільше 0,3 с). Шапка видна; біле тло <main> теж лишається, інакше блимнув би чорний підвал під ним.
  */
-[data-nav-wait] main:has(.desk\:grid-cols-nav) {
+[data-nav-wait] main:has(.desk\:grid-cols-nav) > * {
   visibility: hidden;
 }
 
@@ -345,32 +356,33 @@
  *   line  — верхня лінія (border-top) малюється зліва направо: її закриває смужка кольору тла,
  *           що з'їжджає праворуч; прямі нащадки без власного `data-reveal` (і без нього всередині)
  *           піднімаються слідом;
- *   photo — фото розкривається знизу вгору, у своєму масштабі.
+ *   photo — фото розкривається знизу вгору, у своєму масштабі (--reveal-top і --reveal-bottom — початок:
+ *           нижній край видимої частини, від скрипта).
  * `data-parallax` — рамка фото, яку скрипт трохи зсуває за прокруткою (змінна --parallax).
  * Ховає елементи лише `data-reveal-on` на <html> (ставить скрипт): без JS і в Storybook без
  * ScrollReveal усе видно одразу. З вимкненими анімаціями правила не діють.
- * Тривалість 0.65–0.8s; затримка хвилі — `--reveal-delay` від скрипта.
+ * Тривалість 0.6–0.8s; затримка хвилі — `--reveal-delay` від скрипта.
  */
 @media (prefers-reduced-motion: no-preference) {
   [data-reveal-on] [data-reveal="up"]:not([data-revealed]),
   [data-reveal-on] [data-reveal="line"]:not([data-revealed]) > :not([data-reveal], :has([data-reveal])) {
     opacity: 0;
-    translate: 0 2.5rem;
+    translate: 0 3.5rem;
   }
   [data-reveal="up"][data-revealed="run"] {
     transition:
-      opacity 0.7s var(--ease-soft) var(--reveal-delay, 0s),
-      translate 0.7s var(--ease-soft) var(--reveal-delay, 0s);
+      opacity 0.7s var(--ease-glide) var(--reveal-delay, 0s),
+      translate 0.8s var(--ease-soft) var(--reveal-delay, 0s);
   }
 
   [data-reveal-on] [data-reveal="words"]:not([data-revealed]) [data-word] {
     opacity: 0;
-    translate: 0 0.5em;
+    translate: 0 0.7em;
   }
   [data-reveal="words"][data-revealed="run"] [data-word] {
     transition:
-      opacity 0.65s var(--ease-soft) calc(var(--reveal-delay, 0s) + var(--word, 0) * 0.07s),
-      translate 0.65s var(--ease-soft) calc(var(--reveal-delay, 0s) + var(--word, 0) * 0.07s);
+      opacity 0.6s var(--ease-glide) calc(var(--reveal-delay, 0s) + var(--word, 0) * 0.07s),
+      translate 0.7s var(--ease-soft) calc(var(--reveal-delay, 0s) + var(--word, 0) * 0.07s);
   }
 
   [data-reveal="line"] {
@@ -393,12 +405,12 @@
   }
   [data-reveal="line"][data-revealed="run"] > :not([data-reveal], :has([data-reveal])) {
     transition:
-      opacity 0.7s var(--ease-soft) calc(var(--reveal-delay, 0s) + 0.15s),
-      translate 0.7s var(--ease-soft) calc(var(--reveal-delay, 0s) + 0.15s);
+      opacity 0.7s var(--ease-glide) calc(var(--reveal-delay, 0s) + 0.15s),
+      translate 0.8s var(--ease-soft) calc(var(--reveal-delay, 0s) + 0.15s);
   }
 
   [data-reveal-on] [data-reveal="photo"]:not([data-revealed]) {
-    clip-path: inset(100% 0 0 0);
+    clip-path: inset(var(--reveal-top, 100%) 0 var(--reveal-bottom, 0px) 0);
   }
   /* Фото, яке видно одразу на першому екрані («Роботи»), — згори вниз, як у PageEnter. */
   [data-reveal-on] [data-reveal="photo"][data-reveal-from="top"]:not([data-revealed]) {

@@ -95,10 +95,13 @@ export function AboutIntro({
         />
 
         <div data-reveal="line" className={sectionBand}>
-          <p className={`${sectionLabel} ${labelText}`}>{label}</p>
+          <p className={`${sectionLabel} ${labelText}`}>
+            <RevealWords text={label} />
+          </p>
           {bio.map((part, i) => (
             <p
               key={part}
+              data-reveal="up"
               className={`col-span-2 text-body text-ink-muted desk:col-span-1 ${i === 0 ? "desk:col-start-4" : "desk:col-start-5"}`}
             >
               <Theses text={part} />

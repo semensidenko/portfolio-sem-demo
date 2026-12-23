@@ -193,7 +193,7 @@ export function ContactForm({ texts = uk.contact, action }: ContactFormProps) {
             Вибір пакета: звичайні радіокнопки (стрілки, Tab, скрінрідер), намальовані таблетками.
             На підписі — id `package-<варіант>`: туди ведуть картки «Пакетів».
           */}
-          <fieldset className="flex flex-col gap-3">
+          <fieldset data-reveal="up" className="flex flex-col gap-3">
             <legend className="mb-3 text-body text-ink">{texts.package.legend}</legend>
             <div className="flex flex-wrap gap-3">
               {packageChoices.map((option) => (
@@ -216,45 +216,51 @@ export function ContactForm({ texts = uk.contact, action }: ContactFormProps) {
             </div>
           </fieldset>
 
-          {/* Ім'я й пошта: на комп'ютері в один ряд, як у референсі. */}
-          <div className="grid items-start gap-6 desk:grid-cols-2">
-            <FormField
-              id={fieldIds.name}
-              name="name"
-              label={texts.fields.name}
-              autoComplete="name"
-              value={values.name}
-              onChange={(e) => update("name", e.target.value)}
-              error={Boolean(errors.name)}
-              errorMessage={errors.name && texts.errors[errors.name]}
-              errorPrefix={texts.errorPrefix}
-            />
-            <FormField
-              id={fieldIds.email}
-              name="email"
-              type="email"
-              label={texts.fields.email}
-              autoComplete="email"
-              value={values.email}
-              onChange={(e) => update("email", e.target.value)}
-              error={Boolean(errors.email)}
-              errorMessage={errors.email && texts.errors[errors.email]}
-              errorPrefix={texts.errorPrefix}
-            />
+          {/* Кожне поле — велике слово на своїй лінії; виходять по черзі. */}
+          <div className="flex flex-col">
+            <div data-reveal="up">
+              <FormField
+                id={fieldIds.name}
+                name="name"
+                label={texts.fields.name}
+                autoComplete="name"
+                value={values.name}
+                onChange={(e) => update("name", e.target.value)}
+                error={Boolean(errors.name)}
+                errorMessage={errors.name && texts.errors[errors.name]}
+                errorPrefix={texts.errorPrefix}
+              />
+            </div>
+            <div data-reveal="up">
+              <FormField
+                id={fieldIds.email}
+                name="email"
+                type="email"
+                label={texts.fields.email}
+                autoComplete="email"
+                value={values.email}
+                onChange={(e) => update("email", e.target.value)}
+                error={Boolean(errors.email)}
+                errorMessage={errors.email && texts.errors[errors.email]}
+                errorPrefix={texts.errorPrefix}
+              />
+            </div>
+            <div data-reveal="up">
+              <FormField
+                id={fieldIds.message}
+                name="message"
+                multiline
+                rows={4}
+                label={texts.fields.message}
+                hint={texts.messageHint}
+                value={values.message}
+                onChange={(e) => update("message", e.target.value)}
+                error={Boolean(errors.message)}
+                errorMessage={errors.message && texts.errors[errors.message]}
+                errorPrefix={texts.errorPrefix}
+              />
+            </div>
           </div>
-          <FormField
-            id={fieldIds.message}
-            name="message"
-            multiline
-            rows={5}
-            label={texts.fields.message}
-            hint={texts.messageHint}
-            value={values.message}
-            onChange={(e) => update("message", e.target.value)}
-            error={Boolean(errors.message)}
-            errorMessage={errors.message && texts.errors[errors.message]}
-            errorPrefix={texts.errorPrefix}
-          />
 
           {/* Пастка для ботів: не видно на екрані, немає в порядку Tab, приховано від скрінрідерів. */}
           <div aria-hidden="true" className="sr-only">
@@ -270,8 +276,8 @@ export function ContactForm({ texts = uk.contact, action }: ContactFormProps) {
           </div>
 
           {/* Кнопка праворуч, рядок про зобов'язання ліворуч (на телефоні — під кнопкою). */}
-          <div className="flex flex-col items-start gap-4 desk:flex-row-reverse desk:items-center desk:justify-between">
-            <Button type="submit" disabled={pending}>
+          <div data-reveal="up" className="flex flex-col items-start gap-4 desk:flex-row-reverse desk:items-center desk:justify-between">
+            <Button type="submit" size="xl" disabled={pending}>
               {pending ? texts.sending : texts.submit}
             </Button>
             {/* Коли чекати відповіді — першим рядком, темнішим; під ним — рядок про зобов'язання й дані. */}

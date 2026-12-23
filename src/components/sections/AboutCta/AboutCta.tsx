@@ -8,8 +8,12 @@ export interface AboutCtaProps {
   id?: string;
   /** Підпис з номером («04 / Контакти»), як підписи блоків головної. */
   label?: string;
-  /** Заклик (h2). */
+  /** Коротке запитання (h2). */
   title?: string;
+  /** Пояснення праворуч від запитання. */
+  body?: string;
+  /** Коли чекати відповіді: сірим після пояснення (той самий текст, що у формі). */
+  replyTime?: string;
   /** Текст кнопки. */
   buttonLabel?: string;
   /** Куди веде кнопка: сторінка «Контакти» потрібною мовою (`/contact` або `/en/contact`). */
@@ -18,14 +22,16 @@ export interface AboutCtaProps {
 
 /**
  * Секція `#about-cta` сторінки «Про мене» (і `#case-cta` сторінок кейсів) — остання на сторінці, у стилі головної, на спільній сітці:
- * тонка лінія через усю ширину, під нею підпис «04 / Контакти» і заклик як заголовки блоків головної
- * (`text-section`, великими літерами; від 1024px — колонки 1–3), праворуч Button на сторінку «Контакти»
- * (від 1024px — з 4-ї колонки, по нижньому краю заклику). Вужче — кнопка під закликом.
+ * тонка лінія через усю ширину, під нею підпис «04 / Контакти» і коротке запитання `text-poster` великими
+ * літерами (від 1024px — колонки 1–3). Праворуч, з 4-ї колонки, — пояснення (`text-lead`, від 1024px `text-heading`) врівень із підписом
+ * і Button на сторінку «Контакти» по нижньому краю запитання. Вужче — усе одне під одним.
  */
 export function AboutCta({
   id = "about-cta",
   label = uk.aboutPage.cta.label,
   title = uk.aboutPage.cta.title,
+  body = uk.aboutPage.cta.body,
+  replyTime = uk.contact.replyTime,
   buttonLabel = uk.aboutPage.cta.button,
   href = "/contact",
 }: AboutCtaProps) {
@@ -37,14 +43,19 @@ export function AboutCta({
             <p data-reveal="up" className={labelText}>
               {label}
             </p>
-            <h2 id={`${id}-title`} className="text-section uppercase">
+            <h2 id={`${id}-title`} className="text-poster uppercase">
               <RevealWords text={title} />
             </h2>
           </div>
-          <div className={`${sectionContent} desk:self-end`}>
-            <Button href={href} size="lg">
-              {buttonLabel}
-            </Button>
+          <div className={`${sectionContent} grid grid-cols-subgrid content-between gap-y-8`}>
+            <p data-reveal="up" className="col-span-full text-lead text-pretty desk:text-heading desk:font-medium">
+              {body} <span className="block text-ink-muted">{replyTime}</span>
+            </p>
+            <div data-reveal="up" className="col-span-full">
+              <Button href={href} size="lg">
+                {buttonLabel}
+              </Button>
+            </div>
           </div>
         </div>
       </div>

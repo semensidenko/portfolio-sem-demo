@@ -5,7 +5,7 @@ import type { ButtonHTMLAttributes, MouseEvent, ReactNode } from "react";
 import { ArrowIcon } from "../icons/ArrowIcon";
 
 export type ButtonVariant = "primary" | "secondary";
-export type ButtonSize = "md" | "lg";
+export type ButtonSize = "md" | "lg" | "xl";
 
 export interface ButtonProps
   extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children" | "disabled"> {
@@ -13,7 +13,7 @@ export interface ButtonProps
   children: ReactNode;
   /** `primary` — основна дія (кружок із заливкою `accent`); `secondary` — другорядна (кружок без заливки, межа `ink-muted`). */
   variant?: ButtonVariant;
-  /** `md` — звичайна (форма, картки); `lg` — велика (перший екран, шапка). */
+  /** `md` — звичайна (шапка, картки); `lg` — велика (перший екран); `xl` — велике слово звичайними літерами (форма заявки). */
   size?: ButtonSize;
   /**
    * Кнопка недоступна. Робиться через `aria-disabled`, а не атрибут `disabled`:
@@ -30,12 +30,19 @@ export interface ButtonProps
 }
 
 const base =
-  "group inline-flex items-center gap-4 rounded-control whitespace-nowrap text-label font-bold uppercase focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent";
+  "group inline-flex items-center gap-4 rounded-control whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent";
+
+const textSizes: Record<ButtonSize, string> = {
+  md: "text-label font-bold uppercase",
+  lg: "text-label font-bold uppercase",
+  xl: "text-step",
+};
 
 // Кружок, як у старому макеті: md — 56px; lg — 70px (size-cta), на вузькому телефоні 56px.
 const circleSizes: Record<ButtonSize, string> = {
   md: "size-14",
   lg: "size-14 phone:size-cta",
+  xl: "size-14 phone:size-cta",
 };
 
 const states: Record<ButtonVariant, { enabled: { label: string; circle: string }; disabled: { label: string; circle: string } }> = {
@@ -97,7 +104,7 @@ export function Button({
     [describedBy, showReason ? reasonId : undefined].filter(Boolean).join(" ") || undefined;
 
   const look = disabled ? states[variant].disabled : states[variant].enabled;
-  const classes = [base, look.label, className].filter(Boolean).join(" ");
+  const classes = [base, textSizes[size], look.label, className].filter(Boolean).join(" ");
 
   const content = (
     <>

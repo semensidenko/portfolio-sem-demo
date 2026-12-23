@@ -50,7 +50,8 @@ export function ContactPage({
         <h2 id="contact-channels-title" className="sr-only">
           {texts.channelsTitle}
         </h2>
-        <div data-reveal="up" className="border-y border-line py-8">
+        {/* Лінії над і під каналами малюються, пошта, кнопка й канали виходять по черзі (ScrollReveal). */}
+        <div data-reveal="line" className="border-t border-line py-8">
           <ContactChannels
             email={email}
             emailLabel={texts.emailLabel}
@@ -60,6 +61,7 @@ export function ContactPage({
             newTab={newTab}
           />
         </div>
+        <div data-reveal="line" aria-hidden="true" className="border-t border-line" />
       </section>
 
       <section
@@ -70,9 +72,7 @@ export function ContactPage({
         <h2 id="contact-form-title" className="text-heading text-ink">
           <RevealWords text={texts.formTitle} />
         </h2>
-        <div data-reveal="up">
-          <ContactForm texts={formTexts} action={action} />
-        </div>
+        <ContactForm texts={formTexts} action={action} />
       </section>
     </>
   );

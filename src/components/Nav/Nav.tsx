@@ -185,7 +185,15 @@ export function Nav({ items = defaultNavItems, activeHref, defaultOpen = false, 
             );
           })}
         </ul>
-        {mobileFooter && <div className="border-t border-line pt-6 pb-2 desk:hidden">{mobileFooter}</div>}
+        {mobileFooter && (
+          // Кнопка може вести на якір цієї ж сторінки, тож меню закривається, як і після вибору пункту.
+          <div
+            onClick={(e) => (e.target as Element).closest("a") && setOpen(false)}
+            className="border-t border-line pt-6 pb-2 desk:hidden"
+          >
+            {mobileFooter}
+          </div>
+        )}
       </nav>
     </>
   );

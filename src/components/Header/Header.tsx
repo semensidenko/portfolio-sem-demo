@@ -1,10 +1,10 @@
-import { Button } from "../Button/Button";
 import { LangSwitch } from "../LangSwitch/LangSwitch";
 import type { Lang } from "../LangSwitch/LangSwitch";
 import { Nav, defaultNavItems, defaultNavLabels } from "../Nav/Nav";
 import type { NavItem, NavLabels } from "../Nav/Nav";
 import { Logo } from "../Logo/Logo";
 import { HeaderCta } from "./HeaderCta";
+import { HeaderCtaButton } from "./HeaderCtaButton";
 
 export interface HeaderProps {
   /** Ім'я в логотипі для скрінрідера (видимий знак — «sd.»). */
@@ -31,6 +31,8 @@ export interface HeaderProps {
   ctaLabel?: string;
   /** Куди веде кнопка запиту. */
   ctaHref?: string;
+  /** Куди веде кнопка запиту на самій головній (`#contact`, форма внизу). Без нього — туди ж, куди `ctaHref`. */
+  ctaHomeHref?: string;
   /**
    * id кнопки запиту на першому екрані. Якщо задано, кнопка в шапці (комп'ютер)
    * з'являється, лише коли ту кнопку прокручено вище екрана. Без нього видна завжди.
@@ -60,6 +62,7 @@ export function Header({
   navLabels = defaultNavLabels,
   ctaLabel = "Розповісти про проєкт",
   ctaHref = "#contact",
+  ctaHomeHref,
   ctaRevealAfterId,
   defaultMenuOpen = false,
 }: HeaderProps) {
@@ -88,13 +91,14 @@ export function Header({
             activeHref={activeHref}
             defaultOpen={defaultMenuOpen}
             labels={navLabels}
-            mobileFooter={<Button href={ctaHref}>{ctaLabel}</Button>}
+            mobileFooter={<HeaderCtaButton label={ctaLabel} href={ctaHref} homeHref={ctaHomeHref} />}
             className="desk:shrink-0"
           />
 
           <HeaderCta
             label={ctaLabel}
             href={ctaHref}
+            homeHref={ctaHomeHref}
             revealAfterId={ctaRevealAfterId}
             className="shrink-0"
             langSwitch={

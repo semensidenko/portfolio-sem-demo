@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 
 /**
  * Фраза, що друкується по літері з блимаючим курсором, коли доходить приблизно до середини екрана, —
- * як слово «design.» на першому екрані. Пішла з екрана — стирається, тож при поверненні друкується знову. Повний текст для скрінрідерів — завжди (`sr-only`); надрукована
+ * як слово «design.» на першому екрані. Друкується один раз: далі, і після повернення на сторінку, фраза просто стоїть. Повний текст для скрінрідерів — завжди (`sr-only`); надрукована
  * частина й курсор — декоративні. Місце під фразу зарезервоване (невидима копія), тож нічого не
  * стрибає. З вимкненими анімаціями фраза видна одразу, без курсора.
  */
@@ -12,22 +12,27 @@ export function TypedPhrase({ text, className }: { text: string; className?: str
   const ref = useRef<HTMLParagraphElement>(null);
   const [shown, setShown] = useState(0);
   const [typing, setTyping] = useState(false);
+  /** Текст, який уже почали друкувати: вдруге він не друкується. */
+  const started = useRef<string | null>(null);
 
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
     // З вимкненими анімаціями фразу показує CSS (`motion-reduce:visible` нижче), друку немає.
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (started.current === text) return;
+    // Повернулися кнопкою «Назад» (ScrollReveal): фразу вже бачили, показуємо цілою.
+    if (document.documentElement.hasAttribute("data-reveal-back")) {
+      started.current = text;
+      const id = requestAnimationFrame(() => setShown(text.length));
+      return () => cancelAnimationFrame(id);
+    }
     let timer = 0;
     const io = new IntersectionObserver(
       ([entry]) => {
-        window.clearTimeout(timer);
-        if (!entry.isIntersecting) {
-          // Фраза пішла з екрана — стираємо: повернешся до блоку, і вона надрукується знову.
-          setTyping(false);
-          setShown(0);
-          return;
-        }
+        if (!entry.isIntersecting) return;
+        io.disconnect();
+        started.current = text;
         setTyping(true);
         let i = 0;
         const step = () => {
@@ -50,6 +55,11 @@ export function TypedPhrase({ text, className }: { text: string; className?: str
     return () => {
       io.disconnect();
       window.clearTimeout(timer);
+      // Пішли зі сторінки посеред друку — фраза лишається надрукованою.
+      if (started.current === text) {
+        setTyping(false);
+        setShown(text.length);
+      }
     };
   }, [text]);
 

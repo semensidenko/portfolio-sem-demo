@@ -52,7 +52,7 @@ export default async function WorkPage({ params }: PageProps<"/[lang]/work/[slug
   const work = await getWorkCase(slug, lang);
   if (!work) notFound();
 
-  const { casePage: t } = getDictionary(lang);
+  const { casePage: t, contact } = getDictionary(lang);
   const works = await getWorkList(lang);
   // Два наступні кейси за порядком; після останнього — знову перші.
   const index = works.findIndex((item) => item.slug === slug);
@@ -88,6 +88,8 @@ export default async function WorkPage({ params }: PageProps<"/[lang]/work/[slug
         id="case-cta"
         label={t.cta.label}
         title={t.cta.title}
+        body={t.cta.body}
+        replyTime={contact.replyTime}
         buttonLabel={t.cta.button}
         href={localePath(lang, "/contact")}
       />

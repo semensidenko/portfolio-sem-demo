@@ -10,7 +10,7 @@ const description = `
 | --- | --- | --- |
 | \`children\` | текст кнопки | — |
 | \`variant\` | \`primary\` (основна), \`secondary\` (другорядна) | \`primary\` |
-| \`size\` | \`md\` (звичайна), \`lg\` (велика) | \`md\` |
+| \`size\` | \`md\` (звичайна), \`lg\` (велика), \`xl\` (велике слово \`text-step\` звичайними літерами: форма заявки) | \`md\` |
 | \`disabled\` | недоступна (через \`aria-disabled\`, фокус лишається) | \`false\` |
 | \`disabledReason\` | пояснення під недоступною кнопкою | — |
 | \`href\` | адреса; якщо задано, рендериться посилання \`<a>\` | — |
@@ -57,7 +57,7 @@ const meta = {
   },
   argTypes: {
     variant: { control: "select", options: ["primary", "secondary"] },
-    size: { control: "select", options: ["md", "lg"] },
+    size: { control: "select", options: ["md", "lg", "xl"] },
     disabled: { control: "boolean" },
     disabledReason: { control: "text" },
     children: { control: "text" },

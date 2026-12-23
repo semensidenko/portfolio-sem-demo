@@ -20,6 +20,7 @@ const description = `
 | \`onLangChange\` | функція при зміні мови | — |
 | \`ctaLabel\` | текст кнопки запиту | «Розповісти про проєкт» |
 | \`ctaHref\` | куди веде кнопка | \`#contact\` |
+| \`ctaHomeHref\` | куди веде кнопка на самій головній; на сайті — \`#contact\`, форма внизу | як \`ctaHref\` |
 | \`ctaRevealAfterId\` | id кнопки запиту на першому екрані: кнопка шапки з'являється, лише коли ту прокручено вище екрана | — (видна завжди) |
 | \`defaultMenuOpen\` | мобільне меню відкрите на старті | \`false\` |
 
@@ -71,6 +72,7 @@ const meta = {
     items: { control: false },
     onLangChange: { control: false },
     ctaHref: { control: "text" },
+    ctaHomeHref: { control: "text" },
     ctaRevealAfterId: { control: false },
   },
   args: {

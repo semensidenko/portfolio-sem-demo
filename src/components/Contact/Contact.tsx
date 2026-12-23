@@ -59,12 +59,10 @@ export function Contact({ texts = uk.contact, action, figure = "plane", pageHref
             </h2>
             <p data-reveal="up" className="text-lead text-ink-muted uppercase">
               <Emphasis text={texts.intro} />
-              <span aria-hidden="true"> ↘</span>
             </p>
           </div>
-          <div data-reveal="up">
-            <ContactForm texts={texts} action={action} />
-          </div>
+          {/* Рядки форми виходять по черзі: `data-reveal` — усередині ContactForm. */}
+          <ContactForm texts={texts} action={action} />
           {/* Інші канали — на окремій сторінці; посилання всередині речення. */}
           {pageHref && (
             <p data-reveal="up" className="text-body text-ink-muted">

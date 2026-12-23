@@ -1,6 +1,5 @@
 import { Fragment } from "react";
 import { uk } from "@/i18n/dictionaries/uk";
-import { Button } from "../Button/Button";
 import { ArrowIcon } from "../icons/ArrowIcon";
 import { PackageCard } from "../PackageCard/PackageCard";
 import { RevealWords } from "../Reveal/RevealWords";
@@ -13,10 +12,6 @@ export interface PackagesProps {
   title?: string;
   /** Текст праворуч від заголовка: що входить в обидва формати. */
   body?: string;
-  /** Текст кнопки запиту. */
-  ctaLabel?: string;
-  /** Куди веде кнопка запиту. */
-  ctaHref?: string;
   /** Примітка під картками: вартість і від чого залежить термін. */
   note?: string;
   /** Картки пакетів. */
@@ -24,8 +19,9 @@ export interface PackagesProps {
 }
 
 /**
- * Блок «Пакети» на головній: підпис, великий заголовок ліворуч, текст і кнопка праворуч,
- * три картки PackageCard і примітка про вартість. Вирівняний ліворуч, як перший екран.
+ * Блок «Пакети» на головній: підпис, великий заголовок ліворуч, текст праворуч,
+ * три картки PackageCard і примітка про вартість. Окремої кнопки запиту немає навмисно: вибір лише
+ * між картками, а «поговорити» — це темна картка. Вирівняний ліворуч, як перший екран.
  * Стрілка «→» у заголовку — та сама, що в кружках кнопок (ArrowIcon), заввишки з великі літери; для скрінрідера її немає.
  * Від `desk` (1024px) заголовок і текст в один ряд, картки в три колонки; вужче — усе одне під одним.
  */
@@ -33,8 +29,6 @@ export function Packages({
   label = "02 / Пакети",
   title = "Лендінг або сайт\n→ під вашу задачу",
   body = "Проєктую дизайн, готовий до розробки: версії для комп'ютера й телефона, 2 раунди правок і файл у Figma.",
-  ctaLabel = "Розповісти про проєкт",
-  ctaHref = "#contact",
   note = "Вартість називаю після розмови, в індивідуальній пропозиції. Термін залежить від того, чи готові тексти, логотип і фото.",
   packages = uk.packages.items,
 }: PackagesProps) {
@@ -42,7 +36,7 @@ export function Packages({
     <section id="packages" aria-labelledby="packages-title" className="scroll-mt-header py-section">
       {/* Бічні поля як у першого екрана: 16px, від 1024px 30px старого макета. */}
       <div className="mx-auto flex max-w-page flex-col gap-8 px-4 desk:px-7.5">
-        {/* Сітка першого екрана: текст і кнопка праворуч починаються на одній лінії з каруселлю кейсів. */}
+        {/* Сітка першого екрана: текст праворуч починається на одній лінії з каруселлю кейсів. */}
         <div className="grid gap-6 desk:grid-cols-hero desk:items-end desk:gap-x-0">
           <div className="flex flex-col gap-4 desk:col-span-5 desk:col-start-1">
             <p data-reveal="up" className="text-label text-ink-muted uppercase">
@@ -70,10 +64,9 @@ export function Packages({
               />
             </h2>
           </div>
-          <div data-reveal="up" className="flex flex-col items-start gap-6 desk:col-start-7">
-            <p className="text-body text-ink-muted">{body}</p>
-            <Button href={ctaHref}>{ctaLabel}</Button>
-          </div>
+          <p data-reveal="up" className="text-body text-ink-muted desk:col-start-7">
+            {body}
+          </p>
         </div>
 
         <ul className="grid gap-4 desk:grid-cols-3">

@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/about">): 
 export default async function About({ params }: PageProps<"/[lang]/about">) {
   const { lang } = await params;
   if (!hasLocale(lang)) notFound();
-  const { aboutPage: t, footer } = getDictionary(lang);
+  const { aboutPage: t, contact, footer } = getDictionary(lang);
 
   return (
     <>
@@ -37,7 +37,14 @@ export default async function About({ params }: PageProps<"/[lang]/about">) {
         newTab={footer.newTab}
       />
       <AboutApproach label={t.approach.label} title={t.approach.title} items={t.approach.items} />
-      <AboutCta label={t.cta.label} title={t.cta.title} buttonLabel={t.cta.button} href={localePath(lang, "/contact")} />
+      <AboutCta
+        label={t.cta.label}
+        title={t.cta.title}
+        body={t.cta.body}
+        replyTime={contact.replyTime}
+        buttonLabel={t.cta.button}
+        href={localePath(lang, "/contact")}
+      />
       {/* Поява блоків при прокрутці: усередині сторінки, щоб запускалася вже після гідратації її вмісту. */}
       <ScrollReveal />
     </>

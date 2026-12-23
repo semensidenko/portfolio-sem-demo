@@ -40,10 +40,11 @@ const navStartScript = `(function(){var r=document.documentElement,h=document.qu
 
 /**
  * Поява блоків при прокрутці (ScrollReveal, стоїть у кожній сторінці) і вихід першого екрана (PageEnter): елементи з `data-reveal` і `data-enter` ховаються ще до показу сторінки,
- * інакше спершу мигнули б і зникли. Лише якщо анімації дозволено. Запобіжник: якщо скрипти сторінки
- * не запустилися за 3 с (`data-reveal-ready` не з'явився), усе показується як є й уже не ховається (`data-reveal-late`).
+ * інакше спершу мигнули б і зникли. Лише якщо анімації дозволено.
+ * Повернення кнопками «Назад» і «Вперед» (`data-reveal-back`): відвідувач це вже бачив, тож нічого не ховаємо
+ * й поява вдруге не йде. Запобіжник: якщо скрипти сторінки не запустилися за 3 с (`data-reveal-ready` не з'явився), усе показується як є й уже не ховається (`data-reveal-late`).
  */
-const revealScript = `(function(){var r=document.documentElement;if(!matchMedia("(prefers-reduced-motion: no-preference)").matches)return;r.setAttribute("data-reveal-on","");setTimeout(function(){if(r.hasAttribute("data-reveal-ready"))return;r.setAttribute("data-reveal-late","");r.removeAttribute("data-reveal-on")},3000)})()`;
+const revealScript = `(function(){var r=document.documentElement;if(!matchMedia("(prefers-reduced-motion: no-preference)").matches)return;var n=performance.getEntriesByType("navigation")[0];if(n&&n.type==="back_forward"){r.setAttribute("data-reveal-back","");return}r.setAttribute("data-reveal-on","");setTimeout(function(){if(r.hasAttribute("data-reveal-ready"))return;r.setAttribute("data-reveal-late","");r.removeAttribute("data-reveal-on")},3000)})()`;
 
 /**
  * Спільне для всіх сторінок: шапка, обгортка `<main>` і підвал (див. docs/layout.md).
@@ -71,14 +72,18 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
           langSamePage
           langLabel={t.header.langLabel}
           ctaLabel={t.header.cta}
-          // Кнопка запиту з будь-якої сторінки веде до форми на сторінці «Контакти».
+          // Кнопка запиту веде до форми на сторінці «Контакти», а на головній — до форми внизу, як кнопка першого екрана.
           ctaHref={`${localePath(lang, "/contact")}#contact-form`}
+          ctaHomeHref="#contact"
           // Кнопка першого екрана головної; на сторінці без неї кнопка шапки видна одразу.
           ctaRevealAfterId="hero-cta"
         />
         <script dangerouslySetInnerHTML={{ __html: navStartScript }} />
         {/* Сторінка лежить поверх підвалу (білим тлом), а підвал — під нею: наприкінці вона від'їжджає, як завіса. */}
-        <main className="relative z-10 bg-canvas">{children}</main>
+        {/* before — таке саме біле тло під шапкою: поки вона з'являється з прозорості, крізь неї не видно чорного підвалу. */}
+        <main className="relative z-10 bg-canvas before:absolute before:inset-x-0 before:bottom-full before:h-header before:bg-canvas">
+          {children}
+        </main>
         <Footer
           emailLabel={t.footer.emailLabel}
           copied={t.footer.copied}
