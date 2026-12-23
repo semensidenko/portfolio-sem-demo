@@ -42,14 +42,14 @@ const tones: Record<
     card: "border-line bg-canvas text-ink hover:border-ink hover:text-canvas focus-visible:border-ink focus-visible:text-canvas",
     muted: "text-ink-muted group-hover:text-line group-focus-visible:text-line",
     footer: "border-line group-hover:border-ink-muted group-focus-visible:border-ink-muted",
-    circle: "bg-accent text-canvas group-hover:bg-canvas group-hover:text-ink group-focus-visible:bg-canvas group-focus-visible:text-ink",
+    circle: "bg-accent text-canvas group-hover:bg-canvas group-hover:text-ink group-focus-visible:bg-canvas group-focus-visible:text-ink group-active:bg-line",
     fill: true,
   },
   dark: {
     card: "border-accent bg-accent text-canvas",
     muted: "text-line",
     footer: "border-ink-muted",
-    circle: "bg-canvas text-ink",
+    circle: "bg-canvas text-ink group-active:bg-line",
     fill: false,
   },
 };
@@ -97,7 +97,7 @@ export function PackageCard({ number, category, title, description, facts, href,
             <span className="absolute inset-0 -z-10 rounded-control bg-accent transition-transform duration-700 ease-soft motion-safe:group-hover:scale-3000 motion-safe:group-focus-visible:scale-3000 motion-reduce:scale-3000 motion-reduce:opacity-0 motion-reduce:group-hover:opacity-100 motion-reduce:group-focus-visible:opacity-100" />
           )}
           <span
-            className={`flex size-14 items-center justify-center rounded-control transition duration-500 ease-spring motion-safe:group-hover:scale-108 ${t.circle}`}
+            className={`flex size-14 items-center justify-center rounded-control transition duration-500 ease-spring motion-safe:group-hover:scale-108 motion-safe:group-focus-visible:scale-108 motion-safe:group-active:scale-95 ${t.circle}`}
           >
             <ArrowIcon className="size-6 -rotate-45 transition-transform duration-500 motion-safe:group-hover:rotate-0 motion-safe:group-focus-visible:rotate-0" />
           </span>

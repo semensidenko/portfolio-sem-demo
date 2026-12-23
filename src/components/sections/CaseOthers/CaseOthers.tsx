@@ -53,7 +53,7 @@ export function CaseOthers({ title = uk.casePage.others, items }: CaseOthersProp
                       fill
                       quality={95}
                       sizes="(min-width: 1024px) 60vw, 100vw"
-                      className="object-cover transition-transform duration-700 ease-soft motion-safe:group-hover:scale-105"
+                      className="object-cover transition-transform duration-700 ease-soft motion-safe:group-hover:scale-105 motion-safe:group-has-focus-visible:scale-105 motion-safe:group-active:scale-102"
                     />
                   )}
                 </div>
@@ -62,7 +62,7 @@ export function CaseOthers({ title = uk.casePage.others, items }: CaseOthersProp
                   {/* Звичайне посилання, а не next/link: так перехід між сторінками всюди однаковий (globals.css). */}
                   <a
                     href={item.href}
-                    className="after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-4 focus-visible:after:outline-accent"
+                    className="transition-colors duration-200 group-active:text-ink-muted after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-4 focus-visible:after:outline-accent"
                   >
                     {item.title}
                   </a>

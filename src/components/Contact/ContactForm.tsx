@@ -200,7 +200,7 @@ export function ContactForm({ texts = uk.contact, action }: ContactFormProps) {
                 <label
                   key={option}
                   id={`package-${option}`}
-                  className="tap-target scroll-mt-header cursor-pointer rounded-control border border-ink-muted px-6 py-3 text-body text-ink transition-colors duration-300 hover:border-ink has-checked:border-accent has-checked:bg-accent has-checked:text-canvas has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent"
+                  className="tap-target scroll-mt-header cursor-pointer rounded-control border border-ink-muted px-6 py-3 text-body text-ink transition-colors duration-300 hover:border-ink not-has-checked:hover:bg-ink/5 not-has-checked:active:bg-ink/10 has-checked:border-accent has-checked:bg-accent has-checked:text-canvas has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent"
                 >
                   <input
                     type="radio"

@@ -108,7 +108,7 @@ export function Footer({
                       className="group inline-flex rounded-control text-body text-canvas focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-canvas"
                     >
                       {Icon ? (
-                        <span className="inline-flex size-14 shrink-0 items-center justify-center rounded-control border border-line text-canvas transition duration-200 motion-safe:group-hover:scale-108 group-hover:border-canvas group-hover:bg-canvas group-hover:text-accent">
+                        <span className="inline-flex size-14 shrink-0 items-center justify-center rounded-control border border-line text-canvas transition duration-200 motion-safe:group-hover:scale-108 motion-safe:group-focus-visible:scale-108 motion-safe:group-active:scale-95 group-hover:border-canvas group-hover:bg-canvas group-hover:text-accent group-focus-visible:border-canvas group-focus-visible:bg-canvas group-focus-visible:text-accent group-active:border-line group-active:bg-line group-active:text-accent">
                           <Icon className="size-6" />
                         </span>
                       ) : (
@@ -131,7 +131,7 @@ export function Footer({
               title={toTop}
               className="group inline-flex rounded-control focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-canvas"
             >
-              <span className="inline-flex size-14 shrink-0 items-center justify-center rounded-control border border-line text-canvas transition duration-200 motion-safe:group-hover:scale-108 group-hover:border-canvas group-hover:bg-canvas group-hover:text-accent">
+              <span className="inline-flex size-14 shrink-0 items-center justify-center rounded-control border border-line text-canvas transition duration-200 motion-safe:group-hover:scale-108 motion-safe:group-focus-visible:scale-108 motion-safe:group-active:scale-95 group-hover:border-canvas group-hover:bg-canvas group-hover:text-accent group-focus-visible:border-canvas group-focus-visible:bg-canvas group-focus-visible:text-accent group-active:border-line group-active:bg-line group-active:text-accent">
                 <ArrowIcon className="size-6 -rotate-90 transition-transform motion-safe:group-hover:-translate-y-0.5" />
               </span>
               <span className="sr-only">{toTop}</span>

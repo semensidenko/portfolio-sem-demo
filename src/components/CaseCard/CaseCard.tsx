@@ -47,7 +47,7 @@ export function CaseCard({ title, format, image, alt, href, newTab = "(відк�
         priority={priority}
         quality={95}
         draggable={false}
-        className="object-cover transition-transform duration-600 motion-safe:group-hover:scale-107"
+        className="object-cover transition-transform duration-600 motion-safe:group-hover:scale-107 motion-safe:group-focus-visible:scale-107"
       />
 
       <span
@@ -61,7 +61,7 @@ export function CaseCard({ title, format, image, alt, href, newTab = "(відк�
 
       <span
         aria-hidden="true"
-        className={`absolute right-2.5 bottom-2.5 flex size-11 items-center justify-center rounded-control bg-canvas text-ink transition phone:right-4.25 phone:bottom-3.25 phone:size-cta duration-250 motion-safe:pointer-fine:scale-60 motion-safe:pointer-fine:group-hover:scale-100 motion-safe:pointer-fine:group-focus-visible:scale-100 ${reveal}`}
+        className={`absolute right-2.5 bottom-2.5 flex size-11 items-center justify-center rounded-control bg-canvas text-ink transition phone:right-4.25 phone:bottom-3.25 phone:size-cta duration-250 motion-safe:pointer-fine:scale-60 motion-safe:pointer-fine:group-hover:scale-100 motion-safe:pointer-fine:group-focus-visible:scale-100 group-active:bg-line motion-safe:group-active:scale-90 motion-safe:pointer-fine:group-active:scale-90 ${reveal}`}
       >
         <ArrowIcon className="size-6 -rotate-45 transition-transform duration-600 motion-safe:group-hover:rotate-0 motion-safe:group-focus-visible:rotate-0" />
       </span>

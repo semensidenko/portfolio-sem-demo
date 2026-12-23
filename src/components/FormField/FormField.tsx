@@ -74,7 +74,7 @@ const fieldText = {
 };
 
 const lineColors = {
-  default: { still: "border-ink-muted", active: "bg-accent" },
+  default: { still: "border-ink-muted hover:border-ink", active: "bg-accent" },
   error: { still: "border-danger", active: "bg-danger" },
   disabled: { still: "border-line", active: "bg-line" },
 };
@@ -165,7 +165,7 @@ export function FormField(props: FormFieldProps) {
   );
 
   return (
-    <div className={["group/field relative border-b", lineColors[state].still, className].filter(Boolean).join(" ")}>
+    <div className={["group/field relative border-b transition-colors duration-200", lineColors[state].still, className].filter(Boolean).join(" ")}>
       {/* Лінія під активним полем темніє зліва направо, як лінії сайту. */}
       <span
         aria-hidden="true"

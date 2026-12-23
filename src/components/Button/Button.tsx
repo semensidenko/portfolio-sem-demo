@@ -49,7 +49,7 @@ const states: Record<ButtonVariant, { enabled: { label: string; circle: string }
   primary: {
     enabled: {
       label: "cursor-pointer text-ink",
-      circle: "border-accent bg-accent text-canvas motion-safe:group-hover:scale-108",
+      circle: "border-accent bg-accent text-canvas motion-safe:group-hover:scale-108 motion-safe:group-focus-visible:scale-108 group-active:bg-ink-muted motion-safe:group-active:scale-95",
     },
     disabled: {
       label: "cursor-not-allowed text-ink-muted",
@@ -59,7 +59,7 @@ const states: Record<ButtonVariant, { enabled: { label: string; circle: string }
   secondary: {
     enabled: {
       label: "cursor-pointer text-ink",
-      circle: "border-ink-muted text-ink motion-safe:group-hover:scale-108 group-hover:bg-surface",
+      circle: "border-ink-muted text-ink motion-safe:group-hover:scale-108 motion-safe:group-focus-visible:scale-108 group-hover:bg-surface group-focus-visible:bg-surface group-active:bg-line motion-safe:group-active:scale-95",
     },
     disabled: {
       label: "cursor-not-allowed text-ink-muted",
