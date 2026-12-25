@@ -350,6 +350,11 @@
   height: calc(100svh - var(--spacing-header) + 240svh);
 }
 
+/* Те саме на телефоні: шлях коротший, по 35% екрана на перехід (4 × 35svh) — один рух пальцем, один крок. */
+@utility h-pin-track-phone {
+  height: calc(100svh - var(--spacing-header) + 140svh);
+}
+
 /* Ховає смугу прокрутки, прокрутка лишається (карусель кейсів). */
 @utility scrollbar-none {
   scrollbar-width: none;

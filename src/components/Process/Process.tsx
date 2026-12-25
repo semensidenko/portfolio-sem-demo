@@ -21,7 +21,7 @@ export interface ProcessProps {
  * «матерія» з пилу (ProcessMatter); кроки — кнопки, що ведуть до свого етапу. Від `desk` (1024px) —
  * сітка першого екрана, блок заввишки з екран і закріплений: прокрутка по черзі вмикає кроки, а
  * ліворуч великі номери «барабаном» і об'ємна фігура з пилу для кожного кроку (ProcessStages).
- * Вужче 1024px блок теж закріплений (`pin-phone`): згори текст, посередині номер і фігура з пилу, знизу кроки
+ * Вужче 1024px блок теж закріплений (`pin-phone`): згори текст, посередині фігура з пилу, знизу кроки
  * стрічкою. На телефоні боком і з вимкненими анімаціями — звичайний список, одне під одним.
  */
 export function Process({
@@ -33,7 +33,7 @@ export function Process({
   return (
     // Від desk блок закріплений: доріжка вища за екран, блок стоїть під шапкою (`sticky`),
     // а прокрутка доріжки по черзі вмикає кроки. З вимкненими анімаціями — звичайний блок.
-    <div data-process-track className="bg-accent pin-phone:h-pin-track desk:motion-safe:h-pin-track">
+    <div data-process-track className="bg-accent pin-phone:h-pin-track-phone desk:motion-safe:h-pin-track">
       <section
         id="process"
         aria-labelledby="process-title"
@@ -53,7 +53,7 @@ export function Process({
               {body}
             </p>
           </div>
-          <div data-process-steps className="pin-phone:h-1/3 desk:col-start-7 desk:h-full">
+          <div data-process-steps className="pin-phone:h-1/4 pin-phone:min-h-36 desk:col-start-7 desk:h-full">
             <ProcessMatter steps={steps} />
           </div>
         </div>

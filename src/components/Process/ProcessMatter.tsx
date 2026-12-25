@@ -65,6 +65,7 @@ interface Trail {
  * Пройдена частина лінії біліє, крок біля клубка яскравий (`data-on`), пройдені (`data-done`) і наступні однаково приглушені, щоб виділявся лише поточний.
  * Закріплений блок (від `desk` і на телефоні, `pin-phone`): клубок стоїть посередині колонки, а список кроків сам їде вгору за
  * прокруткою, як стрічка, тож поточний крок завжди проходить через центр, а сусідні видно вище й нижче.
+ * На телефоні видно лише поточний крок: місця мало, обрізані сусіди заважали б читати.
  * З вимкненими анімаціями клубка немає, усі кроки однаково яскраві.
  */
 export function ProcessMatter({ steps }: { steps: string[] }) {
@@ -298,28 +299,32 @@ export function ProcessMatter({ steps }: { steps: string[] }) {
       // Три шари за глибиною: дальні нитки тонкі й тьмяні, ближні — товщі й яскраві.
       const levels = [0.05, 0.16, 0.42];
       const widths = [0.4, 0.55, 0.85];
+      // Шар нитки — за глибиною її кінців; рахуємо раз на кадр, а не для кожного шару заново.
+      const ends = pos.map((p) => project(p[0], p[1], p[2]));
+      const layers: number[][] = [[], [], []];
+      for (const st of strands) {
+        const A = pos[st.a], N = pos[st.b], T = pos[st.t];
+        const B: Vec = [T[0] * mess + N[0] * u, T[1] * mess + N[1] * u, T[2] * mess + N[2] * u];
+        const w = Math.sin(time * st.speed + st.phase) * (0.03 + 0.2 * mess);
+        // Середина: заплутаний — з випадковим вигином, розплутаний — рівно на кулі (дуга великого кола).
+        const cx2 = (A[0] + B[0]) / 2, cy2 = (A[1] + B[1]) / 2, cz2 = (A[2] + B[2]) / 2;
+        const lift = u / (Math.hypot(cx2, cy2, cz2) || 1) + mess * st.bulge;
+        const pa = ends[st.a], pb = project(B[0], B[1], B[2]);
+        const pm = project(cx2 * lift + st.wx * w, cy2 * lift + st.wy * w, cz2 * lift + st.wz * w);
+        const depth = (pa[2] + pb[2]) / 2;
+        // Контрольна точка — така, щоб дуга пройшла саме через pm.
+        layers[depth < -0.25 ? 2 : depth < 0.3 ? 1 : 0].push(
+          pa[0], pa[1], 2 * pm[0] - (pa[0] + pb[0]) / 2, 2 * pm[1] - (pa[1] + pb[1]) / 2, pb[0], pb[1],
+        );
+      }
       for (let level = 0; level < levels.length; level++) {
         ctx.globalAlpha = levels[level];
         ctx.lineWidth = widths[level];
         ctx.beginPath();
-        for (const st of strands) {
-          // Кінець нитки переїжджає з далекого вузла на сусідній; звивання стихає.
-          const A = pos[st.a], N = pos[st.b], T = pos[st.t];
-          const B: Vec = [T[0] * mess + N[0] * u, T[1] * mess + N[1] * u, T[2] * mess + N[2] * u];
-          const w = Math.sin(time * st.speed + st.phase) * (0.03 + 0.2 * mess);
-          // Середина: заплутаний — з випадковим вигином, розплутаний — рівно на кулі (дуга великого кола).
-          const cx2 = (A[0] + B[0]) / 2, cy2 = (A[1] + B[1]) / 2, cz2 = (A[2] + B[2]) / 2;
-          const lift = u / (Math.hypot(cx2, cy2, cz2) || 1) + mess * st.bulge;
-          const mx = cx2 * lift + st.wx * w;
-          const my = cy2 * lift + st.wy * w;
-          const mz = cz2 * lift + st.wz * w;
-          const pa = project(A[0], A[1], A[2]), pm = project(mx, my, mz), pb = project(B[0], B[1], B[2]);
-          const depth = (pa[2] + pb[2]) / 2;
-          const l = depth < -0.25 ? 2 : depth < 0.3 ? 1 : 0;
-          if (l !== level) continue;
-          ctx.moveTo(pa[0], pa[1]);
-          // Через середину: контрольна точка, щоб дуга пройшла саме через pm.
-          ctx.quadraticCurveTo(2 * pm[0] - (pa[0] + pb[0]) / 2, 2 * pm[1] - (pa[1] + pb[1]) / 2, pb[0], pb[1]);
+        const arcs = layers[level];
+        for (let j = 0; j < arcs.length; j += 6) {
+          ctx.moveTo(arcs[j], arcs[j + 1]);
+          ctx.quadraticCurveTo(arcs[j + 2], arcs[j + 3], arcs[j + 4], arcs[j + 5]);
         }
         // Вусики назовні — у найближчому шарі.
         if (level === 2) {
@@ -401,12 +406,12 @@ export function ProcessMatter({ steps }: { steps: string[] }) {
         Згасання згори й знизу — лише для кроків і їхніх точок: обгортка заходить ліворуч на лінію
         (`-ml-8 pl-8`), щоб точки не зрізалися. Клубок і лінія лежать поза нею, тож маска їх не обрізає.
       */}
-      <div className="pin-phone:-ml-8 pin-phone:h-full pin-phone:mask-y-from-65% pin-phone:pl-8 desk:-ml-8 desk:h-full desk:pl-8 desk:motion-safe:mask-y-from-75%">
+      <div className="pin-phone:h-full desk:-ml-8 desk:h-full desk:pl-8 desk:motion-safe:mask-y-from-75%">
       <ol ref={listRef} className="will-change-transform pin-phone:flex pin-phone:h-full pin-phone:flex-col desk:flex desk:h-full desk:flex-col">
         {steps.map((step, i) => (
           <li
             key={step}
-            className="group relative grid grid-cols-6 gap-4 py-6 pl-4 desk:pl-8 opacity-dim transition-opacity duration-500 motion-reduce:opacity-100 data-on:opacity-100 pin-phone:h-3/5 pin-phone:flex-none pin-phone:content-center pin-phone:py-2 desk:h-1/4 desk:flex-none desk:content-center desk:py-2"
+            className="group relative grid grid-cols-6 gap-4 py-6 pl-4 desk:pl-8 opacity-dim transition-opacity duration-500 motion-reduce:opacity-100 pin-phone:opacity-0 pin-phone:focus-within:opacity-100 data-on:opacity-100 pin-phone:data-on:opacity-100 pin-phone:h-3/5 pin-phone:flex-none pin-phone:content-center pin-phone:py-2 desk:h-1/4 desk:flex-none desk:content-center desk:py-2"
           >
             {/* Точка кроку на лінії (-left-6: від краю пункту назад до лінії, 32 − 8px; `pl-4` пункту (від desk — `pl-8`, щоб клубок
                 з вусиками не торкався тексту) відсуває сам текст від лінії: згусток «запалює»
@@ -417,7 +422,7 @@ export function ProcessMatter({ steps }: { steps: string[] }) {
             />
             {/* Від desk номер показує великий «барабан» цифр ліворуч (ProcessStages), тож тут він не
                 дублюється; з вимкненими анімаціями барабана немає — номер лишається. */}
-            <span data-reveal="up" className="col-span-1 text-label text-line pin-phone:hidden desk:motion-safe:hidden">
+            <span data-reveal="up" className="col-span-1 text-label text-line pin-phone:translate-none! pin-phone:opacity-100! desk:motion-safe:hidden">
               {String(i + 1).padStart(2, "0")}
             </span>
             {/* pin-phone: стрічку показує сам блок, тож поява при прокрутці тут не ховає крок, до якого ще не дійшли. */}
@@ -426,7 +431,7 @@ export function ProcessMatter({ steps }: { steps: string[] }) {
               type="button"
               data-reveal="up"
               onClick={(e) => scrollToStep(e.currentTarget, i)}
-              className="col-span-5 tap-target cursor-pointer text-left text-heading text-canvas focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-canvas pin-phone:col-span-6 pin-phone:translate-none! pin-phone:transform-none! pin-phone:opacity-100! desk:col-span-6 desk:text-card"
+              className="col-span-5 tap-target cursor-pointer text-left text-heading text-canvas focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-canvas pin-phone:translate-none! pin-phone:opacity-100! desk:col-span-6 desk:text-card"
             >
               {step}
             </button>

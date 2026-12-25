@@ -1,20 +1,21 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { createDustGL, STRIDE } from "./dustGL";
+import { createDustGL, hexToRgb, STRIDE } from "./dustGL";
+import { createParts, createProcessGL } from "./processGL";
 import { scrollToStep } from "./scrollToStep";
 
 /** Пилинок у фігурі (з WebGL; без нього — менше, бо малює процесор). */
 const COUNT_GL = 11000;
 const COUNT_2D = 8000;
-/** На телефоні фігура менша, тож пилу вистачає менше: не гріє телефон і не садить батарею. */
-const COUNT_PHONE = 5000;
-const COUNT_TABLET = 8000;
 /** Рівнів яскравості: пилинки малюються пачками, по одній заливці на рівень. */
 const LEVELS = 12;
 /** Найбільша щільність пікселів полотна: номерів і пилу без WebGL / пилу на WebGL. */
 const MAX_DPR = 1.25;
 const MAX_DPR_GL = 2;
+/** Телефон: екран щільніший, а фігура менша — малюємо в повній щільності й дрібнішими пилинками, щоб форма була чіткою. */
+const MAX_DPR_GL_PHONE = 3;
+const GRAIN_PHONE = 0.72;
 /** Наскільки фігура повертається за курсором (радіани при курсорі на краю): ~0,9 — помітно, але без перекидання. */
 const TURN = 0.9;
 /** Швидкість, з якою показаний етап наздоганяє прокрутку (1/с): ~3 — перетікання за ~1 с. */
@@ -28,6 +29,8 @@ const WIND_RADIUS_PHONE = 80;
 /** Сила, з якою вітер розштовхує пил: палець закриває собою фігуру, тож на телефоні сильніше. */
 const WIND_PUSH = 4;
 const WIND_PUSH_PHONE = 8;
+/** Те саме для відеокарти: на скільки px розступається пил у точці пальця. */
+const WIND_REACH = 46;
 /** Відстань камери (у розмірах фігури): менше — сильніша перспектива. */
 const CAMERA = 2.9;
 /** Глибина фігури для перспективи: більше — ближні частини сильніше «виходять» з екрана. */
@@ -212,9 +215,13 @@ export function ProcessStages({ className }: { className?: string }) {
     const dustColor = getComputedStyle(canvas).getPropertyValue("--color-line").trim() || color;
     const dust = glRef.current ? createDustGL(glRef.current, dustColor) : null;
     const phone = window.matchMedia("(width < 64rem)").matches;
-    const COUNT = phone ? (window.innerWidth < 481 ? COUNT_PHONE : COUNT_TABLET) : dust ? COUNT_GL : COUNT_2D;
+    const COUNT = dust ? COUNT_GL : COUNT_2D;
     const FIELD = phone ? FIELD_PHONE : FIELD_WIDE;
     const windRadius = phone ? WIND_RADIUS_PHONE : WIND_RADIUS;
+    const maxDpr = phone ? MAX_DPR_GL_PHONE : MAX_DPR_GL;
+    const grainSize = phone ? GRAIN_PHONE : 1;
+    // Коли зменшувати кількість пилу: на телефоні пізніше й менше, інакше фігура помітно рідшає.
+    const budget = phone ? 10 : 7, least = COUNT * (phone ? 0.6 : 0.4);
     const push = phone ? WIND_PUSH_PHONE : WIND_PUSH;
     const data = new Float32Array((COUNT + FIELD) * STRIDE);
     // Вільний пил для глибини: x, y, z і фаза дрейфу. 70% — перед фігурою (ближче до глядача), решта — далеко позаду.
@@ -249,6 +256,15 @@ export function ProcessStages({ className }: { className?: string }) {
         motionOf[s][i] = pick[1];
       }
     });
+    // Телефон: фігуру рахує відеокарта (processGL.ts), процесор вільний для прокрутки. Не вийшло — як на комп'ютері.
+    const scene =
+      phone && dust && glRef.current
+        ? createProcessGL(glRef.current, { points, parts: motionOf, color: hexToRgb(dustColor), light: LIGHT, shine: SHINE, camera: [CAMERA, DEPTH, FOCUS, GRAIN_PHONE] })
+        : null;
+    const partsA = createParts(), partsB = createParts();
+    // Вітер пальця для відеокарти: точка м'яко доганяє палець, сила плавно наростає й спадає.
+    const wind = { x: 0, y: 0, power: 0 };
+
     // Поточні рухи частин: cos і sin кута, зсув x, y, z.
     const motionNow = SHAPES.map((shape) => shape.motions.map(() => new Float32Array(5)));
 
@@ -286,7 +302,7 @@ export function ProcessStages({ className }: { className?: string }) {
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      dust?.resize(width, height, Math.min(window.devicePixelRatio || 1, MAX_DPR_GL));
+      dust?.resize(width, height, Math.min(window.devicePixelRatio || 1, maxDpr));
     };
 
     // Номери на полотні — для кліку: де кожен стоїть зараз.
@@ -365,6 +381,8 @@ export function ProcessStages({ className }: { className?: string }) {
       stepsTop = stepsBox && text && stepsBox.top >= text.bottom ? stepsBox.top - box.top : -1;
     };
     const onScroll = () => {
+      // На телефоні фігура стоїть у своїй смузі й від прокрутки не залежить.
+      if (stepsTop >= 0) return;
       boxTop = section.getBoundingClientRect().top;
     };
 
@@ -385,10 +403,10 @@ export function ProcessStages({ className }: { className?: string }) {
       const list = { length: stepCount };
       const top = (textBottom >= 0 ? textBottom : height * 0.25) + 40;
       const stacked = stepsTop >= 0;
-      const scale = stacked ? Math.min(width * 0.25, (stepsTop - textBottom) * 0.46, 170) : Math.min(column * 0.26, (height - top) * 0.32, 210);
+      const scale = stacked ? Math.min(width * 0.34, (stepsTop - textBottom) * 0.47, 210) : Math.min(column * 0.26, (height - top) * 0.32, 210);
       const visibleMid = (Math.max(0, -box.top) + Math.min(height, window.innerHeight - box.top)) / 2 + (height - top) * 0.08;
-      // Телефон: номер ліворуч, фігура праворуч від нього, обоє посередині смуги між текстом і кроками.
-      const cx = stacked ? width * 0.63 : column * 0.6;
+      // Телефон: фігура сама посередині смуги між текстом і кроками (номер — біля назви кроку).
+      const cx = stacked ? width / 2 : column * 0.6;
       const cy = stacked ? (textBottom + stepsTop) / 2 : Math.max(top + scale * 1.15, Math.min(height - scale * 1.15, visibleMid));
       figure.x = cx;
       figure.y = cy;
@@ -426,7 +444,7 @@ export function ProcessStages({ className }: { className?: string }) {
       let drawn = 0;
       const wind2 = windRadius * windRadius;
       const settle = Math.pow(0.9, k);
-      for (let i = 0; i < active; i++) {
+      for (let i = 0; i < (scene ? 0 : active); i++) {
         // Кожна пилинка летить 0,55 шляху м'якою кривою (плавний старт і зупинка): перетікання триває майже
         // весь шлях між кроками, фігура готова на 0,9 шляху.
         const m = soft(Math.max(0, Math.min(1, (f - delay[i]) / 0.55)));
@@ -489,7 +507,7 @@ export function ProcessStages({ className }: { className?: string }) {
           data[o] = px[i];
           data[o + 1] = py[i];
           // Пилинки у фокусі дрібні й чіткі; розмір трохи різний, як у справжнього пилу.
-          data[o + 2] = (1.7 + persp * 0.9) * (0.8 + grain[i] * 0.35) * glint;
+          data[o + 2] = (1.7 + persp * 0.9) * (0.8 + grain[i] * 0.35) * glint * grainSize;
           // Яскравіше, ніж на 2D-полотні, і з невеликою основою: на чорному тлі видно й тіньовий бік.
           data[o + 3] = Math.min(1, (0.05 + 0.55 * diffuse + 0.5 * shine + 0.22 * rim) * frontSoft * depth * grain[i] * 1.45 + 0.05);
           data[o + 4] = blur;
@@ -500,7 +518,7 @@ export function ProcessStages({ className }: { className?: string }) {
         if (level > 0) buckets[level][counts[level]++] = i;
       }
 
-      ctx.clearRect(0, 0, width, height);
+      if (!scene) ctx.clearRect(0, 0, width, height);
       if (dust) {
         // Вільний пил: перед фігурою — великі розмиті плями (як світло на фото з малою глибиною різкості),
         // позаду — дрібний розмитий пил. Повільно дрейфує й повертається разом зі сценою.
@@ -527,6 +545,34 @@ export function ProcessStages({ className }: { className?: string }) {
           data[o + 4] = near ? 1 : 0.7;
         }
         dust.draw(data, drawn);
+        if (scene) {
+          for (const [s, out] of [[a, partsA], [b, partsB]] as const) {
+            motionNow[s].forEach((m, j) => {
+              out[j * 4] = m[0];
+              out[j * 4 + 1] = m[1];
+              out[j * 4 + 2] = m[2];
+              out[j * 4 + 3] = m[3];
+            });
+          }
+          const touching = pointer.x > -1e3;
+          if (touching && wind.power < 0.02) {
+            wind.x = pointer.x;
+            wind.y = pointer.y;
+          }
+          if (touching) {
+            wind.x += (pointer.x - wind.x) * 0.3 * k;
+            wind.y += (pointer.y - wind.y) * 0.3 * k;
+          }
+          wind.power += ((touching ? 1 : 0) - wind.power) * (touching ? 0.18 : 0.07) * k;
+          scene.draw({
+            a, b, mix: f, partsA, partsB,
+            turn: [cY, sY, cX, sX],
+            place: [cx, cy, scale],
+            wind: [wind.x, wind.y, windRadius, wind.power * WIND_REACH],
+            width, height,
+            dpr: Math.min(window.devicePixelRatio || 1, maxDpr),
+          });
+        }
       }
       ctx.fillStyle = color;
       for (let level = 1; level < LEVELS; level++) {
@@ -546,16 +592,15 @@ export function ProcessStages({ className }: { className?: string }) {
       const fontSize = scale * 0.95, gap = fontSize * 1.05;
       ctx.textBaseline = "middle";
       numbers.length = 0;
-      for (let n = 0; n < list.length; n++) {
+      // На телефоні великих номерів немає: місця мало, і вони сперечалися б із фігурою.
+      for (let n = 0; n < (stacked ? 0 : list.length); n++) {
         const d = n - stage, ad = Math.abs(d);
-        // На телефоні над і під фігурою — текст: видно лише найближчих сусідів, дальші тануть.
-        const near = stacked ? Math.max(0, Math.min(1, (1.6 - ad) / 0.5)) : 1;
-        if (ad > 2.2 || !near) continue;
+        if (ad > 2.2) continue;
         const sc = 1 - Math.min(1, ad) * 0.45;
         const label = String(n + 1).padStart(2, "0");
         const nx = numberX + Math.min(ad, 1) * fontSize * 0.15;
         const ny = cy + d * gap * (0.75 + 0.25 * sc);
-        ctx.globalAlpha = (Math.max(0, 1 - ad * 0.85) * 0.92 + 0.08 * Math.max(0, 1 - ad / 2.2)) * near;
+        ctx.globalAlpha = Math.max(0, 1 - ad * 0.85) * 0.92 + 0.08 * Math.max(0, 1 - ad / 2.2);
         ctx.font = `700 ${Math.round(fontSize * sc)}px ${font}`;
         ctx.fillText(label, nx, ny);
         numbers.push({ index: n, x: nx, y: ny - fontSize * sc * 0.5, w: ctx.measureText(label).width, h: fontSize * sc });
@@ -566,10 +611,10 @@ export function ProcessStages({ className }: { className?: string }) {
       pointer.vx *= 0.5;
       pointer.vy *= 0.5;
 
-      // Середній час кадру: довше 7 мс — менше пилу, коротше 3,5 мс — більше (не менше 40%).
+      // Середній час кадру: довше за межу (7 мс, телефон 10) — менше пилу, удвічі коротше — більше (не менше 40%, телефон 60%).
       cost = cost * 0.9 + (performance.now() - started) * 0.1;
-      if (cost > 7 && active > COUNT * 0.4) active = Math.max(Math.round(COUNT * 0.4), Math.round(active * 0.92));
-      else if (cost < 3.5 && active < COUNT) active = Math.min(COUNT, Math.round(active * 1.03) + 1);
+      if (cost > budget && active > least) active = Math.max(Math.round(least), Math.round(active * 0.92));
+      else if (cost < budget / 2 && active < COUNT) active = Math.min(COUNT, Math.round(active * 1.03) + 1);
       frame = visible ? requestAnimationFrame(tick) : 0;
     };
 
@@ -614,6 +659,7 @@ export function ProcessStages({ className }: { className?: string }) {
       section.removeEventListener("touchcancel", onLeave);
       section.removeEventListener("click", onClick);
       section.style.cursor = "";
+      scene?.dispose();
       dust?.dispose();
     };
   }, []);
