@@ -355,6 +355,21 @@
     background-color: var(--color-canvas);
     color: var(--color-ink);
   }
+
+  /* Останній рядок абзацу — не одне слово. */
+  p,
+  li {
+    text-wrap: pretty;
+  }
+
+  /* На телефоні й планшеті заголовок ділиться на рівні рядки; на комп'ютері переноси — як у макеті. */
+  @media (width < 64rem) {
+    h1,
+    h2,
+    h3 {
+      text-wrap: balance;
+    }
+  }
 }
 
 /*

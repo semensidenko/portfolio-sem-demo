@@ -79,6 +79,7 @@
 
 - Українська на `/`, англійська на `/en`. Сторінки лежать у `src/app/(site)/[lang]/`; [src/proxy.ts](src/proxy.ts) тихо віддає `/` як `/uk`, а `/uk` переадресовує на `/`.
 - Усі тексти сайту — у словниках [src/i18n/dictionaries/uk.ts](src/i18n/dictionaries/uk.ts) (головний, пишемо тут) і [en.ts](src/i18n/dictionaries/en.ts) (переклад, та сама будова; перевіряє Семен). Сторінка бере словник через `getDictionary(lang)` і передає тексти компонентам пропсами.
+- Нерозривні пробіли (після «в», «і», «на», між числом і словом, перед тире) ставить [typography.ts](src/i18n/typography.ts) у `getDictionary` і в текстах кейсів, вручну їх не пишемо. Одне слово в останньому рядку прибирає `text-wrap` у `globals.css`.
 - У компонентах текстів не вписуємо: лише пропси з українським значенням за замовчуванням (для Storybook). Новий текст — новий ключ в обох словниках.
 - Заголовок, опис, `hreflang` і картку для месенджерів (og:title, og:image) збирає `pageMetadata` у [src/i18n/metadata.ts](src/i18n/metadata.ts): головна — в `generateMetadata` у [src/app/(site)/[lang]/layout.tsx](src/app/(site)/[lang]/layout.tsx), інші сторінки — у своєму `page.tsx`. Спільна картинка для шерингу — `public/images/share.jpg` (1200×630).
 - Для Google: [src/app/sitemap.ts](src/app/sitemap.ts) (`/sitemap.xml`: усі сторінки обома мовами, опубліковані кейси додаються самі; нову сторінку вписуємо в `pages`) і [src/app/robots.ts](src/app/robots.ts) (`/robots.txt`). Жива адреса — [src/content/siteUrl.ts](src/content/siteUrl.ts).

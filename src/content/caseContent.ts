@@ -1,5 +1,6 @@
 import Markdoc from "@markdoc/markdoc";
 import type { Config, Node, RenderableTreeNode, Schema } from "@markdoc/markdoc";
+import { typograph } from "@/i18n/typography";
 
 /** Картинка кейса: адреса на сайті (`/images/work/<slug>/…`) і справжній розмір файлу. */
 export interface CaseImage {
@@ -54,6 +55,9 @@ const heading: Schema = {
     new Markdoc.Tag(`h${Math.max(2, node.attributes.level)}`, {}, node.transformChildren(config)),
 };
 
+/** Текст — з нерозривними пробілами, як у словниках (typography.ts). */
+const text: Schema = { transform: (node) => typograph(node.attributes.content) };
+
 /** Адреси всіх картинок тексту. */
 export const getImageSources = (node: Node): string[] =>
   [...node.walk()].filter((child) => child.type === "image").map((child) => child.attributes.src);
@@ -79,7 +83,7 @@ export function translateCaseContent(
 
 /** Текст кейса (Markdoc з Keystatic) → просте дерево тегів для CaseBody. Лише дані, тому його можна кешувати. */
 export function toCaseContent(node: Node, imageSizes: CaseImageSizes): RenderableTreeNode[] {
-  const config: Config = { nodes: { image, paragraph, heading }, variables: { imageSizes } };
+  const config: Config = { nodes: { image, paragraph, heading, text }, variables: { imageSizes } };
   const root = Markdoc.transform(node, config);
   return Markdoc.Tag.isTag(root) ? JSON.parse(JSON.stringify(root.children)) : [];
 }

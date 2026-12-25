@@ -75,7 +75,8 @@ export function TypedPhrase({ text, className }: { text: string; className?: str
   }, [text]);
 
   return (
-    <p ref={ref} className={className}>
+    // text-wrap: звичайні переноси, щоб рядки не перебудовувалися під час друку.
+    <p ref={ref} className={["text-wrap", className].filter(Boolean).join(" ")}>
       <span className="sr-only">{text}</span>
       {/* Надрукована частина й ненадрукована (невидима) стоять в одному потоці, як готова фраза:
           рядки переносяться точно так само, тож текст нікуди не наїжджає й блок не стрибає.

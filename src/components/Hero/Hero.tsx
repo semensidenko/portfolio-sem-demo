@@ -95,7 +95,7 @@ export function Hero({
             <div className="flex flex-col">
               <h2 className="text-lead font-bold text-ink phone:text-heading">{name}</h2>
               <p className="text-compact text-ink phone:text-meta desk:whitespace-nowrap">
-                <strong className="font-bold">{roleStrong}</strong> {roleRest}
+                <strong className="font-bold">{roleStrong}</strong>{"\u00a0"}{roleRest}
               </p>
             </div>
             {worksHref && (

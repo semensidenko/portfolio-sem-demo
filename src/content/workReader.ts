@@ -8,6 +8,7 @@ import { imageSizeFromFile } from "image-size/fromFile";
 import { cacheLife } from "next/cache";
 import { cookies, draftMode } from "next/headers";
 import type { Locale } from "@/i18n/config";
+import { typograph } from "@/i18n/typography";
 import keystaticConfig from "../../keystatic.config";
 import { getImageSources, toCaseContent, translateCaseContent } from "./caseContent";
 import type { CaseImage, CaseImageSizes } from "./caseContent";
@@ -123,7 +124,7 @@ async function toSummary(source: WorkSource, slug: string, entry: WorkEntry, lan
     tags: [...(translation?.tags.length ? translation.tags : entry.tags)],
     format: translation?.format || entry.format,
     sphere: translation?.sphere || entry.sphere,
-    summary: translation?.summary || entry.summary,
+    summary: typograph(translation?.summary || entry.summary),
     cover,
     coverAlt: translation?.coverAlt || entry.coverAlt,
     shareImage,

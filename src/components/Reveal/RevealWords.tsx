@@ -22,7 +22,8 @@ export function RevealWords({ text, srText = text, enter = false, renderWord }: 
     <>
       <span className="sr-only">{srText}</span>
       <span aria-hidden="true" {...(enter ? { "data-enter": "title" } : { "data-reveal": "words" })}>
-        {text.split(/(\s+)/).map((part, i) =>
+        {/* Нерозривний пробіл слів не ділить: «на ваш» — один блок, інакше рядок розірвався б між ними. */}
+        {text.split(/([^\S\u00a0]+)/).map((part, i) =>
           part === "" || /^\s+$/.test(part) ? (
             part
           ) : (

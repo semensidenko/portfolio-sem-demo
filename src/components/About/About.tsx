@@ -62,7 +62,8 @@ export function About({
                 <summary className="block cursor-pointer list-none py-6 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
                   {/* Плюс — звичайна частина рядка, не absolute: текст займає всю ширину, а -ml-6 (ширина
                       іконки) ставить плюс поверх його правого краю. Так він праворуч у будь-якому браузері. */}
-                  <span className="flex items-start">
+                  {/* Плюс — по центру пункту; від desk підпис і значення в одному рядку, тож плюс — урівень із ним. */}
+                  <span className="flex items-center desk:items-start">
                     <span className="grid w-full shrink-0 gap-2 desk:grid-cols-hero desk:gap-0">
                       <span className="text-body text-ink-muted transition-colors duration-200 group-open:text-ink group-hover:text-ink desk:col-span-5">
                         {fact.label}

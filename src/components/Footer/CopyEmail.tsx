@@ -37,9 +37,12 @@ export function CopyEmail({ email, label, copied }: CopyEmailProps) {
       <button
         type="button"
         onClick={copy}
-        className="tap-target cursor-pointer text-heading text-canvas focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-canvas"
+        className="tap-target cursor-pointer text-left text-lead font-bold text-canvas phone:text-heading focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-canvas"
       >
-        {email}
+        {/* На дуже вузькому екрані адреса переноситься перед «@», а не обрізається краєм. */}
+        {email.split("@")[0]}
+        <wbr />
+        {email.slice(email.indexOf("@"))}
       </button>
     </div>
   );

@@ -72,8 +72,10 @@ export function PrivacyText({
               )}
               {i === items.length - 1 && (
                 <p data-reveal="up">
-                  <a href={`mailto:${email}`} className={`inline-flex tap-target items-center text-heading wrap-anywhere ${link}`}>
-                    {email}
+                  <a href={`mailto:${email}`} className={`inline-flex tap-target text-lead font-bold wrap-anywhere phone:text-heading ${link}`}>
+                    {email.split("@")[0]}
+                    <wbr />
+                    {email.slice(email.indexOf("@"))}
                   </a>
                 </p>
               )}

@@ -108,7 +108,7 @@ export function PackageCard({ number, category, title, description, facts, href,
       <div className="flex flex-col gap-3">
         <h3 className="mb-6 text-card whitespace-pre-line">{title}</h3>
         <p className={`text-body ${fade} ${t.muted}`}>{description}</p>
-        <p className={`mt-3 flex items-center justify-between gap-4 border-t pt-3 text-caption uppercase ${fade} ${t.footer}`}>
+        <p className={`mt-3 flex items-center justify-between gap-2 border-t pt-3 phone:gap-4 text-caption uppercase ${fade} ${t.footer}`}>
           <span>
             {facts.map((fact, i) => (
               <span key={fact}>
@@ -117,6 +117,8 @@ export function PackageCard({ number, category, title, description, facts, href,
                     /
                   </span>
                 )}
+                {/* Рядок фактів переноситься лише після «/», а не посеред факту. */}
+                {i > 0 && <wbr />}
                 {fact}
               </span>
             ))}
