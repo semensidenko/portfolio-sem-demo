@@ -7,6 +7,9 @@ import { scrollToStep } from "./scrollToStep";
 /** Пилинок у фігурі (з WebGL; без нього — менше, бо малює процесор). */
 const COUNT_GL = 11000;
 const COUNT_2D = 8000;
+/** На телефоні фігура менша, тож пилу вистачає менше: не гріє телефон і не садить батарею. */
+const COUNT_PHONE = 5000;
+const COUNT_TABLET = 8000;
 /** Рівнів яскравості: пилинки малюються пачками, по одній заливці на рівень. */
 const LEVELS = 12;
 /** Найбільша щільність пікселів полотна: номерів і пилу без WebGL / пилу на WebGL. */
@@ -20,12 +23,18 @@ const STAGE_EASE = 3;
 const FOCUS = -0.15;
 /** Радіус «вітру» курсора, px. */
 const WIND_RADIUS = 140;
+/** Радіус «вітру» пальця: фігура на телефоні менша, інакше дотик розвіював би її всю. */
+const WIND_RADIUS_PHONE = 80;
+/** Сила, з якою вітер розштовхує пил: палець закриває собою фігуру, тож на телефоні сильніше. */
+const WIND_PUSH = 4;
+const WIND_PUSH_PHONE = 8;
 /** Відстань камери (у розмірах фігури): менше — сильніша перспектива. */
 const CAMERA = 2.9;
 /** Глибина фігури для перспективи: більше — ближні частини сильніше «виходять» з екрана. */
 const DEPTH = 1.1;
 /** Вільних пилинок довкола фігури (лише з WebGL): великі розмиті перед нею й дрібні далеко позаду. */
-const FIELD = 260;
+const FIELD_WIDE = 260;
+const FIELD_PHONE = 110;
 
 const TAU = Math.PI * 2;
 const rnd = Math.random;
@@ -171,11 +180,11 @@ const smooth = (t: number) => t * t * (3 - 2 * t);
 const soft = (t: number) => t * t * t * (t * (t * 6 - 15) + 10);
 
 /**
- * Декоративний шар блоку «Процес» (`aria-hidden`, лише від `desk`): ліворуч під заголовком —
+ * Декоративний шар блоку «Процес» (`aria-hidden`): від `desk` ліворуч під заголовком, на телефоні (`pin-phone`) між текстом і кроками —
  * великі номери кроків «барабаном» (поточний яскравий, сусіди менші й тьмяні) і для кожного
  * кроку своя легка об'ємна фігура з пилу: двоє «людей» і кола розмови, ядро з супутниками на
  * орбітах, три пластини-шари, екран і телефон, кільце довкола кулі. Частини рухаються самі,
- * світло дає блиск і світлий контур, курсор розносить пил, і він повертається. Етап — з
+ * світло дає блиск і світлий контур, курсор чи палець розносить пил, і він повертається. Етап — з
  * `data-stage` доріжки (`[data-process-track]`), яку пише ProcessMatter; між етапами пил
  * пересипається з фігури у фігуру. Клік по номеру веде до кроку. Полотно — на весь блок
  * (батькові потрібні `relative` і `isolate`). Анімується, лише поки блок на екрані; з вимкненими
@@ -202,7 +211,11 @@ export function ProcessStages({ className }: { className?: string }) {
     // Колір пилу — світло-сірий `line`, не чисто білий: м'якше на чорному тлі.
     const dustColor = getComputedStyle(canvas).getPropertyValue("--color-line").trim() || color;
     const dust = glRef.current ? createDustGL(glRef.current, dustColor) : null;
-    const COUNT = dust ? COUNT_GL : COUNT_2D;
+    const phone = window.matchMedia("(width < 64rem)").matches;
+    const COUNT = phone ? (window.innerWidth < 481 ? COUNT_PHONE : COUNT_TABLET) : dust ? COUNT_GL : COUNT_2D;
+    const FIELD = phone ? FIELD_PHONE : FIELD_WIDE;
+    const windRadius = phone ? WIND_RADIUS_PHONE : WIND_RADIUS;
+    const push = phone ? WIND_PUSH_PHONE : WIND_PUSH;
     const data = new Float32Array((COUNT + FIELD) * STRIDE);
     // Вільний пил для глибини: x, y, z і фаза дрейфу. 70% — перед фігурою (ближче до глядача), решта — далеко позаду.
     const field = new Float32Array(FIELD * 4);
@@ -288,11 +301,15 @@ export function ProcessStages({ className }: { className?: string }) {
     const pointer = { x: -1e4, y: -1e4, vx: 0, vy: 0, tiltX: 0, tiltY: 0 };
     // Де фігура на полотні (оновлюється щокадру): центр і радіус — щоб знати, чи курсор на ній.
     const figure = { x: 0, y: 0, r: 0 };
-    const onMove = (e: PointerEvent) => {
+    /** Курсор чи палець у точці екрана: вітер для пилу й поворот фігури. */
+    const blow = (clientX: number, clientY: number) => {
       const r = canvas.getBoundingClientRect();
-      const x = e.clientX - r.left, y = e.clientY - r.top;
-      pointer.vx += x - pointer.x;
-      pointer.vy += y - pointer.y;
+      const x = clientX - r.left, y = clientY - r.top;
+      // Щойно з'явився (наведення чи дотик) — швидкості ще немає, інакше пил рвонув би на весь екран.
+      if (pointer.x > -1e3) {
+        pointer.vx += x - pointer.x;
+        pointer.vy += y - pointer.y;
+      }
       pointer.x = x;
       pointer.y = y;
       // Фігура повертається туди, де курсор. Коли курсор на самій фігурі — поворот не змінюється,
@@ -304,9 +321,15 @@ export function ProcessStages({ className }: { className?: string }) {
         pointer.tiltX = -clamp1(fx / (width * 0.45)) * TURN;
         pointer.tiltY = clamp1(fy / (height * 0.45)) * TURN * 0.6;
       }
+    };
+    const onMove = (e: PointerEvent) => {
+      // Палець — окремо (onTouch): коли сторінка гортається, браузер перестає слати pointermove.
+      if (e.pointerType === "touch") return;
+      blow(e.clientX, e.clientY);
       // Над номером — курсор-рука, як над посиланням.
       section.style.cursor = hitNumber(e) ? "pointer" : "";
     };
+    const onTouch = (e: TouchEvent) => blow(e.touches[0].clientX, e.touches[0].clientY);
     const onLeave = () => {
       pointer.x = pointer.y = -1e4;
       pointer.tiltX = pointer.tiltY = 0;
@@ -327,7 +350,7 @@ export function ProcessStages({ className }: { className?: string }) {
      * читання розмітки в кадрі одразу після чужих змін стилів (стрічка кроків) змушує браузер
      * перераховувати сторінку посеред кадру — на слабших комп'ютерах це й дає ривки.
      */
-    let boxTop = 0, column = 0, numberX = 0, textBottom = -1, stepCount = steps().length;
+    let boxTop = 0, column = 0, numberX = 0, textBottom = -1, stepsTop = -1, stepCount = steps().length;
     const layout = () => {
       const box = section.getBoundingClientRect();
       const text = (heading?.nextElementSibling ?? heading)?.getBoundingClientRect();
@@ -337,6 +360,9 @@ export function ProcessStages({ className }: { className?: string }) {
       column = (list[0]?.getBoundingClientRect().left ?? box.left + width / 2) - box.left;
       numberX = (heading?.getBoundingClientRect().left ?? box.left) - box.left;
       textBottom = text ? text.bottom - box.top : -1;
+      // Кроки під текстом, а не праворуч (телефон): фігурі лишається смуга між ними.
+      const stepsBox = section.querySelector("[data-process-steps]")?.getBoundingClientRect();
+      stepsTop = stepsBox && text && stepsBox.top >= text.bottom ? stepsBox.top - box.top : -1;
     };
     const onScroll = () => {
       boxTop = section.getBoundingClientRect().top;
@@ -358,10 +384,12 @@ export function ProcessStages({ className }: { className?: string }) {
       const box = { top: boxTop };
       const list = { length: stepCount };
       const top = (textBottom >= 0 ? textBottom : height * 0.25) + 40;
-      const scale = Math.min(column * 0.26, (height - top) * 0.32, 210);
+      const stacked = stepsTop >= 0;
+      const scale = stacked ? Math.min(width * 0.25, (stepsTop - textBottom) * 0.46, 170) : Math.min(column * 0.26, (height - top) * 0.32, 210);
       const visibleMid = (Math.max(0, -box.top) + Math.min(height, window.innerHeight - box.top)) / 2 + (height - top) * 0.08;
-      const cx = column * 0.6;
-      const cy = Math.max(top + scale * 1.15, Math.min(height - scale * 1.15, visibleMid));
+      // Телефон: номер ліворуч, фігура праворуч від нього, обоє посередині смуги між текстом і кроками.
+      const cx = stacked ? width * 0.63 : column * 0.6;
+      const cy = stacked ? (textBottom + stepsTop) / 2 : Math.max(top + scale * 1.15, Math.min(height - scale * 1.15, visibleMid));
       figure.x = cx;
       figure.y = cy;
       figure.r = scale * 1.25;
@@ -396,7 +424,7 @@ export function ProcessStages({ className }: { className?: string }) {
 
       counts.fill(0);
       let drawn = 0;
-      const wind2 = WIND_RADIUS * WIND_RADIUS;
+      const wind2 = windRadius * windRadius;
       const settle = Math.pow(0.9, k);
       for (let i = 0; i < active; i++) {
         // Кожна пилинка летить 0,55 шляху м'якою кривою (плавний старт і зупинка): перетікання триває майже
@@ -429,9 +457,9 @@ export function ProcessStages({ className }: { className?: string }) {
         // вітру курсора (vx, vy). Зсув плавно згасає без коливань: розвіяний пил просто повертається.
         const mx = X + vx[i] - pointer.x, my = Y + vy[i] - pointer.y, m2 = mx * mx + my * my;
         if (m2 < wind2) {
-          const md = Math.sqrt(m2) || 1, q = (1 - md / WIND_RADIUS) ** 2;
-          vx[i] += (pointer.vx * 0.35 + (mx / md) * 4) * q * k;
-          vy[i] += (pointer.vy * 0.35 + (my / md) * 4) * q * k;
+          const md = Math.sqrt(m2) || 1, q = (1 - md / windRadius) ** 2;
+          vx[i] += (pointer.vx * 0.35 + (mx / md) * push) * q * k;
+          vy[i] += (pointer.vy * 0.35 + (my / md) * push) * q * k;
         }
         vx[i] *= settle;
         vy[i] *= settle;
@@ -520,12 +548,14 @@ export function ProcessStages({ className }: { className?: string }) {
       numbers.length = 0;
       for (let n = 0; n < list.length; n++) {
         const d = n - stage, ad = Math.abs(d);
-        if (ad > 2.2) continue;
+        // На телефоні над і під фігурою — текст: видно лише найближчих сусідів, дальші тануть.
+        const near = stacked ? Math.max(0, Math.min(1, (1.6 - ad) / 0.5)) : 1;
+        if (ad > 2.2 || !near) continue;
         const sc = 1 - Math.min(1, ad) * 0.45;
         const label = String(n + 1).padStart(2, "0");
         const nx = numberX + Math.min(ad, 1) * fontSize * 0.15;
         const ny = cy + d * gap * (0.75 + 0.25 * sc);
-        ctx.globalAlpha = Math.max(0, 1 - ad * 0.85) * 0.92 + 0.08 * Math.max(0, 1 - ad / 2.2);
+        ctx.globalAlpha = (Math.max(0, 1 - ad * 0.85) * 0.92 + 0.08 * Math.max(0, 1 - ad / 2.2)) * near;
         ctx.font = `700 ${Math.round(fontSize * sc)}px ${font}`;
         ctx.fillText(label, nx, ny);
         numbers.push({ index: n, x: nx, y: ny - fontSize * sc * 0.5, w: ctx.measureText(label).width, h: fontSize * sc });
@@ -565,6 +595,10 @@ export function ProcessStages({ className }: { className?: string }) {
     io.observe(canvas);
     section.addEventListener("pointermove", onMove);
     section.addEventListener("pointerleave", onLeave);
+    section.addEventListener("touchstart", onTouch, { passive: true });
+    section.addEventListener("touchmove", onTouch, { passive: true });
+    section.addEventListener("touchend", onLeave);
+    section.addEventListener("touchcancel", onLeave);
     section.addEventListener("click", onClick);
 
     return () => {
@@ -574,6 +608,10 @@ export function ProcessStages({ className }: { className?: string }) {
       io.disconnect();
       section.removeEventListener("pointermove", onMove);
       section.removeEventListener("pointerleave", onLeave);
+      section.removeEventListener("touchstart", onTouch);
+      section.removeEventListener("touchmove", onTouch);
+      section.removeEventListener("touchend", onLeave);
+      section.removeEventListener("touchcancel", onLeave);
       section.removeEventListener("click", onClick);
       section.style.cursor = "";
       dust?.dispose();

@@ -63,7 +63,7 @@ interface Trail {
  * пил осідає на кулю. Клубок м'яко доганяє точку прокрутки, як рідина, на швидкості витягується, а
  * позаду лишає слід, що поволі гасне.
  * Пройдена частина лінії біліє, крок біля клубка яскравий (`data-on`), пройдені (`data-done`) і наступні однаково приглушені, щоб виділявся лише поточний.
- * Закріплений блок (від `desk`): клубок стоїть посередині колонки, а список кроків сам їде вгору за
+ * Закріплений блок (від `desk` і на телефоні, `pin-phone`): клубок стоїть посередині колонки, а список кроків сам їде вгору за
  * прокруткою, як стрічка, тож поточний крок завжди проходить через центр, а сусідні видно вище й нижче.
  * З вимкненими анімаціями клубка немає, усі кроки однаково яскраві.
  */
@@ -379,7 +379,7 @@ export function ProcessMatter({ steps }: { steps: string[] }) {
   }, []);
 
   return (
-    <div ref={rootRef} className="relative pl-8 desk:h-full desk:overflow-y-clip">
+    <div ref={rootRef} className="relative pl-8 pin-phone:h-full pin-phone:overflow-y-clip desk:h-full desk:overflow-y-clip">
       {/* Лінія, її пройдена частина й полотно зі згустком — декоративні. */}
       {/* Лінія згори й знизу м'яко тане в тло (маска), щоб не обривалася різко. Клубок — поза маскою. */}
       <span aria-hidden="true" className="absolute inset-y-0 left-2 w-px mask-y-from-70%">
@@ -401,12 +401,12 @@ export function ProcessMatter({ steps }: { steps: string[] }) {
         Згасання згори й знизу — лише для кроків і їхніх точок: обгортка заходить ліворуч на лінію
         (`-ml-8 pl-8`), щоб точки не зрізалися. Клубок і лінія лежать поза нею, тож маска їх не обрізає.
       */}
-      <div className="desk:-ml-8 desk:h-full desk:pl-8 desk:motion-safe:mask-y-from-75%">
-      <ol ref={listRef} className="will-change-transform desk:flex desk:h-full desk:flex-col">
+      <div className="pin-phone:-ml-8 pin-phone:h-full pin-phone:mask-y-from-65% pin-phone:pl-8 desk:-ml-8 desk:h-full desk:pl-8 desk:motion-safe:mask-y-from-75%">
+      <ol ref={listRef} className="will-change-transform pin-phone:flex pin-phone:h-full pin-phone:flex-col desk:flex desk:h-full desk:flex-col">
         {steps.map((step, i) => (
           <li
             key={step}
-            className="group relative grid grid-cols-6 gap-4 py-6 pl-4 desk:pl-8 opacity-dim transition-opacity duration-500 motion-reduce:opacity-100 data-on:opacity-100 desk:h-1/4 desk:flex-none desk:content-center desk:py-2"
+            className="group relative grid grid-cols-6 gap-4 py-6 pl-4 desk:pl-8 opacity-dim transition-opacity duration-500 motion-reduce:opacity-100 data-on:opacity-100 pin-phone:h-3/5 pin-phone:flex-none pin-phone:content-center pin-phone:py-2 desk:h-1/4 desk:flex-none desk:content-center desk:py-2"
           >
             {/* Точка кроку на лінії (-left-6: від краю пункту назад до лінії, 32 − 8px; `pl-4` пункту (від desk — `pl-8`, щоб клубок
                 з вусиками не торкався тексту) відсуває сам текст від лінії: згусток «запалює»
@@ -417,15 +417,16 @@ export function ProcessMatter({ steps }: { steps: string[] }) {
             />
             {/* Від desk номер показує великий «барабан» цифр ліворуч (ProcessStages), тож тут він не
                 дублюється; з вимкненими анімаціями барабана немає — номер лишається. */}
-            <span data-reveal="up" className="col-span-1 text-label text-line desk:motion-safe:hidden">
+            <span data-reveal="up" className="col-span-1 text-label text-line pin-phone:hidden desk:motion-safe:hidden">
               {String(i + 1).padStart(2, "0")}
             </span>
+            {/* pin-phone: стрічку показує сам блок, тож поява при прокрутці тут не ховає крок, до якого ще не дійшли. */}
             {/* Крок можна обрати самому: кнопка веде до нього (у закріпленому блоці — до його частки доріжки). */}
             <button
               type="button"
               data-reveal="up"
               onClick={(e) => scrollToStep(e.currentTarget, i)}
-              className="col-span-5 tap-target cursor-pointer text-left text-heading text-canvas focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-canvas desk:col-span-6 desk:text-card"
+              className="col-span-5 tap-target cursor-pointer text-left text-heading text-canvas focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-canvas pin-phone:col-span-6 pin-phone:translate-none! pin-phone:transform-none! pin-phone:opacity-100! desk:col-span-6 desk:text-card"
             >
               {step}
             </button>
