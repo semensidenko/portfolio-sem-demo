@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ContactPage } from "@/components/ContactPage/ContactPage";
 import { ScrollReveal } from "@/components/Reveal/ScrollReveal";
-import { hasLocale } from "@/i18n/config";
+import { hasLocale, localePath } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { pageMetadata } from "@/i18n/metadata";
 import { submitContact } from "../contact-action";
@@ -30,6 +30,7 @@ export default async function Contact({ params }: PageProps<"/[lang]/contact">) 
         email={t.footer.email}
         newTab={t.footer.newTab}
         action={submitContact}
+        privacyHref={localePath(lang, "/privacy")}
       />
       {/* Поява блоків при прокрутці: усередині сторінки, щоб запускалася вже після гідратації її вмісту. */}
       <ScrollReveal />

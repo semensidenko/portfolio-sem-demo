@@ -16,6 +16,8 @@ export interface ContactPageProps {
   newTab?: string;
   /** Серверна функція форми. На сайті — `submitContact` з `src/app/(site)/[lang]/contact-action.ts`. */
   action: ContactAction;
+  /** Адреса політики конфіденційності: рядок біля кнопки форми. */
+  privacyHref?: string;
 }
 
 /** Поля сторінки як у першого екрана: 16px, від 1024px 30px старого макета. */
@@ -34,6 +36,7 @@ export function ContactPage({
   email = uk.footer.email,
   newTab = uk.footer.newTab,
   action,
+  privacyHref,
 }: ContactPageProps) {
   return (
     <>
@@ -72,7 +75,7 @@ export function ContactPage({
         <h2 id="contact-form-title" className="text-heading text-ink">
           <RevealWords text={texts.formTitle} />
         </h2>
-        <ContactForm texts={formTexts} action={action} />
+        <ContactForm texts={formTexts} action={action} privacyHref={privacyHref} />
       </section>
     </>
   );

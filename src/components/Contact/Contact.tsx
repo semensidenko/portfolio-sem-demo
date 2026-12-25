@@ -15,6 +15,8 @@ export interface ContactProps {
   figure?: ContactFigureKind;
   /** Адреса сторінки «Контакти». Якщо задано, під формою — рядок із посиланням на неї (`pageLead` і `pageLink`). */
   pageHref?: string;
+  /** Адреса політики конфіденційності: рядок біля кнопки форми. */
+  privacyHref?: string;
 }
 
 /** Текст, де слова між `**` виділено жирним і кольором `ink`. */
@@ -37,7 +39,7 @@ function Emphasis({ text }: { text: string }) {
  * розносить пил, після надсилання заявки літачок відлітає. Від `desk` (1024px) — сітка першого
  * екрана; вужче — усе одне під одним, без літачка.
  */
-export function Contact({ texts = uk.contact, action, figure = "plane", pageHref }: ContactProps) {
+export function Contact({ texts = uk.contact, action, figure = "plane", pageHref, privacyHref }: ContactProps) {
   return (
     <section
       id="contact"
@@ -62,7 +64,7 @@ export function Contact({ texts = uk.contact, action, figure = "plane", pageHref
             </p>
           </div>
           {/* Рядки форми виходять по черзі: `data-reveal` — усередині ContactForm. */}
-          <ContactForm texts={texts} action={action} />
+          <ContactForm texts={texts} action={action} privacyHref={privacyHref} />
           {/* Інші канали — на окремій сторінці; посилання всередині речення. */}
           {pageHref && (
             <p data-reveal="up" className="text-body text-ink-muted">

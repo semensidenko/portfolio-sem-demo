@@ -127,6 +127,7 @@ export const en: Dictionary = {
     email: "semensidenko1998@gmail.com",
     copyright: "© 2026 Semen Sidenko",
     toTop: "Back to top",
+    privacy: "Privacy policy",
     navLabel: "Menu",
     channelsLabel: "Channels",
     channels: [
@@ -158,6 +159,8 @@ export const en: Dictionary = {
     sending: "Sending…",
     replyTime: "I'll reply within a day.",
     note: "No commitment.",
+    privacyLead: "See how I handle your data in the",
+    privacyLink: "privacy policy",
     summaryTitle: "The form wasn't sent: please fix the fields below",
     errorPrefix: "Error:",
     errors: {
@@ -269,6 +272,86 @@ export const en: Dictionary = {
     title: "Work",
     body: "Landing pages and multi-page websites for different industries: real estate, automotive, a creative studio.",
     listTitle: "Cases",
+  },
+  /** Privacy policy (/en/privacy). When to change it: docs/privacy.md. */
+  privacyPage: {
+    meta: {
+      title: "Privacy policy — Semen Sidenko",
+      description: "What data this site collects, why I need it, who processes it and how to ask me to delete it.",
+    },
+    label: "Privacy policy",
+    title: "Your data",
+    intro: "In short: I only get what you write in the form yourself, and I use it to reply to you. I don't sell data, and the site has no ads or tracking.",
+    updated: "Updated 25 December 2026",
+    items: [
+      {
+        title: "Who is responsible",
+        text: ["I am: Semen Sidenko, a UI/UX designer and the owner of this site. My email is at the bottom of the page."],
+      },
+      {
+        title: "What I receive",
+        text: ["When you send the form:"],
+        list: [
+          "your name, or what you'd like to be called;",
+          "your email address;",
+          "your message;",
+          "the package, if you selected one.",
+        ],
+      },
+      {
+        title: "Why I need it",
+        text: [
+          "To reply to you, discuss your task and prepare a proposal. I don't run mailing lists or send ads to your email.",
+          "The legal basis under the GDPR is taking steps at your request before a possible contract (Article 6(1)(b)) and my legitimate interest in answering enquiries and keeping the site secure (Article 6(1)(f)).",
+          "You don't have to send the form, but I can't reply without your name, email and message.",
+        ],
+      },
+      {
+        title: "Who else processes data",
+        text: ["The site runs on third-party services. They only get what they need to do their job:"],
+        list: [
+          "Resend delivers your request to my inbox;",
+          "Google stores the emails: my mailbox is on Gmail;",
+          "Vercel hosts the site and, like any hosting provider, processes technical data about visits: IP address, approximate location based on it, browser type and time of the request.",
+        ],
+        links: [
+          { label: "Resend privacy policy", href: "https://resend.com/legal/privacy-policy" },
+          { label: "Vercel privacy notice", href: "https://vercel.com/legal/privacy-notice" },
+          { label: "Google privacy policy", href: "https://policies.google.com/privacy" },
+        ],
+      },
+      {
+        title: "Where data is stored",
+        text: ["These are US companies, so data may be processed in the United States; Resend, in particular, stores it there. For transfers from Europe they rely on the EU Standard Contractual Clauses or the EU–U.S. Data Privacy Framework."],
+      },
+      {
+        title: "How long I keep it",
+        text: [
+          "I keep emails with requests while we discuss your task or work together, and after that for as long as they may be needed for that project. If you ask me to delete them sooner, I will, unless the law requires me to keep them.",
+          "Resend keeps its copy of the email for up to 30 days.",
+        ],
+      },
+      {
+        title: "Cookies",
+        text: ["The site sets no cookies for visitors and has no analytics or advertising trackers. Links to Telegram and Behance lead to other sites, where their own rules apply."],
+      },
+      {
+        title: "Your rights",
+        text: ["You can ask me to:"],
+        list: [
+          "show you what data of yours I have and send you a copy;",
+          "correct or delete it;",
+          "restrict processing, or stop it if you object.",
+        ],
+      },
+      {
+        title: "How to contact me",
+        text: [
+          "Email me and I'll reply within a month. I may ask you to confirm that the data is really yours.",
+          "If you're not happy with my answer, you can complain to the data protection authority in your country or, in Ukraine, to the Ukrainian Parliament Commissioner for Human Rights.",
+        ],
+      },
+    ],
   },
   casePage: {
     labels: { summary: "About the project", role: "Role", year: "Year", format: "Format", sphere: "Industry", tags: "Tags" },

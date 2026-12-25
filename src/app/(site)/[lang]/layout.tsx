@@ -91,6 +91,8 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
           newTab={t.footer.newTab}
           copyright={t.footer.copyright}
           toTop={t.footer.toTop}
+          privacyLabel={t.footer.privacy}
+          privacyHref={localePath(lang, "/privacy")}
         />
         {isPreview && <PreviewBar label={t.preview.label} exitLabel={t.preview.exit} />}
       </body>

@@ -53,7 +53,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
         moreLabel={t.about.more}
         moreHref={localePath(lang, "/about")}
       />
-      <Contact texts={t.contact} action={submitContact} pageHref={localePath(lang, "/contact")} />
+      <Contact texts={t.contact} action={submitContact} pageHref={localePath(lang, "/contact")} privacyHref={localePath(lang, "/privacy")} />
       {/* Поява блоків при прокрутці: усередині сторінки, щоб запускалася вже після гідратації її вмісту. */}
       <ScrollReveal />
     </>

@@ -40,6 +40,10 @@ export interface FooterProps {
   copyright?: string;
   /** Назва стрілки «нагору» для скрінрідера й підказки. */
   toTop?: string;
+  /** Текст посилання на політику конфіденційності (під ©). */
+  privacyLabel?: string;
+  /** Адреса політики потрібною мовою. */
+  privacyHref?: string;
 }
 
 /**
@@ -63,6 +67,8 @@ export function Footer({
   newTab = uk.footer.newTab,
   copyright = uk.footer.copyright,
   toTop = uk.footer.toTop,
+  privacyLabel = uk.footer.privacy,
+  privacyHref = "/privacy",
 }: FooterProps) {
   return (
     <footer id="footer" className="sticky bottom-0 z-0 overflow-hidden bg-accent text-canvas">
@@ -124,7 +130,15 @@ export function Footer({
             </ul>
           </div>
           <div data-reveal="up" className="flex items-center gap-4">
-            <p className="text-body text-line">{copyright}</p>
+            <div className="flex flex-col items-start gap-1">
+              <p className="text-body text-line">{copyright}</p>
+              <a
+                href={privacyHref}
+                className="inline-flex tap-target items-center text-body text-canvas underline decoration-transparent underline-offset-4 transition-colors hover:decoration-canvas active:text-line focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-canvas"
+              >
+                {privacyLabel}
+              </a>
+            </div>
             {/* Стрілка «нагору»: кружок, як у каналів, стрілка дивиться вгору; веде в самий верх сторінки (#top). */}
             <a
               href="#top"

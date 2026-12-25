@@ -20,6 +20,8 @@ const description = `
 | \`newTab\` | прихована примітка для скрінрідера | «(відкриється в новій вкладці)» |
 | \`copyright\` | рядок авторського права | «© 2026 Семен Сіденко» |
 | \`toTop\` | назва стрілки «нагору» (скрінрідер і підказка) | «Нагору» |
+| \`privacyLabel\` | посилання на політику під © | «Політика конфіденційності» |
+| \`privacyHref\` | адреса політики | \`/privacy\` |
 
 Політику конфіденційності додамо, коли буде сторінка.
 
@@ -49,6 +51,8 @@ const meta = {
     newTab: { control: "text" },
     copyright: { control: "text" },
     toTop: { control: "text" },
+    privacyLabel: { control: "text" },
+    privacyHref: { control: "text" },
   },
 } satisfies Meta<typeof Footer>;
 

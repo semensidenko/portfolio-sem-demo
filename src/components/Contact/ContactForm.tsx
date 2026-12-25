@@ -37,6 +37,8 @@ export type ContactAction = (
 export interface ContactFormProps {
   texts?: ContactTexts;
   action: ContactAction;
+  /** Адреса політики конфіденційності потрібною мовою (`/privacy` або `/en/privacy`). */
+  privacyHref?: string;
 }
 
 /** id полів: на них ведуть посилання зі зведення помилок. */
@@ -53,7 +55,7 @@ const fieldIds: Record<ContactField, string> = {
  * а в області `role="status"` з'являється повідомлення. Якщо лист не надіслався,
  * у тій самій області над формою — повідомлення про збій, введене лишається.
  */
-export function ContactForm({ texts = uk.contact, action }: ContactFormProps) {
+export function ContactForm({ texts = uk.contact, action, privacyHref = "/privacy" }: ContactFormProps) {
   const [state, formAction, pending] = useActionState(
     action,
     initialContactState,
@@ -284,6 +286,15 @@ export function ContactForm({ texts = uk.contact, action }: ContactFormProps) {
             <div className="flex flex-col gap-2">
               <p className="text-body text-ink">{texts.replyTime}</p>
               <p className="text-body text-ink-muted">{texts.note}</p>
+              <p className="text-body text-ink-muted">
+                {texts.privacyLead}{" "}
+                <a
+                  href={privacyHref}
+                  className="text-ink underline underline-offset-4 transition-colors duration-200 hover:decoration-transparent active:text-ink-muted focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
+                >
+                  {texts.privacyLink}
+                </a>
+              </p>
             </div>
           </div>
         </form>

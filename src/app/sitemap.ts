@@ -9,7 +9,7 @@ import { defaultLocale, localePath, locales } from "@/i18n/config";
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const works = await getPublishedWorks(defaultLocale);
-  const pages = ["/", "/work", ...works.map(({ slug }) => `/work/${slug}`), "/about", "/contact"];
+  const pages = ["/", "/work", ...works.map(({ slug }) => `/work/${slug}`), "/about", "/contact", "/privacy"];
   const url = (path: string) => new URL(path, siteUrl).href;
 
   return pages.flatMap((page) =>
