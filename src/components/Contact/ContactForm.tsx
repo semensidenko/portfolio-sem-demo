@@ -74,14 +74,23 @@ export function ContactForm({ texts = uk.contact, action, privacyHref = "/privac
   const [choice, setChoice] = useState<PackageChoice | "">("");
 
   useEffect(() => {
+    /** Прибирає #package-… з адреси: інакше після оновлення сторінка сама стрибала б до форми й вибирала пакет. */
+    const forget = () => window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
     const fromHash = () => {
       const picked = toPackageChoice(window.location.hash.replace(/^#package-/, ""));
       if (!picked) return;
       setChoice(picked);
       // Браузер прокрутив до самого варіанта, і заголовок блоку сховався під шапкою: показуємо блок цілим.
       document.getElementById(`package-${picked}`)?.closest("section")?.scrollIntoView();
+      forget();
     };
-    fromHash();
+    // Вибираємо лише за дотиком до картки, а не за адресою, з якою сторінку відкрили чи оновили.
+    if (toPackageChoice(window.location.hash.replace(/^#package-/, ""))) {
+      forget();
+      // Браузер уже прокрутив до форми за якорем: повертаємо на початок. Після оновлення він сам відновлює місце.
+      const [entry] = performance.getEntriesByType("navigation") as PerformanceNavigationTiming[];
+      if (entry?.type === "navigate") window.scrollTo({ top: 0, behavior: "instant" });
+    }
     window.addEventListener("hashchange", fromHash);
     return () => window.removeEventListener("hashchange", fromHash);
   }, []);
