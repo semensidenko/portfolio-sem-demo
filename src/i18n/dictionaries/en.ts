@@ -133,6 +133,7 @@ export const en: Dictionary = {
     channels: [
       { label: "Telegram", value: "@Semyon98", href: "https://t.me/Semyon98", icon: "telegram" as const },
       { label: "Behance", value: "behance.net/semensidenko", href: "https://www.behance.net/semensidenko", icon: "behance" as const },
+      { label: "Dribbble", value: "dribbble.com/sema98", href: "https://dribbble.com/sema98", icon: "dribbble" as const },
     ],
     newTab: "(opens in a new tab)",
   },
@@ -174,7 +175,7 @@ export const en: Dictionary = {
     sendFailed: "Your request wasn't sent. Please try again or email me at semensidenko1998@gmail.com.",
     trap: "Do not fill in this field",
     // Line under the form on the home page: link to the Contact page.
-    pageLead: "Email, Telegram and Behance are on the",
+    pageLead: "Email, Telegram, Behance and Dribbble are on the",
     pageLink: "Contact page",
   },
   /** Contact page (/en/contact). The form on it uses the `contact` texts. */
@@ -193,6 +194,7 @@ export const en: Dictionary = {
     channels: [
       { label: "LinkedIn", value: "LinkedIn", href: "", icon: "linkedin" as const },
       { label: "Behance", value: "behance.net/semensidenko", href: "https://www.behance.net/semensidenko", icon: "behance" as const },
+      { label: "Dribbble", value: "dribbble.com/sema98", href: "https://dribbble.com/sema98", icon: "dribbble" as const },
       { label: "Telegram", value: "@Semyon98", href: "https://t.me/Semyon98", icon: "telegram" as const },
     ],
     formTitle: "Or write here",
@@ -333,7 +335,7 @@ export const en: Dictionary = {
       },
       {
         title: "Cookies",
-        text: ["The site sets no cookies for visitors and has no analytics or advertising trackers. Links to Telegram and Behance lead to other sites, where their own rules apply."],
+        text: ["The site sets no cookies for visitors and has no analytics or advertising trackers. Links to Telegram, Behance and Dribbble lead to other sites, where their own rules apply."],
       },
       {
         title: "Your rights",

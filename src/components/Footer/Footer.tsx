@@ -3,13 +3,14 @@ import { CopyEmail } from "./CopyEmail";
 import { DustWord } from "../DustWord/DustWord";
 import { ArrowIcon } from "../icons/ArrowIcon";
 import { BehanceIcon } from "../icons/BehanceIcon";
+import { DribbbleIcon } from "../icons/DribbbleIcon";
 import { TelegramIcon } from "../icons/TelegramIcon";
 
 /** Іконки каналів — в одному стилі зі стрілкою сайту (суцільна заливка кольором тексту). */
-const channelIcons = { telegram: TelegramIcon, behance: BehanceIcon };
+const channelIcons = { telegram: TelegramIcon, behance: BehanceIcon, dribbble: DribbbleIcon };
 
 export interface FooterChannel {
-  /** Назва каналу (Telegram, Behance). */
+  /** Назва каналу (Telegram, Behance, Dribbble). */
   label: string;
   /** Що показати: нікнейм чи адреса. */
   value: string;
@@ -48,7 +49,7 @@ export interface FooterProps {
 
 /**
  * Підвал сайту (`#footer`): чорний; пошта, що копіюється кліком, навігація (пункти шапки),
- * канали іконками в кружках (Telegram, Behance),
+ * канали іконками в кружках (Telegram, Behance, Dribbble),
  * рядок авторського права і велике «sd.» з пилу ліворуч по сітці (DustWord), яке курсор
  * розвіює. На сторінці підвал лежить «під» нею: наприкінці сторінка від'їжджає вгору, як завіса,
  * і відкриває його. Шари: підвал `sticky bottom-0 z-0`, `main` поверх нього з білим тлом

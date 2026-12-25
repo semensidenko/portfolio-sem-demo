@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { ContactChannels } from "./ContactChannels";
 
 const description = `
-**Що це.** Канали зв'язку на сторінці «Контакти» (секція \`#contact-channels\`): пошта великим текстом (клік відкриває поштову програму, \`mailto:\`), кнопка «Скопіювати пошту» і канали LinkedIn, Behance, Telegram з іконками в кружках.
+**Що це.** Канали зв'язку на сторінці «Контакти» (секція \`#contact-channels\`): пошта великим текстом (клік відкриває поштову програму, \`mailto:\`), кнопка «Скопіювати пошту» і канали LinkedIn, Behance, Dribbble, Telegram з іконками в кружках.
 
 **Параметри (пропси) і значення за замовчуванням**
 
@@ -11,7 +11,7 @@ const description = `
 | \`email\` | адреса пошти | з \`footer.email\` |
 | \`emailLabel\` | підпис над поштою | «Пошта» |
 | \`copyLabel\` / \`copiedLabel\` | текст кнопки до й після копіювання | «Скопіювати пошту» / «Пошту скопійовано» |
-| \`channels\` | список \`{ label, value, href, icon }\`, \`icon\`: \`linkedin\`, \`behance\`, \`telegram\` | з \`contactPage.channels\` |
+| \`channels\` | список \`{ label, value, href, icon }\`, \`icon\`: \`linkedin\`, \`behance\`, \`dribbble\`, \`telegram\` | з \`contactPage.channels\` |
 | \`newTab\` | примітка для скрінрідера | «(відкриється в новій вкладці)» |
 
 **Стани й поведінка**

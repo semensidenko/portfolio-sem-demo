@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { uk } from "@/i18n/dictionaries/uk";
 import { BehanceIcon } from "../icons/BehanceIcon";
+import { DribbbleIcon } from "../icons/DribbbleIcon";
 import { LinkedInIcon } from "../icons/LinkedInIcon";
 import { TelegramIcon } from "../icons/TelegramIcon";
 
@@ -12,7 +13,7 @@ export interface ContactChannel {
   value: string;
   /** Адреса каналу. Порожня — канал не показується (наприклад, поки немає профілю). */
   href: string;
-  icon: "linkedin" | "behance" | "telegram";
+  icon: "linkedin" | "behance" | "dribbble" | "telegram";
 }
 
 export interface ContactChannelsProps {
@@ -24,7 +25,7 @@ export interface ContactChannelsProps {
   copyLabel?: string;
   /** Текст кнопки на 2 с після копіювання; те саме чує скрінрідер. */
   copiedLabel?: string;
-  /** Канали: LinkedIn, Behance, Telegram. Відкриваються в новій вкладці. */
+  /** Канали: LinkedIn, Behance, Dribbble, Telegram. Відкриваються в новій вкладці. */
   channels?: ContactChannel[];
   /** Примітка для скрінрідера, що посилання відкриється в новій вкладці. */
   newTab?: string;
@@ -33,6 +34,7 @@ export interface ContactChannelsProps {
 const icons = {
   linkedin: LinkedInIcon,
   behance: BehanceIcon,
+  dribbble: DribbbleIcon,
   telegram: TelegramIcon,
 };
 
@@ -116,7 +118,7 @@ export function ContactChannels({
                       <Icon className="size-6" />
                     </span>
                     {/* Лише назва каналу: адреса чи нік не показуються (вони в посиланні). */}
-                    <span className="text-label uppercase">{label}</span>
+                    <span className="text-label">{label}</span>
                     <span className="sr-only"> {newTab}</span>
                   </a>
                 </li>

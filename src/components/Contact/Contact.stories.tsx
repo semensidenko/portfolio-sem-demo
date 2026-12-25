@@ -34,7 +34,7 @@ const description = `
 | \`action\` | серверна функція форми; на сайті \`submitContact\` з \`src/app/(site)/[lang]/contact-action.ts\`, тут — імітація з затримкою | — |
 | \`privacyHref\` | адреса політики конфіденційності, рядок біля кнопки форми | \`/privacy\` |
 | \`figure\` | фігура з пилу ліворуч: \`plane\` (літачок), \`envelope\` (конверт), \`bubble\` (бульбашка), \`pair\` (двоє), \`scroll\` (аркуш) | \`plane\` |
-| \`pageHref\` | адреса сторінки «Контакти»; якщо задано, під формою рядок «Пошта, Telegram і Behance — на сторінці «Контакти»» (\`pageLead\`, \`pageLink\`; посилання всередині речення) | — |
+| \`pageHref\` | адреса сторінки «Контакти»; якщо задано, під формою рядок «Пошта, Telegram, Behance і Dribbble — на сторінці «Контакти»» (\`pageLead\`, \`pageLink\`; посилання всередині речення) | — |
 
 **Поля:** ім'я (\`autoComplete="name"\`), пошта (\`type="email"\`, \`autoComplete="email"\`), повідомлення (\`multiline\`, до 1000 символів; під полем підказка, поки немає помилки). Усі — \`FormField\` з власними id \`contact-name\`, \`contact-email\`, \`contact-message\`. Плюс поле-пастка для ботів: приховане з екрана й від скрінрідерів, без Tab, \`autoComplete="off"\`.
 

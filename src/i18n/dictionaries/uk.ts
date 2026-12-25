@@ -134,6 +134,7 @@ export const uk = {
     channels: [
       { label: "Telegram", value: "@Semyon98", href: "https://t.me/Semyon98", icon: "telegram" as const },
       { label: "Behance", value: "behance.net/semensidenko", href: "https://www.behance.net/semensidenko", icon: "behance" as const },
+      { label: "Dribbble", value: "dribbble.com/sema98", href: "https://dribbble.com/sema98", icon: "dribbble" as const },
     ],
     newTab: "(відкриється в новій вкладці)",
   },
@@ -177,7 +178,7 @@ export const uk = {
     sendFailed: "Заявка не надіслалась. Спробуйте ще раз або напишіть мені на semensidenko1998@gmail.com.",
     trap: "Не заповнюйте це поле",
     // Рядок під формою на головній: посилання на сторінку «Контакти».
-    pageLead: "Пошта, Telegram і Behance — на сторінці",
+    pageLead: "Пошта, Telegram, Behance і Dribbble — на сторінці",
     pageLink: "«Контакти»",
   },
   /** Сторінка «Контакти» (/contact). Форма на ній бере тексти з `contact`. */
@@ -196,6 +197,7 @@ export const uk = {
     channels: [
       { label: "LinkedIn", value: "LinkedIn", href: "", icon: "linkedin" as const },
       { label: "Behance", value: "behance.net/semensidenko", href: "https://www.behance.net/semensidenko", icon: "behance" as const },
+      { label: "Dribbble", value: "dribbble.com/sema98", href: "https://dribbble.com/sema98", icon: "dribbble" as const },
       { label: "Telegram", value: "@Semyon98", href: "https://t.me/Semyon98", icon: "telegram" as const },
     ],
     formTitle: "Або напишіть тут",
@@ -343,7 +345,7 @@ export const uk = {
       },
       {
         title: "Cookies",
-        text: ["Сайт не ставить відвідувачам cookies і не має лічильників чи рекламних трекерів. Посилання на Telegram і Behance ведуть на інші сайти, там діють їхні правила."],
+        text: ["Сайт не ставить відвідувачам cookies і не має лічильників чи рекламних трекерів. Посилання на Telegram, Behance і Dribbble ведуть на інші сайти, там діють їхні правила."],
       },
       {
         title: "Ваші права",

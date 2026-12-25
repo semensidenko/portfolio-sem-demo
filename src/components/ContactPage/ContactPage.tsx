@@ -26,7 +26,7 @@ const container = "mx-auto max-w-page px-4 desk:px-7.5";
 /**
  * Сторінка «Контакти» (/contact): три секції зверху вниз (див. docs/contact.md).
  * 1. `#contact-intro` — заголовок і підзаголовок на всю ширину контенту.
- * 2. `#contact-channels` — пошта, кнопка копіювання, LinkedIn, Behance, Telegram (ContactChannels).
+ * 2. `#contact-channels` — пошта, кнопка копіювання, LinkedIn, Behance, Dribbble, Telegram (ContactChannels).
  * 3. `#contact-form` — «Або напишіть тут» і та сама форма заявки, що на головній (ContactForm).
  * Від 1024px канали в рядок, а заголовок форми ліворуч від неї; вужче — одна колонка.
  */
