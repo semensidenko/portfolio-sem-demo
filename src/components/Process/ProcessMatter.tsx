@@ -485,7 +485,7 @@ export function ProcessMatter({ steps }: { steps: string[] }) {
         {steps.map((step, i) => (
           <li
             key={step}
-            className="group relative grid grid-cols-6 gap-4 py-6 pl-4 desk:pl-8 opacity-dim transition-opacity duration-500 motion-reduce:opacity-100 data-on:opacity-100 pin-phone:h-3/5 pin-phone:flex-none pin-phone:transition-none pin-phone:content-center pin-phone:py-2 desk:h-1/4 desk:flex-none desk:content-center desk:py-2"
+            className="group relative grid grid-cols-6 gap-4 py-6 pl-4 desk:pl-8 opacity-dim transition-opacity duration-500 motion-reduce:opacity-100 data-on:opacity-100 pin-phone:h-3/4 pin-phone:flex-none pin-phone:transition-none pin-phone:content-center pin-phone:py-2 desk:h-1/4 desk:flex-none desk:content-center desk:py-2"
           >
             {/* Точка кроку на лінії (-left-6: від краю пункту назад до лінії, 32 − 8px; `pl-4` пункту (від desk — `pl-8`, щоб клубок
                 з вусиками не торкався тексту) відсуває сам текст від лінії: згусток «запалює»

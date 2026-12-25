@@ -37,7 +37,7 @@ export function Process({
       <section
         id="process"
         aria-labelledby="process-title"
-        className="relative isolate scroll-mt-header bg-accent py-section text-canvas pin-phone:sticky pin-phone:top-header pin-phone:h-screen-fit pin-phone:overflow-x-clip pin-phone:py-6 desk:h-screen-fit desk:py-8 desk:motion-safe:sticky desk:motion-safe:top-header"
+        className="relative isolate scroll-mt-header bg-accent py-section text-canvas pin-phone:sticky pin-phone:top-header pin-phone:h-screen-fit pin-phone:overflow-x-clip pin-phone:py-8 desk:h-screen-fit desk:py-8 desk:motion-safe:sticky desk:motion-safe:top-header"
       >
         <ProcessStages className="hidden pin-phone:block desk:motion-safe:block" />
         {/* Бічні поля як у першого екрана: 16px, від 1024px 30px старого макета. */}

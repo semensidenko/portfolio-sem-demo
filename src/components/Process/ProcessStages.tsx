@@ -464,7 +464,7 @@ export function ProcessStages({ className }: { className?: string }) {
       const list = { length: stepCount };
       const top = (textBottom >= 0 ? textBottom : height * 0.25) + 40;
       const stacked = stepsTop >= 0;
-      const scale = stacked ? Math.min(width * 0.34, (stepsTop - textBottom) * 0.52, 210) : Math.min(column * 0.26, (height - top) * 0.32, 210);
+      const scale = stacked ? Math.min(width * 0.28, (stepsTop - textBottom) * 0.42, 190) : Math.min(column * 0.26, (height - top) * 0.32, 210);
       const visibleMid = (Math.max(0, -box.top) + Math.min(height, window.innerHeight - box.top)) / 2 + (height - top) * 0.08;
       // Телефон: фігура сама посередині смуги між текстом і кроками (номерів на телефоні немає).
       const cx = stacked ? width / 2 : column * 0.6;
