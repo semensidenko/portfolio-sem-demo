@@ -22,10 +22,8 @@ const DUST = 140;
 const FADE = 1.35;
 /** Телефон: частка шляху до сусіднього кроку, після якої починається перехід. */
 const TURN = 0.35;
-/** Телефон: на яку частку стрічка йде за пальцем, доки крок не змінився. */
-const FOLLOW = 0.45;
-/** Телефон: через скільки після прокрутки стрічка стає на найближчий крок, мс. */
-const SETTLE = 140;
+/** Телефон: швидкість, з якою стрічка переїжджає на новий крок (1/с), без перельоту. */
+const GLIDE = 7;
 /** Яку частку шляху між кроками стрічка стоїть на кроці (на початку й у кінці переходу). */
 const SNAP = 0.25;
 
@@ -98,10 +96,10 @@ export function ProcessMatter({ steps }: { steps: string[] }) {
     /** Блок закріплений: список їде, а клубок стоїть посередині колонки. */
     let pinned = false;
     /**
-     * Телефон: стрічка йде за пальцем рівно, без пружини, а коли гортання спинилося, стає на найближчий крок
-     * (`current`). Сусідні назви плавно тануть із відстанню, тож краю стрічки не видно.
+     * Телефон: стрічка стоїть на кроці (`current`) і плавно переїжджає, лише коли крок змінився: за кожним рухом
+     * пальця не йде, тож не тремтить, коли гортають повільно чи з зупинками. Сусідні назви плавно тануть із відстанню, тож краю стрічки не видно.
      */
-    let phone = false, current = 0, scrolled = 0, marked = -1;
+    let phone = false, current = 0, marked = -1;
     /** Куди гортають: напрям змінюється, лише коли палець помітно пішов назад, щоб крок не блимав на межі. */
     let heading = 1, farthest = 0;
 
@@ -194,7 +192,6 @@ export function ProcessMatter({ steps }: { steps: string[] }) {
      * Не закріплений (вузький екран) — центр екрана.
      */
     const measure = () => {
-      scrolled = performance.now();
       const box = root.getBoundingClientRect();
       const run = track && section ? track.offsetHeight - section.offsetHeight : 0;
       if (track && section && run > 1) {
@@ -221,7 +218,7 @@ export function ProcessMatter({ steps }: { steps: string[] }) {
         if (Math.abs(at - current) > 1) current = Math.round(at);
         else if (heading > 0) current = Math.max(current, Math.floor(at + 1 - TURN));
         else current = Math.min(current, Math.ceil(at - 1 + TURN));
-        if (phone) target = centres[current] + (at - current) * halves[current] * 2 * FOLLOW;
+        if (phone) target = centres[current];
         track.dataset.step = String(current);
         return;
       }
@@ -287,9 +284,16 @@ export function ProcessMatter({ steps }: { steps: string[] }) {
       last = now;
       // Згусток доганяє точку прокрутки пружно — як рідина, а не стрибком.
       if (pinned && phone) {
-        const still = now - scrolled > SETTLE, before = y;
-        y += ((still ? centres[current] : target) - y) * (1 - Math.exp((still ? -5 : -8) * (k / 60)));
-        vy = (y - before) / k;
+        // М'який старт і зупинка (критично згасна пружина): vy — px за кадр при 60 к/с.
+        const dt = k / 60;
+        let speed = vy * 60;
+        speed += (GLIDE * GLIDE * (target - y) - 2 * GLIDE * speed) * dt;
+        y += speed * dt;
+        if (Math.abs(target - y) < 0.05 && Math.abs(speed) < 1) {
+          y = target;
+          speed = 0;
+        }
+        vy = speed / 60;
       } else {
         vy = (vy + (target - y) * 0.08) * 0.72;
         y += vy;
@@ -322,7 +326,7 @@ export function ProcessMatter({ steps }: { steps: string[] }) {
       time += k / 60;
       order += (orderTarget - order) * Math.min(1, 0.04 * k);
       const u = order * order * (3 - 2 * order), mess = 1 - u;
-      const stretch = 1 + Math.min(1.2, speed * 0.06);
+      const stretch = 1 + Math.min(phone ? 0.3 : 1.2, speed * 0.06);
       const rotY = time * 0.35, rotX = 0.35 + Math.sin(time * 0.4) * 0.15;
       const cY = Math.cos(rotY), sY = Math.sin(rotY), cX = Math.cos(rotX), sX = Math.sin(rotX);
       /** Поворот точки клубка й проєкція на полотно: x, y, глибина (-1 — до нас, 1 — від нас). */

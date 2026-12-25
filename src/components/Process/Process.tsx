@@ -49,7 +49,8 @@ export function Process({
             <h2 id="process-title" className="text-section text-canvas uppercase">
               <RevealWords text={title} />
             </h2>
-            <p data-reveal="up" className="text-body text-line">
+            {/* Телефон: лише для скрінрідера — місце віддано фігурі. */}
+            <p data-reveal="up" className="text-body text-line pin-phone:sr-only">
               {body}
             </p>
           </div>

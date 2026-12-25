@@ -37,10 +37,6 @@ const WIND_PUSH_PHONE = 8;
 const WIND_REACH = 46;
 /** Телефон: на такій відстані від країв блоку вільний пил тане, щоб не обриватися рівною лінією, px. */
 const EDGE = 110;
-/** Скільки палець має постояти на місці, щоб пил розступився, мс. */
-const HOLD = 180;
-/** Поворот фігури за пальцем на телефоні: частка від повороту за курсором. */
-const TURN_PHONE = 0.5;
 /** Відстань камери (у розмірах фігури): менше — сильніша перспектива. */
 const CAMERA = 2.9;
 /** Глибина фігури для перспективи: більше — ближні частини сильніше «виходять» з екрана. */
@@ -346,12 +342,11 @@ export function ProcessStages({ className }: { className?: string }) {
       // Фігура повертається туди, де курсор. Коли курсор на самій фігурі — поворот не змінюється,
       // там курсор лише розвіює пил.
       const fx = x - figure.x, fy = y - figure.y;
-      if (fx * fx + fy * fy > figure.r * figure.r) {
+      if (!phone && fx * fx + fy * fy > figure.r * figure.r) {
         const clamp1 = (v: number) => Math.max(-1, Math.min(1, v));
         // Знак мінус: так передній бік фігури повертається до курсора, а не від нього.
-        const turn = phone ? TURN * TURN_PHONE : TURN;
-        pointer.tiltX = -clamp1(fx / (width * 0.45)) * turn;
-        pointer.tiltY = clamp1(fy / (height * 0.45)) * turn * 0.6;
+        pointer.tiltX = -clamp1(fx / (width * 0.45)) * TURN;
+        pointer.tiltY = clamp1(fy / (height * 0.45)) * TURN * 0.6;
       }
     };
     const onMove = (e: PointerEvent) => {
@@ -362,37 +357,22 @@ export function ProcessStages({ className }: { className?: string }) {
       section.style.cursor = hitNumber(e) ? "pointer" : "";
     };
     /**
-     * Палець: гортання сторінки фігуру не чіпає (інакше вона смикалася б щоразу, коли гортаєш). Пил розступається,
-     * лише коли палець веде вбік або стоїть на місці.
+     * Палець: пил розступається, лише коли палець веде вбік. Гортання, навіть повільне чи з зупинками, фігуру не
+     * чіпає, і вона не повертається за пальцем: інакше тремтіла б щоразу, коли гортаєш.
      */
-    const touch = { x: 0, y: 0, mode: "wait" as "wait" | "blow" | "scroll", timer: 0 };
+    const touch = { x: 0, y: 0, mode: "wait" as "wait" | "blow" | "scroll" };
     const onTouchStart = (e: TouchEvent) => {
-      const { clientX, clientY } = e.touches[0];
-      touch.x = clientX;
-      touch.y = clientY;
+      touch.x = e.touches[0].clientX;
+      touch.y = e.touches[0].clientY;
       touch.mode = "wait";
-      window.clearTimeout(touch.timer);
-      touch.timer = window.setTimeout(() => {
-        if (touch.mode !== "wait") return;
-        touch.mode = "blow";
-        blow(touch.x, touch.y);
-      }, HOLD);
     };
     const onTouchMove = (e: TouchEvent) => {
       const { clientX, clientY } = e.touches[0];
       const dx = Math.abs(clientX - touch.x), dy = Math.abs(clientY - touch.y);
-      if (touch.mode === "wait" && Math.max(dx, dy) > 8) touch.mode = dx > dy ? "blow" : "scroll";
-      // Палець стояв, а потім почав гортати.
-      if (touch.mode === "blow" && dy > 24 && dy > dx) {
-        touch.mode = "scroll";
-        onLeave();
-      }
+      if (touch.mode === "wait" && Math.max(dx, dy) > 12) touch.mode = dx > dy * 1.5 ? "blow" : "scroll";
       if (touch.mode === "blow") blow(clientX, clientY);
     };
-    const onTouchEnd = () => {
-      window.clearTimeout(touch.timer);
-      onLeave();
-    };
+    const onTouchEnd = () => onLeave();
     const onLeave = () => {
       pointer.x = pointer.y = -1e4;
       pointer.tiltX = pointer.tiltY = 0;
@@ -418,7 +398,9 @@ export function ProcessStages({ className }: { className?: string }) {
     let boxTop = 0, column = 0, numberX = 0, textBottom = -1, stepsTop = -1, stepCount = steps().length;
     const layout = () => {
       const box = section.getBoundingClientRect();
-      const text = (heading?.nextElementSibling ?? heading)?.getBoundingClientRect();
+      // На телефоні текст під заголовком лише для скрінрідера (sr-only) — міряємо від самого заголовка.
+      const lead = heading?.nextElementSibling as HTMLElement | null | undefined;
+      const text = (lead && lead.offsetHeight > 1 ? lead : heading)?.getBoundingClientRect();
       const list = steps();
       stepCount = list.length;
       boxTop = box.top;
@@ -464,11 +446,11 @@ export function ProcessStages({ className }: { className?: string }) {
       const list = { length: stepCount };
       const top = (textBottom >= 0 ? textBottom : height * 0.25) + 40;
       const stacked = stepsTop >= 0;
-      const scale = stacked ? Math.min(width * 0.28, (stepsTop - textBottom) * 0.42, 190) : Math.min(column * 0.26, (height - top) * 0.32, 210);
+      const scale = stacked ? Math.min(width * 0.36, (stepsTop - textBottom) * 0.49, 210) : Math.min(column * 0.26, (height - top) * 0.32, 210);
       const visibleMid = (Math.max(0, -box.top) + Math.min(height, window.innerHeight - box.top)) / 2 + (height - top) * 0.08;
       // Телефон: фігура сама посередині смуги між текстом і кроками (номерів на телефоні немає).
       const cx = stacked ? width / 2 : column * 0.6;
-      const cy = stacked ? (textBottom + stepsTop) / 2 : Math.max(top + scale * 1.15, Math.min(height - scale * 1.15, visibleMid));
+      const cy = stacked ? textBottom + (stepsTop - textBottom) * 0.54 : Math.max(top + scale * 1.15, Math.min(height - scale * 1.15, visibleMid));
       figure.x = cx;
       figure.y = cy;
       figure.r = scale * 1.25;
@@ -738,7 +720,6 @@ export function ProcessStages({ className }: { className?: string }) {
       section.removeEventListener("touchmove", onTouchMove);
       section.removeEventListener("touchend", onTouchEnd);
       section.removeEventListener("touchcancel", onTouchEnd);
-      window.clearTimeout(touch.timer);
       section.removeEventListener("click", onClick);
       section.style.cursor = "";
       if (shared) shared.shown = -1;
