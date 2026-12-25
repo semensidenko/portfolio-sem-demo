@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { processScene } from "./processScene";
 import { scrollToStep } from "./scrollToStep";
 
 /** Радіус клубка, px. */
@@ -17,6 +18,14 @@ const STRANDS = 5;
 const TENDRILS = 8;
 /** Пилинок усередині клубка. */
 const DUST = 140;
+/** Телефон: на якій відстані від центру (у висотах кроку) сусідня назва зовсім тане. */
+const FADE = 1.35;
+/** Телефон: частка шляху до сусіднього кроку, після якої починається перехід. */
+const TURN = 0.35;
+/** Телефон: на яку частку стрічка йде за пальцем, доки крок не змінився. */
+const FOLLOW = 0.45;
+/** Телефон: через скільки після прокрутки стрічка стає на найближчий крок, мс. */
+const SETTLE = 140;
 /** Яку частку шляху між кроками стрічка стоїть на кроці (на початку й у кінці переходу). */
 const SNAP = 0.25;
 
@@ -65,7 +74,7 @@ interface Trail {
  * Пройдена частина лінії біліє, крок біля клубка яскравий (`data-on`), пройдені (`data-done`) і наступні однаково приглушені, щоб виділявся лише поточний.
  * Закріплений блок (від `desk` і на телефоні, `pin-phone`): клубок стоїть посередині колонки, а список кроків сам їде вгору за
  * прокруткою, як стрічка, тож поточний крок завжди проходить через центр, а сусідні видно вище й нижче.
- * На телефоні видно лише поточний крок: місця мало, обрізані сусіди заважали б читати.
+ * На телефоні стрічка йде за пальцем, а сусідні назви плавно тануть: рамки, у якій вони їдуть, не видно.
  * З вимкненими анімаціями клубка немає, усі кроки однаково яскраві.
  */
 export function ProcessMatter({ steps }: { steps: string[] }) {
@@ -88,6 +97,13 @@ export function ProcessMatter({ steps }: { steps: string[] }) {
     let height = 0, y = 0, vy = 0, target = 0, frame = 0, visible = false;
     /** Блок закріплений: список їде, а клубок стоїть посередині колонки. */
     let pinned = false;
+    /**
+     * Телефон: стрічка йде за пальцем рівно, без пружини, а коли гортання спинилося, стає на найближчий крок
+     * (`current`). Сусідні назви плавно тануть із відстанню, тож краю стрічки не видно.
+     */
+    let phone = false, current = 0, scrolled = 0, marked = -1;
+    /** Куди гортають: напрям змінюється, лише коли палець помітно пішов назад, щоб крок не блимав на межі. */
+    let heading = 1, farthest = 0;
 
     const rnd = Math.random;
     // Вузли рівномірно по кулі (спіраль Фібоначчі) з легким розкидом — клубок не ідеально круглий.
@@ -154,6 +170,7 @@ export function ProcessMatter({ steps }: { steps: string[] }) {
     const remember = () => {
       centres = items.map((li) => li.offsetTop + li.offsetHeight / 2);
       halves = items.map((li) => li.offsetHeight / 2);
+      phone = window.matchMedia("(width < 64rem)").matches;
     };
 
     const resize = () => {
@@ -169,6 +186,7 @@ export function ProcessMatter({ steps }: { steps: string[] }) {
 
     const track = root.closest<HTMLElement>("[data-process-track]");
     const section = root.closest("section");
+    const scene = track ? processScene(track) : null;
 
     /**
      * Точка прокрутки в координатах списку кроків. Блок закріплений (доріжка вища за блок) —
@@ -176,12 +194,14 @@ export function ProcessMatter({ steps }: { steps: string[] }) {
      * Не закріплений (вузький екран) — центр екрана.
      */
     const measure = () => {
+      scrolled = performance.now();
       const box = root.getBoundingClientRect();
       const run = track && section ? track.offsetHeight - section.offsetHeight : 0;
       if (track && section && run > 1) {
         const pinTop = parseFloat(getComputedStyle(section).top) || 0;
         const p = Math.min(1, Math.max(0, (pinTop - track.getBoundingClientRect().top) / run));
-        remember();
+        // Телефон: висоти кроків міняються лише зі зміною розміру (resize), а читати розмітку в кожному кадрі прокрутки дорого.
+        if (!phone || !centres.length) remember();
         const at = p * (centres.length - 1);
         const i = Math.min(centres.length - 2, Math.floor(at));
         // Стрічка «защіпається» на кроці: першу й останню чверть шляху між кроками стоїть, а
@@ -192,10 +212,25 @@ export function ProcessMatter({ steps }: { steps: string[] }) {
         pinned = true;
         // Прогрес кроків (0…4) — для декоративних шарів блоку, що йдуть за кроками.
         track.dataset.stage = at.toFixed(3);
+        // Крок для телефона — цілий: перехід починається, щойно палець рушив до сусіднього.
+        if ((at - farthest) * heading > 0) farthest = at;
+        else if (Math.abs(at - farthest) > 0.12) {
+          heading = -heading;
+          farthest = at;
+        }
+        if (Math.abs(at - current) > 1) current = Math.round(at);
+        else if (heading > 0) current = Math.max(current, Math.floor(at + 1 - TURN));
+        else current = Math.min(current, Math.ceil(at - 1 + TURN));
+        if (phone) target = centres[current] + (at - current) * halves[current] * 2 * FOLLOW;
+        track.dataset.step = String(current);
         return;
       }
       pinned = false;
       list.style.transform = "";
+      for (const li of items) {
+        li.style.opacity = li.style.willChange = "";
+        li.inert = false;
+      }
       target = Math.min(root.offsetHeight, Math.max(0, window.innerHeight / 2 - box.top));
       orderTarget = root.offsetHeight ? target / root.offsetHeight : 0;
     };
@@ -209,22 +244,56 @@ export function ProcessMatter({ steps }: { steps: string[] }) {
     /** Підсвітка кроків і залита лінія — за самим згустком, а не за прокруткою. */
     const mark = () => {
       const at = ball();
-      if (pinned) list.style.transform = `translateY(${at - y}px)`;
+      if (pinned) list.style.transform = `translate3d(0, ${at - y}px, 0)`;
       fill.style.height = `${at}px`;
       // Без getBoundingClientRect у кадрі: центр кроку — збережений центр плюс зсув стрічки.
       if (!centres.length) remember();
       const shift = pinned ? at - y : 0;
+      if (scene) scene.shift = shift;
       items.forEach((li, i) => {
+        if (pinned && phone) {
+          const far = Math.min(1, Math.abs(centres[i] + shift - at) / (halves[i] * 2 * FADE));
+          let seen = (1 - far) * (1 - far) * (1 + 2 * far);
+          // Назва, що відходить, гасне, коли її літери стають пилом (ProcessStages); пройдена не вертається.
+          if (scene && scene.shown >= 0) {
+            const gone = scene.dir > 0 ? scene.shown - i : i - scene.shown;
+            const leaving = 1 - Math.min(1, Math.max(0, gone / 0.08));
+            if (scene.dir > 0 && gone > 0) seen *= leaving;
+            else if (scene.dir < 0 && gone > 0 && gone < 1) seen *= Math.max(leaving, (gone - 0.7) / 0.3);
+            else if (scene.dir < 0) seen *= Math.min(1, Math.max(0, (i - scene.shown + 1) / 0.3));
+          }
+          // Стилі пишемо лише тоді, коли вони справді змінилися.
+          if (!li.style.willChange) li.style.willChange = "opacity";
+          const opacity = seen.toFixed(2);
+          if (li.style.opacity !== opacity) li.style.opacity = opacity;
+          if (marked === current) return;
+          li.toggleAttribute("data-on", i === current);
+          li.toggleAttribute("data-done", i < current);
+          // Бліді сусіди — лише натяк на продовження: не читаються, не натискаються й не ловлять фокус.
+          li.inert = i !== current;
+          return;
+        }
         const centre = centres[i] + shift, half = halves[i];
         li.toggleAttribute("data-on", Math.abs(centre - at) < half);
         li.toggleAttribute("data-done", centre < at - half);
       });
+      marked = pinned && phone ? current : -1;
     };
 
-    const tick = () => {
+    let last = performance.now();
+    const tick = (now: number) => {
+      // Час, а не кадри: на екрані 120 Гц клубок не крутиться вдвічі швидше.
+      const k = Math.min(now - last, 50) / (1000 / 60);
+      last = now;
       // Згусток доганяє точку прокрутки пружно — як рідина, а не стрибком.
-      vy = (vy + (target - y) * 0.08) * 0.72;
-      y += vy;
+      if (pinned && phone) {
+        const still = now - scrolled > SETTLE, before = y;
+        y += ((still ? centres[current] : target) - y) * (1 - Math.exp((still ? -5 : -8) * (k / 60)));
+        vy = (y - before) / k;
+      } else {
+        vy = (vy + (target - y) * 0.08) * 0.72;
+        y += vy;
+      }
       mark();
       const cy = ball() + half;
       ctx.clearRect(0, 0, BAND, height);
@@ -250,8 +319,8 @@ export function ProcessMatter({ steps }: { steps: string[] }) {
 
       // Клубок: повільно обертається й хитається; на швидкості витягується вздовж лінії, як крапля.
       // Що далі прокрутка, то він розплутаніший: нитки з'єднують сусідні вузли рівними дугами по кулі.
-      time += 1 / 60;
-      order += (orderTarget - order) * 0.04;
+      time += k / 60;
+      order += (orderTarget - order) * Math.min(1, 0.04 * k);
       const u = order * order * (3 - 2 * order), mess = 1 - u;
       const stretch = 1 + Math.min(1.2, speed * 0.06);
       const rotY = time * 0.35, rotX = 0.35 + Math.sin(time * 0.4) * 0.15;
@@ -367,7 +436,10 @@ export function ProcessMatter({ steps }: { steps: string[] }) {
     // Анімуємо, лише поки блок на екрані.
     const io = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
-      if (visible && !frame) frame = requestAnimationFrame(tick);
+      if (visible && !frame) {
+        last = performance.now();
+        frame = requestAnimationFrame(tick);
+      }
     });
     io.observe(root);
     const ro = new ResizeObserver(resize);
@@ -384,10 +456,10 @@ export function ProcessMatter({ steps }: { steps: string[] }) {
   }, []);
 
   return (
-    <div ref={rootRef} className="relative pl-8 pin-phone:h-full pin-phone:overflow-y-clip desk:h-full desk:overflow-y-clip">
+    <div ref={rootRef} className="relative pl-8 pin-phone:h-full desk:h-full desk:overflow-y-clip">
       {/* Лінія, її пройдена частина й полотно зі згустком — декоративні. */}
       {/* Лінія згори й знизу м'яко тане в тло (маска), щоб не обривалася різко. Клубок — поза маскою. */}
-      <span aria-hidden="true" className="absolute inset-y-0 left-2 w-px mask-y-from-70%">
+      <span aria-hidden="true" className="absolute inset-y-0 left-2 w-px mask-y-from-70% pin-phone:mask-y-from-10%">
         <span className="absolute inset-0 bg-ink-muted" />
         <span ref={fillRef} className="absolute top-0 left-0 h-0 w-full bg-canvas motion-reduce:hidden" />
       </span>
@@ -407,11 +479,13 @@ export function ProcessMatter({ steps }: { steps: string[] }) {
         (`-ml-8 pl-8`), щоб точки не зрізалися. Клубок і лінія лежать поза нею, тож маска їх не обрізає.
       */}
       <div className="pin-phone:h-full desk:-ml-8 desk:h-full desk:pl-8 desk:motion-safe:mask-y-from-75%">
+      {/* Телефон: сусідні кроки там `inert`, тож скрінрідер читає всі кроки звідси. */}
+      <p className="sr-only hidden pin-phone:block">{steps.join("; ")}</p>
       <ol ref={listRef} className="will-change-transform pin-phone:flex pin-phone:h-full pin-phone:flex-col desk:flex desk:h-full desk:flex-col">
         {steps.map((step, i) => (
           <li
             key={step}
-            className="group relative grid grid-cols-6 gap-4 py-6 pl-4 desk:pl-8 opacity-dim transition-opacity duration-500 motion-reduce:opacity-100 pin-phone:opacity-0 pin-phone:focus-within:opacity-100 data-on:opacity-100 pin-phone:data-on:opacity-100 pin-phone:h-3/5 pin-phone:flex-none pin-phone:content-center pin-phone:py-2 desk:h-1/4 desk:flex-none desk:content-center desk:py-2"
+            className="group relative grid grid-cols-6 gap-4 py-6 pl-4 desk:pl-8 opacity-dim transition-opacity duration-500 motion-reduce:opacity-100 data-on:opacity-100 pin-phone:h-3/5 pin-phone:flex-none pin-phone:transition-none pin-phone:content-center pin-phone:py-2 desk:h-1/4 desk:flex-none desk:content-center desk:py-2"
           >
             {/* Точка кроку на лінії (-left-6: від краю пункту назад до лінії, 32 − 8px; `pl-4` пункту (від desk — `pl-8`, щоб клубок
                 з вусиками не торкався тексту) відсуває сам текст від лінії: згусток «запалює»
@@ -421,17 +495,17 @@ export function ProcessMatter({ steps }: { steps: string[] }) {
               className="absolute top-1/2 -left-6 size-2 -translate-1/2 rounded-control bg-ink-muted transition duration-500 group-data-done:bg-canvas group-data-on:scale-150 group-data-on:bg-canvas"
             />
             {/* Від desk номер показує великий «барабан» цифр ліворуч (ProcessStages), тож тут він не
-                дублюється; з вимкненими анімаціями барабана немає — номер лишається. */}
-            <span data-reveal="up" className="col-span-1 text-label text-line pin-phone:translate-none! pin-phone:opacity-100! desk:motion-safe:hidden">
+                дублюється; на закріпленому телефоні номерів немає зовсім (рішення Семена). З вимкненими анімаціями номер лишається. */}
+            <span data-reveal="up" className="col-span-1 text-label text-line pin-phone:hidden desk:motion-safe:hidden">
               {String(i + 1).padStart(2, "0")}
             </span>
-            {/* pin-phone: стрічку показує сам блок, тож поява при прокрутці тут не ховає крок, до якого ще не дійшли. */}
+            {/* pin-phone: кроки показує сам блок, тож поява при прокрутці тут не ховає крок, до якого ще не дійшли. */}
             {/* Крок можна обрати самому: кнопка веде до нього (у закріпленому блоці — до його частки доріжки). */}
             <button
               type="button"
               data-reveal="up"
               onClick={(e) => scrollToStep(e.currentTarget, i)}
-              className="col-span-5 tap-target cursor-pointer text-left text-heading text-canvas focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-canvas pin-phone:translate-none! pin-phone:opacity-100! desk:col-span-6 desk:text-card"
+              className="col-span-5 tap-target cursor-pointer text-left text-heading text-canvas focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-canvas pin-phone:col-span-6 pin-phone:translate-none! pin-phone:opacity-100! desk:col-span-6 desk:text-card"
             >
               {step}
             </button>
